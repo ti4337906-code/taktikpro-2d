@@ -3170,6 +3170,7 @@
       </div>
       <div class="hs-top-actions">
         <button type="button" id="hs-btn-miniai" class="hs-btn hs-btn-sm miniai-pill" title="Hibrit Utility + Deep RL Karar Motoru">🧠 Mini AI</button>
+        <button type="button" id="hs-btn-header-tb" class="hs-btn hs-btn-sm" style="background:linear-gradient(135deg,rgba(16,185,129,0.28),rgba(56,189,248,0.28)); border-color:rgba(52,211,153,0.65); color:#ecfdf5; font-weight:700;" title="Halısaha 7v7 Pro Taktik Tahtası">🧠 7v7 Taktik Tahtası</button>
         <button type="button" id="hs-btn-balance" class="hs-btn hs-btn-amber hs-btn-sm">⚖️ Kadroları Dengele</button>
         <button type="button" id="hs-btn-export-json" class="hs-btn hs-btn-sm">💾 Kadro Dışa Aktar</button>
         <button type="button" id="hs-btn-import-json" class="hs-btn hs-btn-sm">📂 İçe Aktar</button>
@@ -3365,6 +3366,7 @@
             <div class="hs-toolbar-group">
               <button type="button" class="hs-btn hs-btn-sm active" data-hs-overlay="names">İsimler</button>
               <button type="button" class="hs-btn hs-btn-sm" data-hs-overlay="heatmap">Isı Haritası</button>
+              <button type="button" id="hs-btn-match-tb" class="hs-btn hs-btn-sm" style="background:rgba(16,185,129,0.22); border-color:rgba(52,211,153,0.65); color:#a7f3d0; font-weight:700;">🧠 Taktik Tahtası</button>
               <button type="button" class="hs-btn hs-btn-sm active" data-hs-overlay="tactics">📋 Taktik Çizimi</button>
             <button type="button" class="hs-btn hs-btn-sm" data-hs-overlay="shots">🎯 Şut Haritası</button>
             <span id="hs-match-ping" class="hs-badge hidden" style="background:rgba(56,189,248,0.16); color:#bae6fd;">PvP</span>
@@ -3618,36 +3620,97 @@
 
     <div id="hs-toast" class="hs-toast hidden"></div>
   
-  <!-- 7v7 Pro Taktik Tahtası Modalı (50×30m — Çift Faz, Pas Zinciri, Savunma Çizgisi, 8 Rol) -->
+  <!-- 7v7 Pro Taktik Tahtası Modalı (50×30m — Çift Faz, Pas Zinciri, Koşu Oku, Pres Tuzağı, 14 Rol, Özel Emir Motoru, Şablonlar & JSON) -->
   <div id="hs-modal-tb" class="hs-modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="hs-tb-modal">
+    <div class="hs-tb-modal" style="max-width:1080px; max-height:92vh; overflow-y:auto;">
       <div class="hs-panel-head">
         <div>
-          <strong id="hs-tb-title" style="font-size:14.5px; color:#f8fafc;">📋 Halısaha 7v7 Taktik Tahtası (50×30m)</strong>
-          <div style="font-size:11px; color:#94a3b8;">Oyuncuları sürükle, pas zinciri (A→B) çiz, koşu oku ve rol (Yakın Markaj dahil) ata, savunma çizgisini ayarla.</div>
+          <strong id="hs-tb-title" style="font-size:14.5px; color:#f8fafc;">🧠 Halısaha 7v7 Pro Taktik Tahtası &amp; Özel Emir Motoru (50×30m)</strong>
+          <div style="font-size:11px; color:#94a3b8;">Çift faz diziliş sürükle, pas zinciri, koşu oku ve kırmızı pres tuzağı çiz; 14 rol, hazır şablonlar ve Türkçe özel emir kuralları ekle.</div>
         </div>
         <button type="button" id="hs-tb-close" class="hs-btn hs-btn-sm">✕</button>
       </div>
       <div class="hs-tb-layout">
         <div>
           <div class="hs-tb-bar">
-            <button type="button" class="hs-tb-pill active" data-hs-tb-phase="att">⚡ Top Bizdeyken</button>
-            <button type="button" class="hs-tb-pill" data-hs-tb-phase="def">🛡️ Top Rakipteyken</button>
+            <button type="button" class="hs-tb-pill active" data-hs-tb-phase="att">🟢 Top Bizdeyken</button>
+            <button type="button" class="hs-tb-pill" data-hs-tb-phase="def">🔴 Top Rakipteyken</button>
             <span style="flex:1;"></span>
             <button type="button" class="hs-tb-pill active" data-hs-tb-tool="move">✋ Taşı</button>
             <button type="button" class="hs-tb-pill" data-hs-tb-tool="pass">🔗 Pas Zinciri</button>
-            <button type="button" class="hs-tb-pill" data-hs-tb-tool="run">↗️ Koşu Oku</button>
+            <button type="button" class="hs-tb-pill" data-hs-tb-tool="run">🏹 Koşu Oku</button>
+            <button type="button" class="hs-tb-pill" data-hs-tb-tool="presszone" style="border-color:rgba(244,63,94,0.55); color:#fda4af;">🟥 Pres Tuzağı</button>
           </div>
           <div class="hs-tb-canvas-wrap">
             <canvas id="hs-tb-canvas"></canvas>
           </div>
           <div id="hs-tb-hint" style="font-size:11px; color:#94a3b8; margin-top:6px;">✋ Taşı: Oyuncuyu sahada istediğin yere sürükle. Sağdan seçili oyuncuya rol ver.</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
-            <button type="button" id="hs-tb-clear-links" class="hs-btn hs-btn-sm">🧹 Pas Zincirlerini Temizle</button>
-            <button type="button" id="hs-tb-clear-runs" class="hs-btn hs-btn-sm">🧹 Koşu Oklarını Temizle</button>
+            <button type="button" id="hs-tb-clear-links" class="hs-btn hs-btn-sm">🔗 Pas Zincirlerini Sil</button>
+            <button type="button" id="hs-tb-clear-runs" class="hs-btn hs-btn-sm">🧹 Koşu Oklarını Sil</button>
+            <button type="button" id="hs-tb-clear-press" class="hs-btn hs-btn-sm" style="border-color:rgba(244,63,94,0.45); color:#fda4af;">🟥 Pres Bölgelerini Sil</button>
             <button type="button" id="hs-tb-reset-pos" class="hs-btn hs-btn-sm">♻️ Dizilişi Sıfırla</button>
           </div>
+
+          <!-- 7v7 Hazır Taktik Şablonları & Hızlı Kombolar -->
+          <div style="margin-top:10px; padding:9px; border-radius:9px; background:rgba(15,23,42,0.72); border:1px solid rgba(56,189,248,0.22);">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:7px;">
+              <strong style="font-size:11.5px; color:#bae6fd;">⚡ 7v7 Hazır Sistemler:</strong>
+              <select id="hs-tb-preset-select" class="hs-select" style="flex:1; min-width:170px;">
+                <option value="gegenpress">🔥 Gegenpress Boğma (Önde Pres + Tuzağı)</option>
+                <option value="tikitaka">🟢 Tiki-Taka Ver-Kaç (Sahte 9 + Pas Üçgeni)</option>
+                <option value="counter">⚡ Derin Kontra (Kapan + Arkaya Sark)</option>
+                <option value="wings">🪽 Kanat &amp; Çapraz Koşu (Geniş Oyun)</option>
+                <option value="wallstorm">🧱 Tel Örgü Fırtınası (Yüksek Tempo + Şut)</option>
+              </select>
+              <button type="button" id="hs-tb-load-preset" class="hs-btn hs-btn-sm" style="border-color:rgba(56,189,248,0.55); color:#bae6fd;">Şablonu Yükle</button>
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button type="button" class="hs-tb-pill" data-hs-tb-combo="maestro">⭐ Tek Maestro</button>
+              <button type="button" class="hs-tb-pill" data-hs-tb-combo="wings">🪽 Kanat &amp; Orta</button>
+              <button type="button" class="hs-tb-pill" data-hs-tb-combo="bus">🛡️ Son Dk Otobüs</button>
+              <button type="button" class="hs-tb-pill" data-hs-tb-combo="allout">🔥 Gerideysen All-Out</button>
+            </div>
+          </div>
+
+          <!-- Türkçe Özel Emir Motoru & Koşullu Kurallar -->
+          <div style="margin-top:10px; padding:9px; border-radius:9px; background:rgba(15,23,42,0.72); border:1px solid rgba(168,85,247,0.28);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <strong style="font-size:12px; color:#e9d5ff;">🧠 Özel Emirler &amp; Koşullu Kurallar</strong>
+              <span id="hs-tb-rules-badge" style="font-size:11px; color:#a7f3d0; font-weight:700;">0 Kural</span>
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:7px;">
+              <textarea id="hs-tb-raw-text" class="hs-input" rows="2" placeholder="Türkçe emir yaz: Örn. 'Gerideyken tam baskı ve hızlı tempo yap, öndeyken otobüsü çek'" style="flex:1; resize:vertical; font-size:11.5px;"></textarea>
+              <button type="button" id="hs-tb-parse-text" class="hs-btn hs-btn-sm" style="border-color:rgba(168,85,247,0.55); color:#e9d5ff; align-self:stretch;">🧠 Çevir</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:5px; margin-bottom:7px;">
+              <select id="hs-tb-rule-cond" class="hs-select" style="font-size:11.5px;">
+                <option value="always">Her Zaman</option>
+                <option value="trailing">Gerideyken</option>
+                <option value="leading">Öndeyken</option>
+                <option value="drawing">Berabereyken</option>
+                <option value="second_half">2. Yarıda</option>
+                <option value="last10">Son 10 Dakikada</option>
+              </select>
+              <select id="hs-tb-rule-action" class="hs-select" style="font-size:11.5px;">
+                <option value="all_out">🔥 Tam Saha Hücum</option>
+                <option value="park_bus">🛡️ Otobüsü Çek (Kilit)</option>
+                <option value="gegenpress">⚡ Ön Alan Gegenpress</option>
+                <option value="short_pass">🟢 Kısa Pas Ver-Kaç</option>
+                <option value="long_ball">🚀 Direkt Uzun Top</option>
+                <option value="wide_play">🪽 Kanatları Aç</option>
+                <option value="fast_tempo">⏩ Yüksek Tempo</option>
+                <option value="slow_tempo">🐢 Kontrollü Yavaş Tempo</option>
+              </select>
+              <button type="button" id="hs-tb-add-rule" class="hs-btn hs-btn-sm" style="border-color:rgba(16,185,129,0.55); color:#a7f3d0;">+ Ekle</button>
+            </div>
+            <div id="hs-tb-rules-list" style="display:flex; flex-direction:column; gap:4px; max-height:95px; overflow-y:auto; font-size:11.5px; color:#cbd5e1;"></div>
+            <div style="display:flex; justify-content:flex-end; margin-top:5px;">
+              <button type="button" id="hs-tb-clear-rules" class="hs-btn hs-btn-sm" style="font-size:10.5px;">Kuralları Temizle</button>
+            </div>
+          </div>
         </div>
+
         <div style="display:flex; flex-direction:column; gap:9px;">
           <div style="padding:9px; border-radius:9px; background:rgba(30,41,59,0.7); border:1px solid rgba(148,163,184,0.2);">
             <div id="hs-tb-sel-player" style="font-size:12.5px; font-weight:700; color:#38bdf8; margin-bottom:6px;">Seçili Oyuncu: #10</div>
@@ -3659,7 +3722,13 @@
               <button type="button" class="hs-tb-pill" data-hs-tb-role="shooter">💥 Uzaktan Şutör</button>
               <button type="button" class="hs-tb-pill" data-hs-tb-role="stay_back">🛡️ Çapa / Libero</button>
               <button type="button" class="hs-tb-pill" data-hs-tb-role="box_to_box">🏃 Ciğersiz</button>
-              <button type="button" class="hs-tb-pill" data-hs-tb-role="poacher">⚽ Golcü</button>
+              <button type="button" class="hs-tb-pill" data-hs-tb-role="poacher">⚽ Fırsatçı Golcü</button>
+              <button type="button" class="hs-tb-pill" data-hs-tb-role="false_nine">🎭 Sahte 9</button>
+              <button type="button" class="hs-tb-pill" data-hs-tb-role="inside_forward">↗️ İçe Kateden</button>
+              <button type="button" class="hs-tb-pill" data-hs-tb-role="winger">📏 Çizgi Kanadı</button>
+              <button type="button" class="hs-tb-pill" data-hs-tb-role="target_man">🎯 Hedef Pivot</button>
+              <button type="button" class="hs-tb-pill" data-hs-tb-role="wingback">🚀 Hücum Beki</button>
+              <button type="button" class="hs-tb-pill" data-hs-tb-role="free_roam">🌀 Serbest Rol</button>
             </div>
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
@@ -3687,6 +3756,11 @@
               <label for="hs-tb-width">Genişlik</label>
               <select id="hs-tb-width" class="hs-select"><option value="0">Dar</option><option value="1">Normal</option><option value="2">Geniş</option></select>
             </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="hs-tb-json-export" class="hs-btn hs-btn-sm" style="flex:1;">💾 Taktik JSON İndir</button>
+            <button type="button" id="hs-tb-json-import" class="hs-btn hs-btn-sm" style="flex:1;">📂 Taktik JSON Yükle</button>
+            <input type="file" id="hs-tb-json-file" accept=".json,application/json" style="display:none;" />
           </div>
           <div style="margin-top:auto; display:flex; gap:8px; justify-content:flex-end; padding-top:6px;">
             <button type="button" id="hs-tb-cancel" class="hs-btn hs-btn-sm">İptal</button>
@@ -16006,7 +16080,9 @@ const COACH_TACTICS_DB = {
     const HS_ROLE_LABELS = {
       normal: 'Normal', man_mark: 'Markaj', playmaker: 'Oyun K.',
       dribbler: 'Çalım', shooter: 'Şutör', stay_back: 'Libero',
-      box_to_box: 'Ciğersiz', poacher: 'Golcü'
+      box_to_box: 'Ciğersiz', poacher: 'Golcü',
+      false_nine: 'Sahte 9', inside_forward: 'İçe Kat.', winger: 'Kanat',
+      target_man: 'Pivot', wingback: 'Hüc.Bek', free_roam: 'Serbest'
     };
 
     function normalizeTeamTactics(tm) {
@@ -16034,6 +16110,9 @@ const COACH_TACTICS_DB = {
             : [],
           pressZones: Array.isArray(c.pressZones)
             ? c.pressZones.map((z) => ({ x: clamp(Number(z.x) || HALF_W, 3, PITCH_W - 3), y: clamp(Number(z.y) || HALF_H, 3, PITCH_H - 3), r: clamp(Number(z.r) || 7.5, 3.5, 16) }))
+            : [],
+          rules: Array.isArray(c.rules)
+            ? c.rules.filter((r) => r && typeof r.cond === 'string' && typeof r.action === 'string').slice(0, 12)
             : []
         }
       };
@@ -16648,6 +16727,10 @@ const COACH_TACTICS_DB = {
           this.lastMomMin = curM;
           this.momentumHistory.push(Math.round(this.momentum));
         }
+        if (curM > (this._lastRuleEvalMin ?? -1) && curM <= this.totalMinutes) {
+          this._lastRuleEvalMin = curM;
+          this._applyCustomRules();
+        }
 
         const due7Periodic = this.minute >= 8 && (this.minute - this.lastAiEvalMin >= 8);
         const due7Goal = this._goalPendingEval && (this.minute >= this._lastGoalMin + 2) && (this.minute - this.lastAiEvalMin >= 3);
@@ -16657,6 +16740,34 @@ const COACH_TACTICS_DB = {
           this.teams[0].tacticalFamiliarity = clamp((this.teams[0].tacticalFamiliarity ?? 85) + 2, 35, 100);
           if (this.aiManageTeam0) this._autoAdaptTactics(0);
           if (this.aiManageTeam1) this._autoAdaptTactics(1);
+        }
+      }
+
+      _applyCustomRules() {
+        for (let t = 0; t < 2; t++) {
+          const tm = this.teams[t];
+          const rules = tm?.tactics?.custom?.rules;
+          if (!Array.isArray(rules) || !rules.length) continue;
+          const diff = this.score[t] - this.score[1 - t];
+          const tac = tm.tactics;
+          for (const rule of rules) {
+            let ok = false;
+            if (rule.cond === 'always') ok = true;
+            else if (rule.cond === 'trailing') ok = diff < 0;
+            else if (rule.cond === 'leading') ok = diff > 0;
+            else if (rule.cond === 'drawing') ok = diff === 0;
+            else if (rule.cond === 'second_half') ok = this.minute >= this.halfMinutes;
+            else if (rule.cond === 'last10') ok = this.minute >= Math.max(0, this.totalMinutes - 10);
+            if (!ok) continue;
+            if (rule.action === 'all_out') { tac.mentality = 2; tac.pressing = 2; tac.defLine = 2; tac.tempo = 2; }
+            else if (rule.action === 'park_bus') { tac.mentality = 0; tac.pressing = 0; tac.defLine = 0; tac.width = 0; }
+            else if (rule.action === 'gegenpress') { tac.pressing = 2; tac.defLine = 2; tac.tempo = 2; }
+            else if (rule.action === 'short_pass') { tac.passing = 0; }
+            else if (rule.action === 'long_ball') { tac.passing = 2; }
+            else if (rule.action === 'wide_play') { tac.width = 2; }
+            else if (rule.action === 'fast_tempo') { tac.tempo = 2; }
+            else if (rule.action === 'slow_tempo') { tac.tempo = 0; }
+          }
         }
       }
 
@@ -16922,6 +17033,24 @@ const COACH_TACTICS_DB = {
             } else if (pRole === 'shooter' && hasBall) {
               tx = t === 0 ? clamp(tx, PITCH_W - 18, PITCH_W - 9) : clamp(tx, 9, 18);
               ty = HALF_H + (ty - HALF_H) * 0.55;
+            } else if (pRole === 'false_nine' && hasBall) {
+              tx -= dir * 5.8;
+              ty = HALF_H + (ty - HALF_H) * 0.55;
+            } else if (pRole === 'inside_forward' && hasBall) {
+              tx += dir * 4.0;
+              ty = HALF_H + (home.y < HALF_H ? -4.2 : 4.2);
+            } else if (pRole === 'winger' && hasBall) {
+              tx += dir * 3.0;
+              ty = clamp(home.y < HALF_H ? 3.2 : PITCH_H - 3.2, 2.2, PITCH_H - 2.2);
+            } else if (pRole === 'target_man' && hasBall) {
+              tx = t === 0 ? Math.max(tx, PITCH_W - 13.5) : Math.min(tx, 13.5);
+              ty = HALF_H + (ty - HALF_H) * 0.40;
+            } else if (pRole === 'wingback') {
+              tx += dir * (hasBall ? 6.5 : -2.5);
+              ty = clamp(home.y < HALF_H ? 3.5 : PITCH_H - 3.5, 2.2, PITCH_H - 2.2);
+            } else if (pRole === 'free_roam' && hasBall) {
+              tx = tx * 0.55 + (this.ball.x + dir * 5.0) * 0.45;
+              ty = ty * 0.55 + (this.ball.y + (this.ball.y > HALF_H ? -5 : 5)) * 0.45;
             }
 
             if (hasBall && (p.pos === 'FWD' || p.pos === 'WNG')) {
@@ -18636,13 +18765,41 @@ const COACH_TACTICS_DB = {
     const hsTb = {
       teamIdx: 0,
       phase: 'att', // 'att' | 'def'
-      tool: 'move', // 'move' | 'pass' | 'run'
+      tool: 'move', // 'move' | 'pass' | 'run' | 'presszone'
       selectedSlot: 6,
       passFromSlot: null,
       draggingSlot: null,
+      pressStart: null,
+      pressPreview: null,
       draft: null,
       wasPaused: false
     };
+    const HS_RULE_COND_LABELS = {
+      always: 'Her Zaman', trailing: 'Gerideyken', leading: 'Öndeyken',
+      drawing: 'Berabereyken', second_half: '2. Yarıda', last10: 'Son 10 Dk'
+    };
+    const HS_RULE_ACT_LABELS = {
+      all_out: '🔥 Tam Saha Hücum', park_bus: '🛡️ Otobüsü Çek', gegenpress: '⚡ Gegenpress',
+      short_pass: '🟢 Kısa Pas', long_ball: '🚀 Uzun Top', wide_play: '🪽 Kanatları Aç',
+      fast_tempo: '⏩ Hızlı Tempo', slow_tempo: '🐢 Yavaş Tempo'
+    };
+    function renderHsTbRulesList() {
+      const listEl = $h('tb-rules-list');
+      const badgeEl = $h('tb-rules-badge');
+      const rules = hsTb.draft?.custom?.rules || [];
+      if (badgeEl) badgeEl.textContent = `${rules.length} Kural`;
+      if (!listEl) return;
+      if (!rules.length) {
+        listEl.innerHTML = '<div style="color:#64748b; font-style:italic;">Henüz özel emir kuralı yok.</div>';
+        return;
+      }
+      listEl.innerHTML = rules.map((r, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:4px 7px; border-radius:6px; background:rgba(30,41,59,0.85); border:1px solid rgba(148,163,184,0.18);">
+          <span><strong>${escHtml(HS_RULE_COND_LABELS[r.cond] || r.cond)}</strong> → ${escHtml(HS_RULE_ACT_LABELS[r.action] || r.action)}</span>
+          <button type="button" data-hs-del-rule="${i}" style="background:none; border:none; color:#f87171; cursor:pointer; font-weight:700;">✕</button>
+        </div>
+      `).join('');
+    }
 
     function getHsTbTeamSource(teamIdx) {
       return (engine && !$h('sub-match').classList.contains('hidden')) ? engine.teams[teamIdx] : teams[teamIdx];
@@ -18696,11 +18853,13 @@ const COACH_TACTICS_DB = {
       rootEl.querySelectorAll('[data-hs-tb-tool]').forEach((b) => b.classList.toggle('active', b.dataset.hsTbTool === hsTb.tool));
       rootEl.querySelectorAll('[data-hs-tb-role]').forEach((b) => b.classList.toggle('active', b.dataset.hsTbRole === curRole));
       const hints = {
-        move: '✋ Taşı: Oyuncuyu 50×30m sahada istediğin yere sürükle. Sağdan rol ve savunma çizgisi ver.',
+        move: '✋ Taşı: Oyuncuyu 50×30m sahada istediğin yere sürükle. Sağdan 14 rolden birini ve savunma çizgisini ver.',
         pass: '🔗 Pas Zinciri: Önce pası atacak oyuncuya, sonra alacak oyuncuya tıkla (tekrar tıklarsan silinir).',
-        run: '↗️ Koşu Oku: Önce oyuncuyu seç, sonra top bizdeyken koşmasını istediğin noktaya tıkla.'
+        run: '🏹 Koşu Oku: Önce oyuncuyu seç, sonra top bizdeyken koşmasını istediğin noktaya tıkla.',
+        presszone: '🟥 Pres Tuzağı: Sahada sürükleyerek kırmızı pres tuzağı çemberi çiz (top girince 2 oyuncu baskıya kapanır).'
       };
       $h('tb-hint').textContent = hints[hsTb.tool] || '';
+      renderHsTbRulesList();
     }
 
     function drawHsTbCanvas() {
@@ -18781,6 +18940,24 @@ const COACH_TACTICS_DB = {
         ctx.beginPath(); ctx.arc(toX(cfg.runTo.x), toY(cfg.runTo.y), 4, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       });
+
+      // Pres tuzağı çemberleri
+      const pZones = hsTb.draft.custom.pressZones || [];
+      const allZones = hsTb.pressPreview ? [...pZones, hsTb.pressPreview] : pZones;
+      if (allZones.length) {
+        ctx.save();
+        allZones.forEach((z) => {
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.16)';
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.arc(toX(z.x), toY(z.y), Math.max(10, (z.r || 7.5) * sx), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
 
       // 7 Oyuncu tokenları
       const srcTm = getHsTbTeamSource(hsTb.teamIdx);
@@ -19022,16 +19199,226 @@ const COACH_TACTICS_DB = {
             hsTb.draft.custom.playerRoles[hsTb.selectedSlot] = { ...cur, runTo: wPt };
             drawHsTbCanvas();
           }
+        } else if (hsTb.tool === 'presszone') {
+          hsTb.pressStart = wPt;
+          hsTb.pressPreview = { x: wPt.x, y: wPt.y, r: 5.5 };
+          drawHsTbCanvas();
         }
       });
       tbCv.addEventListener('pointermove', (ev) => {
-        if (hsTb.draggingSlot === null || !hsTb.draft) return;
+        if (!hsTb.draft) return;
         const wPt = getWorld(ev);
+        if (hsTb.pressStart) {
+          const dist = Math.hypot(wPt.x - hsTb.pressStart.x, wPt.y - hsTb.pressStart.y);
+          hsTb.pressPreview = { x: hsTb.pressStart.x, y: hsTb.pressStart.y, r: clamp(Math.round(dist * 10) / 10, 4.0, 14.0) };
+          drawHsTbCanvas();
+          return;
+        }
+        if (hsTb.draggingSlot === null) return;
         const coords = hsTb.phase === 'att' ? hsTb.draft.custom.slotCoords : hsTb.draft.custom.defSlotCoords;
         coords[hsTb.draggingSlot] = hsTb.draggingSlot === 0 ? { x: clamp(wPt.x, 2, 7.5), y: clamp(wPt.y, 9, 21) } : wPt;
         drawHsTbCanvas();
       });
-      window.addEventListener('pointerup', () => { hsTb.draggingSlot = null; });
+      window.addEventListener('pointerup', () => {
+        hsTb.draggingSlot = null;
+        if (hsTb.pressStart && hsTb.pressPreview && hsTb.draft) {
+          if (!Array.isArray(hsTb.draft.custom.pressZones)) hsTb.draft.custom.pressZones = [];
+          hsTb.draft.custom.pressZones.push({ ...hsTb.pressPreview });
+          if (hsTb.draft.custom.pressZones.length > 4) hsTb.draft.custom.pressZones.shift();
+          hsTb.pressStart = null;
+          hsTb.pressPreview = null;
+          drawHsTbCanvas();
+        }
+      });
+
+      // Üst bar & maç içi araç çubuğu Taktik Tahtası açıcıları
+      if ($h('btn-header-tb')) {
+        $h('btn-header-tb').addEventListener('click', () => {
+          hsSound.unlock();
+          const tIdx = hsPvpRole === 'guest' ? 1 : 0;
+          openHsTacticsBoard(tIdx);
+        });
+      }
+      if ($h('btn-match-tb')) {
+        $h('btn-match-tb').addEventListener('click', () => {
+          hsSound.unlock();
+          const tIdx = hsPvpRole === 'guest' ? 1 : (hsPvpRole === 'host' ? 0 : Number($h('live-team-select').value || 0));
+          openHsTacticsBoard(tIdx);
+        });
+      }
+      if ($h('tb-clear-press')) {
+        $h('tb-clear-press').addEventListener('click', () => {
+          if (hsTb.draft) { hsTb.draft.custom.pressZones = []; drawHsTbCanvas(); }
+        });
+      }
+
+      // 7v7 Hazır Sistem Şablonları
+      if ($h('tb-load-preset')) {
+        $h('tb-load-preset').addEventListener('click', () => {
+          if (!hsTb.draft) return;
+          const pKey = $h('tb-preset-select').value;
+          const d = hsTb.draft;
+          d.custom.passLinks = [];
+          d.custom.pressZones = [];
+          d.custom.playerRoles = {};
+          if (pKey === 'gegenpress') {
+            d.defLine = 2; d.mentality = 2; d.pressing = 2; d.tempo = 2; d.passing = 1; d.width = 0;
+            d.custom.pressZones = [{ x: 35, y: 15, r: 8.5 }, { x: 27, y: 6, r: 7.0 }];
+            d.custom.playerRoles = { 4: { role: 'box_to_box' }, 6: { role: 'poacher', runTo: { x: 43, y: 15 } } };
+            d.custom.passLinks = [{ fromSlot: 1, toSlot: 4 }, { fromSlot: 4, toSlot: 6 }];
+          } else if (pKey === 'tikitaka') {
+            d.defLine = 1; d.mentality = 1; d.pressing = 1; d.tempo = 0; d.passing = 0; d.width = 1;
+            d.custom.pressZones = [{ x: 26, y: 15, r: 7.5 }];
+            d.custom.playerRoles = { 4: { role: 'playmaker' }, 6: { role: 'false_nine' }, 3: { role: 'inside_forward', runTo: { x: 41, y: 10 } }, 5: { role: 'inside_forward', runTo: { x: 41, y: 20 } } };
+            d.custom.passLinks = [{ fromSlot: 1, toSlot: 4 }, { fromSlot: 4, toSlot: 6 }, { fromSlot: 6, toSlot: 3 }];
+          } else if (pKey === 'counter') {
+            d.defLine = 0; d.mentality = 0; d.pressing = 0; d.tempo = 2; d.passing = 2; d.width = 1;
+            d.custom.pressZones = [{ x: 18, y: 15, r: 8.0 }];
+            d.custom.playerRoles = { 1: { role: 'stay_back' }, 2: { role: 'stay_back' }, 6: { role: 'poacher', runTo: { x: 44, y: 15 } } };
+            d.custom.passLinks = [{ fromSlot: 1, toSlot: 6 }, { fromSlot: 4, toSlot: 6 }];
+          } else if (pKey === 'wings') {
+            d.defLine = 1; d.mentality = 2; d.pressing = 1; d.tempo = 2; d.passing = 1; d.width = 2;
+            d.custom.pressZones = [{ x: 26, y: 5.5, r: 7.5 }];
+            d.custom.playerRoles = { 3: { role: 'winger', runTo: { x: 42, y: 5 } }, 5: { role: 'winger', runTo: { x: 42, y: 25 } }, 6: { role: 'target_man' } };
+            d.custom.passLinks = [{ fromSlot: 4, toSlot: 3 }, { fromSlot: 3, toSlot: 6 }, { fromSlot: 4, toSlot: 5 }];
+          } else {
+            d.defLine = 2; d.mentality = 2; d.pressing = 2; d.tempo = 2; d.passing = 2; d.width = 2;
+            d.custom.pressZones = [{ x: 34, y: 7, r: 7.5 }, { x: 34, y: 23, r: 7.5 }];
+            d.custom.playerRoles = { 3: { role: 'dribbler' }, 5: { role: 'shooter' }, 6: { role: 'shooter', runTo: { x: 40, y: 15 } } };
+            d.custom.passLinks = [{ fromSlot: 4, toSlot: 5 }, { fromSlot: 5, toSlot: 6 }];
+          }
+          $h('tb-defline').value = String(d.defLine);
+          $h('tb-mentality').value = String(d.mentality);
+          $h('tb-pressing').value = String(d.pressing);
+          $h('tb-tempo').value = String(d.tempo);
+          $h('tb-passing').value = String(d.passing);
+          $h('tb-width').value = String(d.width);
+          syncHsTbUI();
+          drawHsTbCanvas();
+          showToast('7v7 hazır taktik şablonu yüklendi!');
+        });
+      }
+
+      // 4 Hızlı Kombo
+      rootEl.querySelectorAll('[data-hs-tb-combo]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (!hsTb.draft) return;
+          const k = b.dataset.hsTbCombo;
+          if (!Array.isArray(hsTb.draft.custom.rules)) hsTb.draft.custom.rules = [];
+          if (k === 'maestro') {
+            hsTb.draft.custom.playerRoles[4] = { ...(hsTb.draft.custom.playerRoles[4] || {}), role: 'playmaker' };
+            hsTb.draft.custom.passLinks = [{ fromSlot: 1, toSlot: 4 }, { fromSlot: 2, toSlot: 4 }, { fromSlot: 4, toSlot: 6 }];
+          } else if (k === 'wings') {
+            hsTb.draft.width = 2; $h('tb-width').value = '2';
+            hsTb.draft.custom.playerRoles[3] = { role: 'winger', runTo: { x: 42, y: 5 } };
+            hsTb.draft.custom.playerRoles[5] = { role: 'winger', runTo: { x: 42, y: 25 } };
+            hsTb.draft.custom.rules.push({ cond: 'always', action: 'wide_play' });
+          } else if (k === 'bus') {
+            hsTb.draft.custom.rules.push({ cond: 'leading', action: 'park_bus' }, { cond: 'last10', action: 'slow_tempo' });
+          } else if (k === 'allout') {
+            hsTb.draft.custom.rules.push({ cond: 'trailing', action: 'all_out' }, { cond: 'trailing', action: 'gegenpress' });
+          }
+          syncHsTbUI();
+          drawHsTbCanvas();
+          showToast('Hızlı kombo eklendi!');
+        });
+      });
+
+      // Özel Koşullu Kural Ekle / Sil / Türkçe Ayrıştırıcı
+      if ($h('tb-add-rule')) {
+        $h('tb-add-rule').addEventListener('click', () => {
+          if (!hsTb.draft) return;
+          if (!Array.isArray(hsTb.draft.custom.rules)) hsTb.draft.custom.rules = [];
+          hsTb.draft.custom.rules.push({ cond: $h('tb-rule-cond').value, action: $h('tb-rule-action').value });
+          renderHsTbRulesList();
+        });
+      }
+      if ($h('tb-clear-rules')) {
+        $h('tb-clear-rules').addEventListener('click', () => {
+          if (hsTb.draft) { hsTb.draft.custom.rules = []; renderHsTbRulesList(); }
+        });
+      }
+      if ($h('tb-rules-list')) {
+        $h('tb-rules-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-hs-del-rule]');
+          if (!btn || !hsTb.draft) return;
+          hsTb.draft.custom.rules.splice(Number(btn.dataset.hsDelRule), 1);
+          renderHsTbRulesList();
+        });
+      }
+      if ($h('tb-parse-text')) {
+        $h('tb-parse-text').addEventListener('click', () => {
+          if (!hsTb.draft) return;
+          const raw = ($h('tb-raw-text').value || '').toLowerCase();
+          if (!raw.trim()) return;
+          if (!Array.isArray(hsTb.draft.custom.rules)) hsTb.draft.custom.rules = [];
+          const parts = raw.split(/[,.;\n]+/).map((s) => s.trim()).filter(Boolean);
+          let added = 0;
+          for (const seg of parts) {
+            let cond = 'always';
+            if (seg.includes('geride') || seg.includes('yenik') || seg.includes('gol yer')) cond = 'trailing';
+            else if (seg.includes('onde') || seg.includes('önde') || seg.includes('galip')) cond = 'leading';
+            else if (seg.includes('beraber')) cond = 'drawing';
+            else if (seg.includes('ikinci') || seg.includes('2. yar') || seg.includes('devre')) cond = 'second_half';
+            else if (seg.includes('son') || seg.includes('dakika')) cond = 'last10';
+            const acts = [];
+            if (seg.includes('hucum') || seg.includes('hücum') || seg.includes('all') || seg.includes('saldir') || seg.includes('saldır')) acts.push('all_out');
+            if (seg.includes('otobus') || seg.includes('otobüs') || seg.includes('kapan') || seg.includes('savun') || seg.includes('kilit')) acts.push('park_bus');
+            if (seg.includes('pres') || seg.includes('baski') || seg.includes('baskı') || seg.includes('bog') || seg.includes('boğ')) acts.push('gegenpress');
+            if (seg.includes('kisa') || seg.includes('kısa') || seg.includes('tiki') || seg.includes('ver-kac')) acts.push('short_pass');
+            if (seg.includes('uzun') || seg.includes('direkt') || seg.includes('sisir') || seg.includes('şişir')) acts.push('long_ball');
+            if (seg.includes('kanat') || seg.includes('genis') || seg.includes('geniş') || seg.includes('orta')) acts.push('wide_play');
+            if (seg.includes('hizli') || seg.includes('hızlı') || seg.includes('tempo')) acts.push('fast_tempo');
+            if (seg.includes('yavas') || seg.includes('yavaş') || seg.includes('sakin')) acts.push('slow_tempo');
+            for (const a of acts) {
+              hsTb.draft.custom.rules.push({ cond, action: a });
+              added++;
+            }
+          }
+          renderHsTbRulesList();
+          showToast(added ? `${added} Türkçe emir kurala çevrildi!` : 'Anahtar kelime bulunamadı (örn: gerideyken baskı, öndeyken otobüs).');
+        });
+      }
+
+      // 7v7 Taktik JSON Dışa/İçe Aktar
+      if ($h('tb-json-export')) {
+        $h('tb-json-export').addEventListener('click', () => {
+          if (!hsTb.draft) return;
+          const blob = new Blob([JSON.stringify({ schema: 'taktikpro_7v7_tactic_v1', tactics: hsTb.draft }, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'taktikpro-7v7-taktik.json'; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('7v7 taktik planı (.json) indirildi!');
+        });
+      }
+      if ($h('tb-json-import') && $h('tb-json-file')) {
+        $h('tb-json-import').addEventListener('click', () => $h('tb-json-file').click());
+        $h('tb-json-file').addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const parsed = JSON.parse(String(r.result || ''));
+              const tac = parsed.tactics || parsed;
+              if (!tac || !tac.custom) throw new Error('Geçersiz 7v7 taktik JSON');
+              hsTb.draft = JSON.parse(JSON.stringify(tac));
+              $h('tb-defline').value = String(hsTb.draft.defLine ?? 1);
+              $h('tb-mentality').value = String(hsTb.draft.mentality ?? 1);
+              $h('tb-pressing').value = String(hsTb.draft.pressing ?? 1);
+              $h('tb-tempo').value = String(hsTb.draft.tempo ?? 1);
+              $h('tb-passing').value = String(hsTb.draft.passing ?? 0);
+              $h('tb-width').value = String(hsTb.draft.width ?? 1);
+              syncHsTbUI();
+              drawHsTbCanvas();
+              showToast('7v7 taktik planı yüklendi!');
+            } catch (err) { showToast('Hatalı taktik JSON dosyası!'); }
+          };
+          r.readAsText(f);
+          e.target.value = '';
+        });
+      }
 
       // Canlı yeni slider'lar (defLine, tempo, width)
       ['live-defline', 'live-tempo', 'live-width'].forEach((id) => {
