@@ -1094,6 +1094,241 @@
     .mech-field select { font-size: 12px; padding: 6px 8px; }
     .mech-hint { font-size: 10.8px; color: var(--text-secondary); line-height: 1.35; }
 
+    /* v7.0 Tekrar Oynatıcı, Hızlı Değişiklik Modalı ve Rakip Plan Çubuğu */
+    .replay-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      margin-top: 6px;
+    }
+    .replay-bar-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .replay-bar input[type="range"] {
+      flex: 1;
+      min-width: 140px;
+      accent-color: #38bdf8;
+    }
+    .replay-events-bar {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      max-height: 52px;
+      overflow-y: auto;
+    }
+    .replay-ev-chip {
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+      cursor: pointer;
+    }
+    .replay-ev-chip.sub {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+    .sub-modal-card {
+      width: min(760px, 96vw);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .sub-modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    @media (max-width: 680px) {
+      .sub-modal-grid { grid-template-columns: 1fr; }
+    }
+    .sub-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 46vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .sub-pick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      cursor: pointer;
+      font-size: 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .sub-pick-row:hover { border-color: rgba(56, 189, 248, 0.55); }
+    .sub-pick-row.selected-out {
+      border-color: #f87171;
+      background: rgba(239, 68, 68, 0.18);
+    }
+    .sub-pick-row.selected-in {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.20);
+    }
+    .sub-pick-row.compat-match {
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .sub-modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.92);
+    }
+    .opp-plan-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      margin-bottom: 8px;
+    }
+    .opp-plan-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* v7.1 Adım Adım Taktik Akademisi & 22 Hoca Öğreticisi */
+    .academy-modal-card {
+      width: min(840px, 96vw);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+    }
+    .ac-progress-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 14px;
+      background: rgba(15, 23, 42, 0.86);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .ac-prog-bar {
+      flex: 1;
+      min-width: 110px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+    }
+    .ac-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      transition: width 0.25s ease;
+    }
+    .ac-stepper {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 8px 14px 0;
+    }
+    .ac-step-pill {
+      padding: 4px 10px;
+      font-size: 11.5px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .ac-step-pill.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #f8fafc;
+      font-weight: 700;
+    }
+    .ac-step-pill.done {
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #a7f3d0;
+    }
+    .ac-stage {
+      padding: 14px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ac-lesson-card {
+      padding: 14px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ac-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    .ac-mini-box {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 12px;
+      line-height: 1.48;
+      color: #e2e8f0;
+    }
+    .ac-mini-box strong { color: #38bdf8; display: block; margin-bottom: 3px; font-size: 11.5px; }
+    .ac-warn-box {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      font-size: 12px;
+      color: #fde68a;
+      line-height: 1.45;
+    }
+    .ac-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.94);
+    }
   </style>
 </head>
 <body>
@@ -1244,11 +1479,32 @@
 
         <div class="lobby-footer">
           <div id="lobby-selection-summary" class="badge badge-sky">Seçili Takım: Fenerbahçe</div>
+          <button type="button" id="btn-open-academy" class="tb-open-btn" style="margin-bottom:8px; border-color:rgba(56,189,248,0.55); background:linear-gradient(135deg, rgba(56,189,248,0.18), rgba(245,158,11,0.12));"><span>🎓 Adım Adım Taktik Akademisi & 22 Futbol Adamı Öğreticisi</span><span id="academy-lobby-badge" class="badge badge-sky">0/22 Hoca</span></button>
           <button type="button" id="btn-open-tb-lobby" class="tb-open-btn" style="margin-bottom:8px;"><span>🧠 Taktik Tahtası (Diziliş Çiz & Emir Yaz)</span><span id="tb-count-lobby" class="badge badge-emerald">0 Emir</span></button>
-          <div style="display:flex; gap:6px; margin-bottom:8px;">
-            <button type="button" id="btn-json-export-lobby" style="flex:1; padding:7px 10px; font-size:11.5px;">💾 Taktik Planı İndir (.json)</button>
-            <button type="button" id="btn-json-import-lobby" style="flex:1; padding:7px 10px; font-size:11.5px;">📂 Taktik Planı Yükle (.json)</button>
+          <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+            <button type="button" id="btn-json-export-lobby" style="flex:1; min-width:130px; padding:7px 10px; font-size:11.5px;">💾 Taktik Planı İndir (.json)</button>
+            <button type="button" id="btn-json-import-lobby" style="flex:1; min-width:130px; padding:7px 10px; font-size:11.5px;">📂 Taktik Planı Yükle (.json)</button>
+            <button type="button" id="btn-replay-import-lobby" style="flex:1; min-width:130px; padding:7px 10px; font-size:11.5px; border-color:rgba(56,189,248,0.5);">▶️ Maç Tekrarı İzle (.json)</button>
             <input type="file" id="tactic-json-file-input" accept=".json,application/json" style="display:none;" />
+            <input type="file" id="replay-json-file-input" accept=".json,application/json" style="display:none;" />
+          </div>
+          <div class="opp-plan-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span style="font-size:11.5px; font-weight:700; color:#bae6fd;">🎯 Rakip Taktik Kontrolü (Simülasyon)</span>
+              <span id="opp-plan-badge" class="badge badge-sky">Kulüp Varsayılanı</span>
+            </div>
+            <div class="opp-plan-row">
+              <select id="opp-tactic-preset" style="flex:1; min-width:140px; font-size:11.5px; padding:5px 8px;">
+                <option value="club_default">Kulüp Gerçek Taktiği (Varsayılan)</option>
+                <option value="gegenpress">Gegenpress (4-2-3-1 Yüksek Pres)</option>
+                <option value="tikitaka">Tiki-Taka (4-3-3 Kısa Pas & Hakimiyet)</option>
+                <option value="lowblock_counter">Katı Savunma & Kontra (5-3-2)</option>
+                <option value="wing_overload">Kanat Hücumu & Orta (3-4-3)</option>
+              </select>
+              <button type="button" id="btn-opp-json-import" style="padding:5px 9px; font-size:11.5px;">📂 Rakip Planı (.json)</button>
+              <button type="button" id="btn-opp-json-reset" style="padding:5px 8px; font-size:11.5px;" title="Rakip planını sıfırla">♻️</button>
+              <input type="file" id="opp-json-file-input" accept=".json,application/json" style="display:none;" />
+            </div>
           </div>
           <button type="button" id="btn-open-league" class="tb-open-btn" style="margin-bottom:8px; border-color:rgba(245,158,11,0.55); background:linear-gradient(135deg, rgba(245,158,11,0.20), rgba(16,185,129,0.14));"><span>🏆 FM Sezon / Lig Modu (12 Haftalık Tam Fikstür)</span><span id="lg-week-badge" class="badge badge-amber">1. Hafta</span></button>
           <button type="button" id="btn-start-match" class="btn-primary" style="padding:9px 20px; font-size:13px;">
@@ -1284,6 +1540,8 @@
       </div>
 
       <div class="topbar-right">
+        <button type="button" id="btn-quick-sub" style="border-color:rgba(16,185,129,0.55); background:rgba(16,185,129,0.14); color:#a7f3d0; font-weight:700;">🔄 Değişiklik (0/5)</button>
+        <button type="button" id="btn-export-replay" title="Maçın tüm pozisyon kaydını JSON olarak indir" style="border-color:rgba(56,189,248,0.45);">🎬 Kayıt İndir</button>
         <div class="speed-group" id="speed-controls">
           <button type="button" class="active" data-speed="1">1x</button>
           <button type="button" data-speed="2">2x</button>
@@ -1311,6 +1569,22 @@
 
         <div class="pitch-stage">
           <canvas id="pitch-canvas"></canvas>
+        </div>
+        <div id="replay-bar" class="replay-bar hidden">
+          <div class="replay-bar-top">
+            <span class="badge badge-sky">🎬 MAÇ TEKRARI</span>
+            <button type="button" id="btn-replay-toggle" style="padding:4px 10px; font-size:11.5px;">⏸ Duraklat</button>
+            <div class="speed-group" id="replay-speed-group">
+              <button type="button" class="active" data-rspeed="1">1x</button>
+              <button type="button" data-rspeed="2">2x</button>
+              <button type="button" data-rspeed="4">4x</button>
+              <button type="button" data-rspeed="8">8x</button>
+            </div>
+            <input type="range" id="replay-scrubber" min="0" max="100" value="0" step="1" />
+            <span id="replay-time-label" class="tabular" style="font-size:11.5px; color:#cbd5e1; min-width:74px; text-align:right;">00' / 90'</span>
+            <button type="button" id="btn-replay-exit" style="padding:4px 10px; font-size:11.5px; border-color:rgba(248,113,113,0.5);">✕ Çık</button>
+          </div>
+          <div id="replay-events-bar" class="replay-events-bar"></div>
         </div>
 
         <div class="shout-bar">
@@ -1757,9 +2031,72 @@
         </div>
         <div id="ft-stats-summary" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
-      <div class="modal-actions">
+      <div class="modal-actions" style="flex-wrap:wrap;">
+        <button type="button" id="btn-ft-export-replay" style="border-color:rgba(56,189,248,0.55); color:#bae6fd;">🎬 Maç Kaydını İndir (.json)</button>
         <button type="button" id="btn-ft-lobby">Lobiye Dön</button>
         <button type="button" id="btn-ft-rematch" class="btn-primary">Rövanş Oyna</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hızlı & Mobil-Dostu Oyuncu Değişikliği Modalı (v7.0) -->
+  <div id="modal-sub" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="sub-modal-card">
+      <div class="tb-header">
+        <div>
+          <strong style="font-size:15px;">🔄 Hızlı Oyuncu Değişikliği</strong>
+          <div id="sub-modal-subtitle" style="font-size:11.5px; color:var(--text-secondary);">Önce çıkacak oyuncuyu veya girecek yedeği seç — iki yönlü seçim desteklenir.</div>
+        </div>
+        <span id="sub-modal-quota" class="badge badge-emerald tabular">0 / 5 Hak</span>
+      </div>
+      <div class="sub-modal-grid">
+        <div>
+          <span class="field-label" style="margin-bottom:6px; display:block;">Sahadaki 11 (Çıkacak Oyuncu)</span>
+          <div id="sub-modal-starters" class="sub-card-list"></div>
+        </div>
+        <div>
+          <span class="field-label" style="margin-bottom:6px; display:block;">Yedek Kulübesi (Girecek Oyuncu)</span>
+          <div id="sub-modal-bench" class="sub-card-list"></div>
+        </div>
+      </div>
+      <div class="sub-modal-footer">
+        <div id="sub-modal-summary" style="font-size:12px; color:#cbd5e1;">Çıkacak ve girecek oyuncuyu seçin.</div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="btn-sub-close">Kapat</button>
+          <button type="button" id="btn-sub-confirm" class="btn-primary" disabled>✅ Değişikliği Onayla</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- İsteğe Bağlı Adım Adım Taktik Akademisi & 22 Futbol Adamı Öğreticisi (v7.1) -->
+  <div id="modal-academy" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="academy-modal-card">
+      <div class="tb-header">
+        <div>
+          <strong style="font-size:15px;">🎓 Adım Adım Taktik Akademisi & 22 Futbol Adamı</strong>
+          <div style="font-size:11.5px; color:var(--text-secondary);">İsteyenler için temel taktik eğitimi ve 22 efsane hocanın sistemini tek tek uygulamalı öğrenme rehberi.</div>
+        </div>
+        <button type="button" id="btn-ac-close" style="padding:5px 10px;">✕</button>
+      </div>
+      <div class="tb-top-tabs">
+        <button type="button" class="tb-top-tab active" data-ac-mode="basics">📘 Temel Taktik Eğitimi (6 Adım)</button>
+        <button type="button" class="tb-top-tab" data-ac-mode="coaches">🏆 22 Futbol Adamı Tek Tek Öğretici</button>
+      </div>
+      <div class="ac-progress-strip">
+        <span id="ac-progress-label" style="font-size:11.5px; font-weight:700; color:#e2e8f0;">İlerleme: 0 / 6</span>
+        <div class="ac-prog-bar"><div id="ac-prog-fill" class="ac-prog-fill" style="width:0%"></div></div>
+        <select id="ac-coach-select" class="hidden" style="max-width:260px; font-size:11.5px; padding:4px 8px;"></select>
+      </div>
+      <div id="ac-stepper" class="ac-stepper"></div>
+      <div id="ac-stage" class="ac-stage"></div>
+      <div class="ac-footer">
+        <button type="button" id="btn-ac-prev">◀ Önceki Adım</button>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="ac-step-counter" class="tabular" style="font-size:12px; color:#94a3b8;">Adım 1 / 6</span>
+          <button type="button" id="btn-ac-mark-done" style="font-size:11.5px; padding:5px 10px; border-color:rgba(16,185,129,0.5);">✓ Tamamlandı</button>
+        </div>
+        <button type="button" id="btn-ac-next" class="btn-primary">Sonraki Adım ▶</button>
       </div>
     </div>
   </div>
@@ -5064,6 +5401,10 @@ const COACH_TACTICS_DB = {
         this.score = [0, 0];
         this.stats = [this._emptyStats(), this._emptyStats()];
         this.heatmap = Array.from({ length: 14 }, () => new Array(21).fill(0));
+        this._onPitchCache = null;
+        this.replayFrames = [];
+        this.replayEvents = [];
+        this._lastReplayTick = -99;
         this.events = [];
         this.shotMap = [];
         this.momentum = 0; // -100 (away) .. +100 (home)
@@ -5199,6 +5540,15 @@ const COACH_TACTICS_DB = {
       }
 
       _emitEvent(type, team, text, extra = {}) {
+        if (this.replayEvents && (type === 'goal' || type === 'sub' || type === 'card' || type === 'halftime' || type === 'fulltime')) {
+          this.replayEvents.push({
+            f: Math.max(0, this.replayFrames.length - 1),
+            min: Math.floor(this.minute),
+            type,
+            team,
+            text
+          });
+        }
         const ev = {
           min: Math.min(90, Math.floor(this.minute)),
           type, team, text, ...extra
@@ -5230,7 +5580,72 @@ const COACH_TACTICS_DB = {
       }
 
       _allOnPitch() {
-        return [...this.teams[0].players, ...this.teams[1].players].filter((p) => !p.redCard);
+        if (this._onPitchCache) return this._onPitchCache;
+        const arr = [];
+        for (let t = 0; t < 2; t++) {
+          const list = this.teams[t].players;
+          for (let i = 0; i < list.length; i++) {
+            if (!list[i].redCard) arr.push(list[i]);
+          }
+        }
+        return arr;
+      }
+
+      _recordReplayFrame(force = false) {
+        if (!force && (this.tickCount - this._lastReplayTick) < 15) return;
+        this._lastReplayTick = this.tickCount;
+        const r1 = (v) => Math.round(v * 10) / 10;
+        const phMap = { FIRST_HALF: 0, HALF_TIME: 1, SECOND_HALF: 2, FULL_TIME: 3 };
+        let ownerIdx = -1;
+        const frame = [
+          r1(this.matchTime || (this.tickCount * DT)),
+          r1(this.minute),
+          phMap[this.phase] ?? 0,
+          this.score[0],
+          this.score[1],
+          r1(this.ball.x),
+          r1(this.ball.y),
+          r1(this.ball.z || 0),
+          -1
+        ];
+        let idx = 0;
+        for (let t = 0; t < 2; t++) {
+          const pls = this.teams[t].players;
+          for (let i = 0; i < pls.length; i++) {
+            const p = pls[i];
+            if (this.ball.ownerId && p.id === this.ball.ownerId) ownerIdx = idx;
+            frame.push(r1(p.x), r1(p.y), Math.round(p.stamina || 0));
+            idx++;
+          }
+        }
+        frame[8] = ownerIdx;
+        this.replayFrames.push(frame);
+      }
+
+      exportReplayJSON() {
+        this._recordReplayFrame(true);
+        return {
+          version: 'taktikpro-replay-v1',
+          exportedAt: new Date().toISOString(),
+          meta: {
+            teams: this.teams.map((t) => ({
+              id: t.id,
+              name: t.name,
+              short: t.short,
+              primaryColor: t.primaryColor,
+              secondaryColor: t.secondaryColor,
+              formation: t.tactics.formation,
+              players: t.players.map((p) => ({
+                id: p.id, name: p.name, num: p.num, pos: p.pos, slotIndex: p.slotIndex
+              }))
+            })),
+            score: [...this.score],
+            minute: Math.round(this.minute),
+            stats: JSON.parse(JSON.stringify(this.stats))
+          },
+          events: this.replayEvents.slice(-120),
+          frames: this.replayFrames
+        };
       }
 
       _findPlayer(id) {
@@ -5686,7 +6101,7 @@ const COACH_TACTICS_DB = {
           this.ball.ownerId = null;
           this.ball.targetPlayerId = null;
           this._allOnPitch().forEach((p) => {
-            p.stamina = clamp(p.stamina + 14, 0, 100);
+            p.stamina = clamp(p.stamina + 7, 0, 100);
             p.vx = 0; p.vy = 0; p.stuckTimer = 0;
             p.isDribbling = false; p.carryTimer = 0; p.burstTimer = 0; p.shieldTimer = 0;
           });
@@ -5698,10 +6113,19 @@ const COACH_TACTICS_DB = {
           this.minute = 90;
           this.ball.ownerId = null;
           this.ball.targetPlayerId = null;
-          this._emitEvent('fulltime', -1, `Maç sona erdi! ${this.teams[0].name} ${this.score[0]} - ${this.score[1]} ${this.teams[1].name}`);
+          this._emitEvent('fulltime', -1, `Maç sona erdi! ${this.teams[0].name} ${this.score[0]} - ${this.score[1]} ${this.teams[1].name}`, { score: [...this.score], stats: JSON.parse(JSON.stringify(this.stats)) });
           return;
         }
 
+        const activeOnPitch = [];
+        for (let t = 0; t < 2; t++) {
+          const list = this.teams[t].players;
+          for (let i = 0; i < list.length; i++) {
+            if (!list[i].redCard) activeOnPitch.push(list[i]);
+          }
+        }
+        this._onPitchCache = activeOnPitch;
+        this._recordReplayFrame(false);
         this._allOnPitch().forEach((p) => {
           if (p.pickupLock > 0) p.pickupLock -= DT;
           if (p.decisionCd > 0) p.decisionCd -= DT;
@@ -6065,7 +6489,10 @@ const COACH_TACTICS_DB = {
         const dir = teamIdx === 0 ? 1 : -1;
         const oppBallProg = 1 - ballProg; // Rakibin kendi kalesinden ilerleme oranı (0..1)
         const counterPressActive = Boolean(mech.counterPress && team.turnoverTimer > 0);
-        const trigger = mech.pressTrigger;
+        const tacPress = Number(team.tactics.pressing ?? 1);
+        const trigger = (mech.pressTrigger && mech.pressTrigger !== 'mid_block')
+          ? mech.pressTrigger
+          : (tacPress >= 3 ? 'cb_touch' : (tacPress === 0 ? 'low_block' : 'mid_block'));
         const nearSideline = this.ball.y < 16 || this.ball.y > PITCH_H - 16;
 
         let triggerActive = false;
@@ -6083,8 +6510,10 @@ const COACH_TACTICS_DB = {
           triggerActive = ballProg < 0.38;
         }
 
-        const active = counterPressActive || triggerActive || inPressTrap || dirs.highPress || dirs.allOut || shout === 'press';
-        const pressCount = clamp(Number(mech.pressCount) || 2, 1, 5);
+        const sliderCounterPress = (tacPress >= 3 && team.turnoverTimer > 0);
+        const active = counterPressActive || sliderCounterPress || triggerActive || inPressTrap || dirs.highPress || dirs.allOut || shout === 'press';
+        const basePressCount = tacPress === 0 ? 1 : (tacPress === 1 ? 2 : (tacPress === 2 ? 3 : 4));
+        const pressCount = clamp(Math.max(Number(mech.pressCount) || 1, basePressCount), 1, 5);
         return {
           active,
           counterPressActive,
@@ -6168,14 +6597,44 @@ const COACH_TACTICS_DB = {
             if (op && !markTargets.includes(op)) markTargets.push(op);
           }
 
+          for (const pl of team.players) pl.markingOppId = null;
           const markerAssignment = new Map();
-          if (!hasBall && markTargets.length > 0) {
-            const defPool = myOutfield.filter((p) => p.pos === 'CDM' || p.pos === 'CM' || p.pos === 'CB' || p.pos === 'LB' || p.pos === 'RB');
-            for (const targetOpp of markTargets) {
-              const cand = defPool
-                .filter((p) => !markerAssignment.has(p.id) && p.id !== presser1?.id)
-                .sort((a, b) => Math.hypot(a.x - targetOpp.x, a.y - targetOpp.y) - Math.hypot(b.x - targetOpp.x, b.y - targetOpp.y))[0];
-              if (cand) markerAssignment.set(cand.id, targetOpp);
+          const alreadyMarkedOppIds = new Set();
+          if (!hasBall) {
+            // 1) Bireysel 'man_mark' rolüne sahip oyuncular en tehlikeli/en yakın rakip orta saha/forveti gölge markaja alır
+            const oppAttackers = oppTeam.players.filter((op) => !op.redCard && op.pos !== 'GK' && op.pos !== 'CB');
+            const oppFallback = oppTeam.players.filter((op) => !op.redCard && op.pos !== 'GK');
+            for (const mp of myOutfield) {
+              const mpRole = team.tactics.custom?.playerRoles?.[mp.slotIndex]?.role || 'normal';
+              if (mpRole !== 'man_mark') continue;
+              const pool = (oppAttackers.length ? oppAttackers : oppFallback).filter((op) => !alreadyMarkedOppIds.has(op.id));
+              if (!pool.length) continue;
+              pool.sort((a, b) => {
+                const threatA = (a.pos === 'CAM' || a.pos === 'ST' ? -6 : 0) + Math.hypot(a.x - mp.x, a.y - mp.y);
+                const threatB = (b.pos === 'CAM' || b.pos === 'ST' ? -6 : 0) + Math.hypot(b.x - mp.x, b.y - mp.y);
+                return threatA - threatB;
+              });
+              const chosen = pool[0];
+              if (chosen) {
+                markerAssignment.set(mp.id, chosen);
+                alreadyMarkedOppIds.add(chosen.id);
+                mp.markingOppId = chosen.id;
+              }
+            }
+            // 2) Kural / AI bazlı hedefler
+            if (markTargets.length > 0) {
+              const defPool = myOutfield.filter((p) => p.pos === 'CDM' || p.pos === 'CM' || p.pos === 'CB' || p.pos === 'LB' || p.pos === 'RB');
+              for (const targetOpp of markTargets) {
+                if (alreadyMarkedOppIds.has(targetOpp.id)) continue;
+                const cand = defPool
+                  .filter((p) => !markerAssignment.has(p.id) && p.id !== presser1?.id)
+                  .sort((a, b) => Math.hypot(a.x - targetOpp.x, a.y - targetOpp.y) - Math.hypot(b.x - targetOpp.x, b.y - targetOpp.y))[0];
+                if (cand) {
+                  markerAssignment.set(cand.id, targetOpp);
+                  alreadyMarkedOppIds.add(targetOpp.id);
+                  cand.markingOppId = targetOpp.id;
+                }
+              }
             }
           }
 
@@ -6384,15 +6843,17 @@ const COACH_TACTICS_DB = {
               const attBlockCenterX = clamp(this.ball.x + dir * (4.5 + effMentality * 2.2) + counterPush + (shout === 'attack' || dirs.allOut ? 5 * dir : 0), 24, PITCH_W - 24);
               tx = attBlockCenterX + (baseCoord.x - formCentX) * 0.66;
 
-              const widthFactor = tac.width === 0 ? 0.62 : (tac.width === 2 || shout === 'wings' || dirs.wingFocus ? 0.90 : 0.74);
-              const attLatCenter = HALF_H + (this.ball.y - HALF_H) * 0.28;
-              ty = attLatCenter + (ty - formCentY) * widthFactor;
+              const widthFactor = tac.width === 0 ? 0.54 : (tac.width === 2 || shout === 'wings' || dirs.wingFocus ? 1.12 : 0.80);
+              const attLatCenter = HALF_H + (this.ball.y - HALF_H) * (tac.width === 0 ? 0.18 : 0.28);
+              ty = clamp(attLatCenter + (ty - formCentY) * widthFactor, 3.5, PITCH_H - 3.5);
 
-              // Driblingci kanatlar: 1e1 izole kalabilecekleri geniş alan / yarım koridor arar
+              // Driblingci kanatlar: Hücum genişliğine duyarlı 1e1 koridor/çizgi açılımı
               if (arch.isDribbler && (p.pos === 'LW' || p.pos === 'RW' || p.pos === 'CAM')) {
                 const sideSign = p.attCoords.y < HALF_H ? -1 : 1;
-                if (ballProg > 0.42) {
-                  ty = clamp(HALF_H + sideSign * (ballProg > 0.72 ? 15 : 22), 6, PITCH_H - 6);
+                if (ballProg > 0.35) {
+                  const baseSpan = ballProg > 0.72 ? 17 : 23;
+                  const scaledSpan = baseSpan * (tac.width === 0 ? 0.58 : (tac.width === 2 || shout === 'wings' || dirs.wingFocus ? 1.24 : 0.92));
+                  ty = clamp(HALF_H + sideSign * scaledSpan, 3.2, PITCH_H - 3.2);
                 }
               }
 
@@ -6415,7 +6876,7 @@ const COACH_TACTICS_DB = {
               const buildUpPt = buildUpTargets ? buildUpTargets.get(p.id) : null;
               if (buildUpPt) {
                 tx = buildUpPt.x;
-                ty = buildUpPt.y;
+                ty = clamp(HALF_H + (buildUpPt.y - HALF_H) * (tac.width === 0 ? 0.68 : (tac.width === 2 ? 1.16 : 0.94)), 3.8, PITCH_H - 3.8);
               } else if (p.pos === 'CB' && ballProg < 0.35) {
                 ty += (p.attCoords.y < HALF_H ? -4.5 : 4.5);
               }
@@ -6514,7 +6975,7 @@ const COACH_TACTICS_DB = {
               const depthCompact = (dirs.parkBus || isLowBlock) ? 0.52 : 0.60;
               tx = defBlockCenterX + (baseCoord.x - formCentX) * depthCompact;
 
-              const compactWidth = (dirs.parkBus || isLowBlock) ? 0.54 : 0.60;
+              const compactWidth = (dirs.parkBus || isLowBlock) ? 0.50 : (tac.width === 0 ? 0.48 : (tac.width === 2 ? 0.76 : 0.60));
               const lateralShift = (this.ball.y - HALF_H) * (isLowBlock ? 0.36 : 0.44);
               ty = HALF_H + (ty - formCentY) * compactWidth + lateralShift;
 
@@ -7262,8 +7723,10 @@ const COACH_TACTICS_DB = {
         if (Math.hypot(p.vx, p.vy) > 0.35) p.facing = Math.atan2(p.vy, p.vx);
 
         const speedRatio = Math.hypot(p.vx, p.vy) / 8.5;
-        const sprintPenalty = effort > 0.88 ? 1.55 : (effort > 0.78 ? 1.18 : 0.92);
-        p.stamina = clamp(p.stamina - (0.028 + speedRatio * 0.122 * sprintPenalty) * DT * 2.0, 15, 100);
+        const teamPress = this.teams[p.team]?.tactics?.pressing ?? 1;
+        const pressFatigue = teamPress >= 3 ? 1.38 : (teamPress === 2 ? 1.18 : (teamPress === 0 ? 0.78 : 1.0));
+        const sprintPenalty = effort > 0.88 ? 1.72 : (effort > 0.78 ? 1.24 : 0.88);
+        p.stamina = clamp(p.stamina - (0.032 + speedRatio * 0.195 * sprintPenalty * pressFatigue) * DT * 2.0, 15, 100);
       }
 
       _stepBallPhysics(checkRules) {
@@ -7373,7 +7836,7 @@ const COACH_TACTICS_DB = {
             this._emitEvent(
               'goal', scoringTeam,
               scorer && scorer.team !== scoringTeam ? `KENDİ KALESİNE! ${scorer.name} (KK) şanssız dokunuş! (${this.score[0]} - ${this.score[1]})` : `GOOOOL! ${scorer ? scorer.name : this.teams[scoringTeam].name} ağları sarstı! (${this.score[0]} - ${this.score[1]})`,
-              { goalSide: scoringTeam === 0 ? 'right' : 'left', scorerName: scorer ? scorer.name : this.teams[scoringTeam].short }
+              { goalSide: scoringTeam === 0 ? 'right' : 'left', scorerName: scorer ? scorer.name : this.teams[scoringTeam].short, score: [...this.score] }
             );
             return;
           }
@@ -7627,13 +8090,15 @@ const COACH_TACTICS_DB = {
         if (!team || this.minute < team.aiNextCheckMin) return;
         team.aiNextCheckMin = this.minute + 10;
 
-        const diff = this.score[teamIdx] - this.score[1 - teamIdx];
-        if (diff < 0 && this.minute > 52) {
-          this.setTactics(teamIdx, { mentality: 2, pressing: 3, tempo: 2, defLine: 2 });
-        } else if (diff > 0 && this.minute > 72) {
-          this.setTactics(teamIdx, { mentality: -1, pressing: 1, tempo: 0, defLine: 0 });
-        } else if (diff === 0 && this.minute > 65 && this.stats[teamIdx].possession < 42) {
-          this.setTactics(teamIdx, { pressing: 2, tempo: 2, passing: 2 });
+        if (!team.lockedCustomPlan) {
+          const diff = this.score[teamIdx] - this.score[1 - teamIdx];
+          if (diff < 0 && this.minute > 52) {
+            this.setTactics(teamIdx, { mentality: 2, pressing: 3, tempo: 2, defLine: 2 });
+          } else if (diff > 0 && this.minute > 72) {
+            this.setTactics(teamIdx, { mentality: -1, pressing: 1, tempo: 0, defLine: 0 });
+          } else if (diff === 0 && this.minute > 65 && this.stats[teamIdx].possession < 42) {
+            this.setTactics(teamIdx, { pressing: 2, tempo: 2, passing: 2 });
+          }
         }
 
         // Rakibin tek bir oyun kurucuya pas yığdığını veya bir driblingcinin tehlike yarattığını fark ederse markaj uygular
@@ -7787,7 +8252,9 @@ const COACH_TACTICS_DB = {
             Math.round(p.rating * 10) / 10,
             p.goals
           ])),
-          st: this.stats
+          st: this.stats,
+          sm: this.shotMap,
+          mh: this.momentumHistory
         };
       }
     }
@@ -8073,29 +8540,48 @@ const COACH_TACTICS_DB = {
       }
 
       _drawHeatmap(ctx, grid) {
-        let maxV = 0;
-        for (let r = 0; r < grid.length; r++)
-          for (let c = 0; c < grid[r].length; c++)
-            if (grid[r][c] > maxV) maxV = grid[r][c];
-        if (maxV <= 0) return;
-
-        const cellW = (this.PITCH_W * this.scale) / grid[0].length;
-        const cellH = (this.PITCH_H * this.scale) / grid.length;
-        for (let r = 0; r < grid.length; r++) {
-          for (let c = 0; c < grid[r].length; c++) {
-            const n = grid[r][c] / maxV;
-            if (n < 0.06) continue;
-            const cx = this.offsetX + (c + 0.5) * cellW;
-            const cy = this.offsetY + (r + 0.5) * cellH;
+        const nowTs = performance.now();
+        if (!this._heatmapCanvas) {
+          this._heatmapCanvas = document.createElement('canvas');
+          this._heatmapCtx = this._heatmapCanvas.getContext('2d');
+          this._lastHeatmapAt = 0;
+        }
+        const cw = Math.max(1, Math.round(this.cssW || this.canvas.width));
+        const ch = Math.max(1, Math.round(this.cssH || this.canvas.height));
+        if (this._heatmapCanvas.width !== cw || this._heatmapCanvas.height !== ch) {
+          this._heatmapCanvas.width = cw;
+          this._heatmapCanvas.height = ch;
+          this._lastHeatmapAt = 0;
+        }
+        if (nowTs - (this._lastHeatmapAt || 0) >= 450) {
+          this._lastHeatmapAt = nowTs;
+          const hctx = this._heatmapCtx;
+          hctx.clearRect(0, 0, cw, ch);
+          let maxV = 0;
+          for (let r = 0; r < grid.length; r++)
+            for (let c = 0; c < grid[r].length; c++)
+              if (grid[r][c] > maxV) maxV = grid[r][c];
+          if (maxV > 0) {
+            const cellW = (this.PITCH_W * this.scale) / grid[0].length;
+            const cellH = (this.PITCH_H * this.scale) / grid.length;
             const rad = Math.max(cellW, cellH) * 1.1;
-            const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, rad);
-            const col = n > 0.65 ? `239,68,68` : (n > 0.35 ? `245,158,11` : `56,189,248`);
-            g.addColorStop(0, `rgba(${col},${(n * 0.45).toFixed(2)})`);
-            g.addColorStop(1, `rgba(${col},0)`);
-            ctx.fillStyle = g;
-            ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+            for (let r = 0; r < grid.length; r++) {
+              for (let c = 0; c < grid[r].length; c++) {
+                const n = grid[r][c] / maxV;
+                if (n < 0.08) continue;
+                const cx = this.offsetX + (c + 0.5) * cellW;
+                const cy = this.offsetY + (r + 0.5) * cellH;
+                const g = hctx.createRadialGradient(cx, cy, 1, cx, cy, rad);
+                const col = n > 0.65 ? '239,68,68' : (n > 0.35 ? '245,158,11' : '56,189,248');
+                g.addColorStop(0, `rgba(${col},${(n * 0.45).toFixed(2)})`);
+                g.addColorStop(1, `rgba(${col},0)`);
+                hctx.fillStyle = g;
+                hctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+              }
+            }
           }
         }
+        ctx.drawImage(this._heatmapCanvas, 0, 0, cw, ch);
       }
 
       _drawFormationLines(ctx, players, teams) {
@@ -8303,15 +8789,32 @@ const COACH_TACTICS_DB = {
             ctx.fillRect(pt.x + r * 0.55, pt.y - r * 1.05, 5, 7);
           }
 
-          // İsim etiketi
-          if (this.overlays.showNames) {
-            const shortName = p.name.split(' ').pop();
-            ctx.font = `600 ${Math.max(9, Math.round(r * 0.78))}px Inter, sans-serif`;
+        }
+        // Pass 2: İsim etiketlerini tek font ayarı ve önbellekli genişlikle çiz (Anti-Lag)
+        if (this.overlays.showNames) {
+          const namePx = Math.max(9, Math.round(r * 0.78));
+          if (this._nameCachePx !== namePx) {
+            this._nameCachePx = namePx;
+            this._nameWidthCache = Object.create(null);
+          }
+          ctx.font = `600 ${namePx}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (let i = 0; i < players.length; i++) {
+            const p = players[i];
+            if (p.redCard) continue;
+            const pt = this.w2s(p.x, p.y);
+            const nm = p.name || '';
+            let cached = this._nameWidthCache[nm];
+            if (!cached) {
+              const shortName = nm.indexOf(' ') >= 0 ? nm.slice(nm.lastIndexOf(' ') + 1) : nm;
+              cached = { shortName, tw: ctx.measureText(shortName).width + 6 };
+              this._nameWidthCache[nm] = cached;
+            }
             ctx.fillStyle = 'rgba(11,17,32,0.72)';
-            const tw = ctx.measureText(shortName).width + 6;
-            ctx.fillRect(pt.x - tw * 0.5, pt.y + r + 3, tw, 13);
+            ctx.fillRect(pt.x - cached.tw * 0.5, pt.y + r + 3, cached.tw, 13);
             ctx.fillStyle = '#f8fafc';
-            ctx.fillText(shortName, pt.x, pt.y + r + 9.5);
+            ctx.fillText(cached.shortName, pt.x, pt.y + r + 9.5);
           }
         }
       }
@@ -8417,7 +8920,18 @@ const COACH_TACTICS_DB = {
       shoutCooldownUntil: 0,
       latestGuestState: null,
       savedCustomTactics: createEmptyCustomTactics(),
-      tbWasPausedBefore: false
+      tbWasPausedBefore: false,
+      activeSideTab: 'tactics',
+      opponentCustomPlan: null,
+      opponentPreset: 'club_default',
+      replayMode: false,
+      replayData: null,
+      replayPlaying: false,
+      replayCursor: 0,
+      replaySpeed: 1,
+      subModalOutId: null,
+      subModalInId: null,
+      subWasPausedBefore: false
     };
 
     const $ = (id) => document.getElementById(id);
@@ -8735,17 +9249,33 @@ const COACH_TACTICS_DB = {
         }
       });
 
+      appState.replayMode = false;
+      appState.replayPlaying = false;
+      appState.shoutCooldownUntil = 0;
+      appState.selectedOutPlayerId = null;
+      if ($('btn-pause')) $('btn-pause').textContent = '⏸ Duraklat';
+      document.querySelectorAll('[data-speed]').forEach((b) => b.classList.toggle('active', b.dataset.speed === '1'));
+      if ($('replay-bar')) $('replay-bar').classList.add('hidden');
+      if ($('btn-quick-sub')) $('btn-quick-sub').classList.remove('hidden');
+      if ($('btn-export-replay')) $('btn-export-replay').classList.toggle('hidden', Boolean(isGuest));
+      if ($('btn-ft-export-replay')) $('btn-ft-export-replay').classList.toggle('hidden', Boolean(isGuest));
+
       if (appState.savedCustomTactics && (appState.savedCustomTactics.slotCoords || appState.savedCustomTactics.defSlotCoords || appState.savedCustomTactics.rules.length || (appState.savedCustomTactics.passLinks && appState.savedCustomTactics.passLinks.length) || (appState.savedCustomTactics.pressZones && appState.savedCustomTactics.pressZones.length) || Object.keys(appState.savedCustomTactics.playerRoles).length)) {
         const initPatch = appState.savedPlanSliders ? { ...appState.savedPlanSliders, custom: appState.savedCustomTactics } : { custom: appState.savedCustomTactics };
         engine.setTactics(appState.myTeamIdx, initPatch);
         if (appState.mode === 'join' && net.isConnected()) {
-          net.send('TACTIC_UPDATE', { custom: appState.savedCustomTactics });
+          net.send('TACTIC_UPDATE', initPatch);
         }
+      }
+      // v7.0: Rakibe özel yüklenen JSON planı veya strateji şablonunu uygula (Lig deplasmanında kullanıcıyı ezme)
+      if (appState.mode === 'ai' && !isGuest && !leagueState.inLeagueMatch) {
+        applyOpponentPlanToEngine(engine);
       }
       syncTacticsPanelFromTeam(engine.teams[appState.myTeamIdx].tactics);
       updateTacticsBoardBadges();
-      renderSquadPanel();
-      renderStatsPanel(engine.stats);
+      updateQuickSubBadge();
+      renderSquadPanel(true);
+      renderStatsPanel(engine.stats, true);
 
       lastFrameTime = performance.now();
       lastNetSend = 0;
@@ -8757,10 +9287,10 @@ const COACH_TACTICS_DB = {
 
         if (!isGuest && engine) {
           const steps = Math.max(1, Math.round(dt * 60 * engine.matchSpeed));
-          for (let i = 0; i < Math.min(steps, 12); i++) {
+          for (let i = 0; i < Math.min(steps, 6); i++) {
             engine.tick();
           }
-          if (appState.mode === 'ai') engine.runAIManager(1);
+          if (appState.mode === 'ai') engine.runAIManager(1 - appState.myTeamIdx);
 
           const renderState = engine.getRenderState();
           renderer.render(renderState, now);
@@ -8770,9 +9300,10 @@ const COACH_TACTICS_DB = {
             lastNetSend = now;
           }
 
-          if (now - lastUiRefresh >= 220) {
+          if (now - lastUiRefresh >= 260) {
             updateMatchHUD(engine.minute, engine.phase, engine.score, engine.stats);
-            renderSquadPanel();
+            if (appState.activeSideTab === 'squad') renderSquadPanel(false);
+            updateQuickSubBadge();
             lastUiRefresh = now;
           }
         } else if (isGuest && renderer) {
@@ -8785,7 +9316,17 @@ const COACH_TACTICS_DB = {
     }
 
     function handleGuestSnapshot(snap) {
-      if (!engine || !renderer) return;
+      if (!engine || !renderer || !snap) return;
+      const sc = Array.isArray(snap.sc) ? snap.sc : [0, 0];
+      const scoreChanged = !engine.score || engine.score[0] !== sc[0] || engine.score[1] !== sc[1];
+      const phaseChanged = engine.phase !== snap.ph;
+      engine.score = [sc[0], sc[1]];
+      engine.minute = snap.m;
+      engine.phase = snap.ph;
+      if (snap.st) engine.stats = snap.st;
+      if (Array.isArray(snap.sm)) engine.shotMap = snap.sm;
+      if (Array.isArray(snap.mh)) engine.momentumHistory = snap.mh;
+
       const players = snap.p.map((arr) => ({
         id: arr[0], team: arr[1] === 0 ? 'home' : 'away',
         number: arr[2], pos: arr[3], name: arr[4],
@@ -8794,11 +9335,32 @@ const COACH_TACTICS_DB = {
         rating: arr[11], goals: arr[12]
       }));
 
-      // Guest kadro paneli için yerel engine referansını güncelle
+      // Guest kadro paneli + P2P oyuncu değişikliği senkronizasyonu
+      let subSynced = false;
       [0, 1].forEach((tIdx) => {
         const teamPlayers = players.filter((p) => p.team === (tIdx === 0 ? 'home' : 'away'));
+        const snapIds = new Set(teamPlayers.map((gp) => gp.id));
+        const teamObj = engine.teams[tIdx];
         teamPlayers.forEach((gp) => {
-          const localP = engine.teams[tIdx].players.find((x) => x.id === gp.id);
+          let localP = teamObj.players.find((x) => x.id === gp.id);
+          if (!localP) {
+            const benchIdx = teamObj.bench.findIndex((b) => b.id === gp.id);
+            const outIdx = teamObj.players.findIndex((x) => !snapIds.has(x.id));
+            if (benchIdx >= 0 && outIdx >= 0) {
+              const inP = teamObj.bench.splice(benchIdx, 1)[0];
+              const outP = teamObj.players[outIdx];
+              outP.subbedOut = true;
+              outP.onPitch = false;
+              inP.onPitch = true;
+              inP.pos = gp.pos || outP.pos;
+              inP.slotIndex = outP.slotIndex;
+              teamObj.players[outIdx] = inP;
+              teamObj.bench.push(outP);
+              teamObj.subsUsed = Math.min(5, (teamObj.subsUsed || 0) + 1);
+              localP = inP;
+              subSynced = true;
+            }
+          }
           if (localP) {
             localP.stamina = gp.stamina;
             localP.yellowCards = gp.yellowCards;
@@ -8812,16 +9374,27 @@ const COACH_TACTICS_DB = {
       const state = {
         minute: snap.m,
         phase: snap.ph,
-        score: snap.sc,
-        teams: engine.getRenderState().teams,
+        playState: snap.ps || null,
+        score: [sc[0], sc[1]],
+        teams: {
+          home: { name: engine.teams[0].name, short: engine.teams[0].short, primary: engine.teams[0].primaryColor, secondary: engine.teams[0].secondaryColor, gk: '#facc15' },
+          away: { name: engine.teams[1].name, short: engine.teams[1].short, primary: engine.teams[1].primaryColor, secondary: engine.teams[1].secondaryColor, gk: '#34d399' }
+        },
         players,
         ball: { x: snap.b[0], y: snap.b[1], z: snap.b[2], vx: snap.b[3], vy: snap.b[4], ownerId: snap.b[5] },
         stats: snap.st,
+        shotMap: engine.shotMap || [],
         heatmap: engine.heatmap
       };
       renderer.pushSnapshot(state);
-      updateMatchHUD(snap.m, snap.ph, snap.sc, snap.st);
-      renderSquadPanel();
+      const nowGuest = performance.now();
+      if (scoreChanged || phaseChanged || subSynced || nowGuest - lastUiRefresh >= 240) {
+        updateMatchHUD(snap.m, snap.ph, [sc[0], sc[1]], snap.st);
+        if (appState.activeSideTab === 'squad' || subSynced) renderSquadPanel(subSynced);
+        if (subSynced && $('modal-sub') && !$('modal-sub').classList.contains('hidden')) renderQuickSubModal();
+        updateQuickSubBadge();
+        lastUiRefresh = nowGuest;
+      }
     }
 
     function handleMatchEvent(ev) {
@@ -8829,6 +9402,10 @@ const COACH_TACTICS_DB = {
       if (ev.type === 'kick') { sound.kick(ev.power || 0.6); return; }
       if (ev.type === 'shot') { sound.kick(0.95); }
       if (ev.type === 'post') { sound.postHit(); }
+      if (ev.score && engine) {
+        engine.score = [ev.score[0], ev.score[1]];
+        if ($('sb-score')) $('sb-score').textContent = `${ev.score[0]} - ${ev.score[1]}`;
+      }
       if (ev.type === 'goal') {
         sound.goalCheer();
         if (renderer) renderer.triggerGoal(ev.goalSide || 'right', `GOOOOL! ${ev.min}'`, ev.scorerName || '');
@@ -8847,6 +9424,10 @@ const COACH_TACTICS_DB = {
       }
       if (ev.type === 'fulltime') {
         sound.whistle('fulltime');
+        if (ev.stats && engine) {
+          engine.stats = ev.stats;
+          renderStatsPanel(ev.stats, true);
+        }
         if (leagueState.inLeagueMatch && engine) {
           finishLeagueWeekWithMyMatch(engine.score[0], engine.score[1]);
         }
@@ -8876,7 +9457,8 @@ const COACH_TACTICS_DB = {
       document.querySelectorAll('.shout-btn').forEach((b) => { b.disabled = remCd > 0; });
     }
 
-    function renderStatsPanel(stats) {
+    function renderStatsPanel(stats, force = false) {
+      if (!force && appState.activeSideTab !== 'stats') return;
       const s0 = stats[0], s1 = stats[1];
       const p0Acc = s0.passes > 0 ? Math.round((s0.passesCompleted / s0.passes) * 100) : 0;
       const p1Acc = s1.passes > 0 ? Math.round((s1.passesCompleted / s1.passes) * 100) : 0;
@@ -8966,7 +9548,8 @@ const COACH_TACTICS_DB = {
       });
     }
 
-    function renderSquadPanel() {
+    function renderSquadPanel(force = false) {
+      if (!force && appState.activeSideTab !== 'squad') return;
       if (!engine) return;
       bindSquadDelegation();
       const team = engine.teams[appState.myTeamIdx];
@@ -9025,16 +9608,24 @@ const COACH_TACTICS_DB = {
     }
     function showFulltimeModal() {
       if (!engine) return;
+      renderStatsPanel(engine.stats, true);
       $('ft-home-name').textContent = engine.teams[0].name;
       $('ft-away-name').textContent = engine.teams[1].name;
       $('ft-score').textContent = `${engine.score[0]} - ${engine.score[1]}`;
 
-      const all = [...engine.teams[0].players, ...engine.teams[1].players];
+      const all = [
+        ...engine.teams[0].players,
+        ...engine.teams[1].players,
+        ...engine.teams[0].bench.filter((p) => p.subbedOut),
+        ...engine.teams[1].bench.filter((p) => p.subbedOut)
+      ];
       const mvp = all.sort((a, b) => b.rating - a.rating)[0];
       $('ft-mvp-name').textContent = mvp ? `${mvp.name} (${engine.teams[mvp.team].short})` : '-';
       $('ft-mvp-rating').textContent = mvp ? mvp.rating.toFixed(1) : '7.0';
 
       $('ft-stats-summary').innerHTML = $('live-stats-container').innerHTML;
+      if ($('btn-ft-rematch')) $('btn-ft-rematch').classList.toggle('hidden', appState.mode === 'join' || leagueState.active);
+      if ($('btn-ft-export-replay')) $('btn-ft-export-replay').classList.toggle('hidden', appState.mode === 'join');
       $('modal-fulltime').classList.remove('hidden');
     }
 
@@ -9687,7 +10278,7 @@ const COACH_TACTICS_DB = {
       const canvas = $('tactics-board-canvas');
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(300, Math.round(rect.width));
       const h = Math.max(190, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
@@ -10733,8 +11324,8 @@ const COACH_TACTICS_DB = {
       // Maç aktifse sahaya anında uygula
       if (engine && !$('screen-match').classList.contains('hidden')) {
         const patch = appState.savedPlanSliders ? { ...appState.savedPlanSliders, custom: appState.savedCustomTactics } : { custom: appState.savedCustomTactics };
+        engine.setTactics(appState.myTeamIdx, patch);
         if (appState.mode === 'join' && net.isConnected()) net.send('TACTIC_UPDATE', patch);
-        else engine.setTactics(appState.myTeamIdx, patch);
         syncTacticsPanelFromTeam(engine.teams[appState.myTeamIdx].tactics);
       }
 
@@ -10795,6 +11386,949 @@ const COACH_TACTICS_DB = {
             }
           };
           reader.readAsText(file, 'utf-8');
+        });
+      }
+    }
+
+
+    // =========================================================================
+    // MODÜL 6F: RAKİP ÖZEL TAKTİK + HIZLI DEĞİŞİKLİK MODALI + MAÇ KAYDI/TEKRAR
+    // =========================================================================
+    const OPP_TACTIC_PRESETS = {
+      gegenpress: { formation: '4-2-3-1', mentality: 2, pressing: 3, tempo: 2, passing: 1, width: 1, defLine: 2, label: 'Gegenpress (4-2-3-1)' },
+      tikitaka: { formation: '4-3-3', mentality: 1, pressing: 2, tempo: 1, passing: 0, width: 1, defLine: 2, label: 'Tiki-Taka (4-3-3)' },
+      lowblock_counter: { formation: '5-3-2', mentality: -2, pressing: 0, tempo: 2, passing: 2, width: 0, defLine: 0, label: 'Katı Savunma & Kontra (5-3-2)' },
+      wing_overload: { formation: '3-4-3', mentality: 1, pressing: 2, tempo: 2, passing: 1, width: 2, defLine: 1, label: 'Kanat Hücumu (3-4-3)' }
+    };
+
+    function updateOpponentPlanBadge() {
+      const badge = $('opp-plan-badge');
+      if (!badge) return;
+      if (appState.opponentCustomPlan) {
+        const p = appState.opponentCustomPlan;
+        const fKey = (p.sliders && p.sliders.formation) || '4-2-3-1';
+        const rCnt = Object.keys((p.custom && p.custom.playerRoles) || {}).length;
+        badge.textContent = `JSON Plan: ${fKey} (${rCnt} rol)`;
+        badge.className = 'badge badge-emerald';
+      } else if (appState.opponentPreset && appState.opponentPreset !== 'club_default' && OPP_TACTIC_PRESETS[appState.opponentPreset]) {
+        badge.textContent = OPP_TACTIC_PRESETS[appState.opponentPreset].label;
+        badge.className = 'badge badge-amber';
+      } else {
+        badge.textContent = 'Kulüp Varsayılanı';
+        badge.className = 'badge badge-sky';
+      }
+    }
+
+    function applyOpponentPlanToEngine(eng) {
+      if (!eng || !eng.teams[1]) return;
+      if (appState.opponentCustomPlan && appState.opponentCustomPlan.custom) {
+        const plan = appState.opponentCustomPlan;
+        const formKey = (plan.sliders && FORMATIONS[plan.sliders.formation]) ? plan.sliders.formation : eng.teams[1].tactics.formation;
+        const defLineVal = plan.sliders && Number.isFinite(Number(plan.sliders.defLine)) ? Number(plan.sliders.defLine) : 1;
+        const cleanCustom = normalizeDraftCustom(plan.custom, formKey, defLineVal);
+        const patch = plan.sliders ? {
+          formation: formKey,
+          mentality: clamp(Number(plan.sliders.mentality ?? 0), -2, 2),
+          pressing: clamp(Number(plan.sliders.pressing ?? 1), 0, 3),
+          tempo: clamp(Number(plan.sliders.tempo ?? 1), 0, 2),
+          passing: clamp(Number(plan.sliders.passing ?? 1), 0, 2),
+          width: clamp(Number(plan.sliders.width ?? 1), 0, 2),
+          defLine: clamp(Number(plan.sliders.defLine ?? 1), 0, 2),
+          custom: cleanCustom
+        } : { custom: cleanCustom };
+        eng.setTactics(1, patch);
+        eng.teams[1].lockedCustomPlan = true;
+      } else if (appState.opponentPreset && OPP_TACTIC_PRESETS[appState.opponentPreset]) {
+        const pr = OPP_TACTIC_PRESETS[appState.opponentPreset];
+        eng.setTactics(1, {
+          formation: pr.formation, mentality: pr.mentality, pressing: pr.pressing,
+          tempo: pr.tempo, passing: pr.passing, width: pr.width, defLine: pr.defLine
+        });
+        eng.teams[1].lockedCustomPlan = true;
+      } else {
+        eng.teams[1].lockedCustomPlan = false;
+      }
+    }
+
+    function updateQuickSubBadge() {
+      const btn = $('btn-quick-sub');
+      if (!btn || !engine) return;
+      const myTeam = engine.teams[appState.myTeamIdx];
+      if (!myTeam) return;
+      const used = myTeam.subsUsed || 0;
+      const tiredCnt = myTeam.players.filter((p) => !p.redCard && p.pos !== 'GK' && p.stamina < 62).length;
+      btn.textContent = tiredCnt > 0 ? `🔄 Değişiklik (${used}/5 • ${tiredCnt} yorgun)` : `🔄 Değişiklik (${used}/5)`;
+    }
+
+    function openQuickSubModal() {
+      if (!engine || appState.replayMode) return;
+      appState.subWasPausedBefore = Boolean(engine.paused);
+      if (appState.mode === 'ai') {
+        engine.paused = true;
+        if ($('btn-pause')) $('btn-pause').textContent = '▶ Devam';
+      }
+      appState.subModalOutId = null;
+      appState.subModalInId = null;
+      renderQuickSubModal();
+      $('modal-sub').classList.remove('hidden');
+    }
+
+    function closeQuickSubModal() {
+      $('modal-sub').classList.add('hidden');
+      if (engine && appState.mode === 'ai' && !appState.subWasPausedBefore) {
+        engine.paused = false;
+        if ($('btn-pause')) $('btn-pause').textContent = '⏸ Duraklat';
+      }
+    }
+
+    function renderQuickSubModal() {
+      if (!engine) return;
+      const myTeam = engine.teams[appState.myTeamIdx];
+      const used = myTeam.subsUsed || 0;
+      $('sub-modal-quota').textContent = `${used} / 5 Hak`;
+
+      const outPlayer = myTeam.players.find((p) => p.id === appState.subModalOutId) || null;
+      const inPlayer = myTeam.bench.find((p) => p.id === appState.subModalInId && !p.subbedOut) || null;
+
+      // Sahadaki 11 (en yorgunlar üstte değil, diziliş sırasıyla; stamina renkli)
+      const startersEl = $('sub-modal-starters');
+      startersEl.innerHTML = myTeam.players.map((p) => {
+        const st = Math.round(p.stamina || 0);
+        const stCol = st > 65 ? '#22c55e' : (st > 45 ? '#f59e0b' : '#ef4444');
+        const sel = p.id === appState.subModalOutId ? ' selected-out' : '';
+        const compat = !p.redCard && inPlayer && posCategory(p.pos) === posCategory(inPlayer.pos) ? ' compat-match' : '';
+        const redDis = p.redCard ? ' style="opacity:0.45; pointer-events:none;"' : '';
+        return `
+          <div class="sub-pick-row${sel}${compat}" data-sub-out="${p.redCard ? '' : p.id}"${redDis}>
+            <div style="display:flex; align-items:center; gap:7px;">
+              <span class="badge badge-sky" style="min-width:36px; text-align:center;">${p.pos}</span>
+              <div>
+                <div style="font-weight:700;">#${p.num} ${p.name}</div>
+                <div style="font-size:10.5px; color:#94a3b8;">Puan: ${(p.rating || 6.5).toFixed(1)}${p.goals ? ` • ⚽${p.goals}` : ''}</div>
+              </div>
+            </div>
+            <div style="text-align:right; min-width:58px;">
+              <div class="tabular" style="font-weight:700; color:${stCol};">%${st}</div>
+              <div style="height:4px; width:54px; background:rgba(148,163,184,0.2); border-radius:4px; overflow:hidden;">
+                <div style="height:100%; width:${st}%; background:${stCol};"></div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Yedekler: Seçili çıkacak oyuncuyla aynı mevki kategorisindekiler en üstte!
+      const availBench = myTeam.bench.filter((b) => !b.subbedOut);
+      const sortedBench = availBench.slice().sort((a, b) => {
+        if (outPlayer) {
+          const aMatch = posCategory(a.pos) === posCategory(outPlayer.pos) ? 0 : 1;
+          const bMatch = posCategory(b.pos) === posCategory(outPlayer.pos) ? 0 : 1;
+          if (aMatch !== bMatch) return aMatch - bMatch;
+        }
+        return (b.ovr || 75) - (a.ovr || 75);
+      });
+
+      const benchEl = $('sub-modal-bench');
+      benchEl.innerHTML = sortedBench.length ? sortedBench.map((b) => {
+        const sel = b.id === appState.subModalInId ? ' selected-in' : '';
+        const isCompat = outPlayer && posCategory(b.pos) === posCategory(outPlayer.pos);
+        const compat = isCompat ? ' compat-match' : '';
+        return `
+          <div class="sub-pick-row${sel}${compat}" data-sub-in="${b.id}">
+            <div style="display:flex; align-items:center; gap:7px;">
+              <span class="badge badge-emerald" style="min-width:36px; text-align:center;">${b.pos}</span>
+              <div>
+                <div style="font-weight:700;">#${b.num} ${b.name}</div>
+                <div style="font-size:10.5px; color:#94a3b8;">OVR ${b.ovr || 76} • HIZ ${b.stats?.pac || 75} • PAS ${b.stats?.pas || 75}</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              ${isCompat ? '<span class="badge badge-emerald">Uyumlu</span>' : '<span class="badge badge-sky">%100</span>'}
+            </div>
+          </div>`;
+      }).join('') : '<div style="font-size:12px; color:#94a3b8; padding:12px;">Kullanılabilir yedek oyuncu kalmadı.</div>';
+
+      const confirmBtn = $('btn-sub-confirm');
+      const summaryEl = $('sub-modal-summary');
+      if (used >= 5) {
+        summaryEl.textContent = '5 değişiklik hakkının tamamı kullanıldı.';
+        confirmBtn.disabled = true;
+      } else if (outPlayer && inPlayer) {
+        const gkWarn = (outPlayer.pos === 'GK') !== (inPlayer.pos === 'GK');
+        summaryEl.innerHTML = `<span style="color:#f87171;">⬇ ${outPlayer.name} (${outPlayer.pos})</span> → <span style="color:#34d399;">⬆ ${inPlayer.name} (${inPlayer.pos})</span>${gkWarn ? ' <strong style="color:#fbbf24;">⚠️ Kaleci/Saha uyuşmazlığı!</strong>' : ''}`;
+        confirmBtn.disabled = false;
+      } else if (outPlayer) {
+        summaryEl.textContent = `Çıkacak: ${outPlayer.name} (${outPlayer.pos}) — Şimdi sağdan girecek yedeği seç.`;
+        confirmBtn.disabled = true;
+      } else if (inPlayer) {
+        summaryEl.textContent = `Girecek: ${inPlayer.name} (${inPlayer.pos}) — Şimdi soldan çıkacak oyuncuyu seç.`;
+        confirmBtn.disabled = true;
+      } else {
+        summaryEl.textContent = 'Çıkacak ve girecek oyuncuyu seçin.';
+        confirmBtn.disabled = true;
+      }
+    }
+
+    function executeQuickSub() {
+      if (!engine || !appState.subModalOutId || !appState.subModalInId) return;
+      const outId = appState.subModalOutId;
+      const inId = appState.subModalInId;
+      if (appState.mode === 'join' && net.isConnected()) {
+        net.send('SUB_REQUEST', { outId, inId });
+        showToast('Oyuncu değişikliği isteği gönderildi!');
+      } else {
+        const res = engine.makeSubstitution(appState.myTeamIdx, outId, inId);
+        if (!res || !res.ok) {
+          showToast((res && res.reason) || 'Değişiklik yapılamadı.', 'warn');
+          return;
+        }
+        showToast('Oyuncu değişikliği sahaya uygulandı!');
+      }
+      appState.subModalOutId = null;
+      appState.subModalInId = null;
+      updateQuickSubBadge();
+      renderSquadPanel(true);
+      renderQuickSubModal();
+    }
+
+    function downloadMatchReplayJSON() {
+      if (!engine || !engine.exportReplayJSON) {
+        showToast('İndirilecek aktif maç kaydı yok.', 'warn');
+        return;
+      }
+      const data = engine.exportReplayJSON();
+      if (!data.frames || data.frames.length < 2) {
+        showToast('Kayıt için maçın biraz ilerlemesi gerekiyor.', 'warn');
+        return;
+      }
+      const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const hShort = (data.meta.teams[0]?.short || 'EV').replace(/[^a-zA-Z0-9_-]/g, '');
+      const aShort = (data.meta.teams[1]?.short || 'DEP').replace(/[^a-zA-Z0-9_-]/g, '');
+      a.href = url;
+      a.download = `taktikpro-mac-${hShort}-${aShort}-${data.meta.score[0]}-${data.meta.score[1]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Maç kaydı indirildi (${data.frames.length} kare)!`);
+    }
+
+    function buildReplayRenderState(data, cursorFloat) {
+      const frames = data.frames;
+      const maxIdx = frames.length - 1;
+      const idx0 = clamp(Math.floor(cursorFloat), 0, maxIdx);
+      const idx1 = clamp(idx0 + 1, 0, maxIdx);
+      const frac = clamp(cursorFloat - idx0, 0, 1);
+      const f0 = frames[idx0];
+      const f1 = frames[idx1];
+      const lerp = (a, b) => a + (b - a) * frac;
+
+      const t0 = data.meta.teams[0];
+      const t1 = data.meta.teams[1];
+      const players = [];
+      let ownerId = null;
+      const ownerIdx = f0[8];
+      let pIdx = 0;
+
+      [t0, t1].forEach((teamMeta, tNum) => {
+        const teamKey = tNum === 0 ? 'home' : 'away';
+        (teamMeta.players || []).forEach((pm) => {
+          const base = 9 + pIdx * 3;
+          const x = lerp(f0[base] ?? 52.5, f1[base] ?? (f0[base] ?? 52.5));
+          const y = lerp(f0[base + 1] ?? 34, f1[base + 1] ?? (f0[base + 1] ?? 34));
+          const stam = f0[base + 2] ?? 100;
+          if (pIdx === ownerIdx) ownerId = pm.id;
+          players.push({
+            id: pm.id,
+            team: teamKey,
+            number: pm.num,
+            pos: pm.pos,
+            name: pm.name,
+            x, y,
+            angle: 0,
+            stamina: stam,
+            yellowCards: 0,
+            redCard: false,
+            rating: 7.0,
+            goals: 0
+          });
+          pIdx++;
+        });
+      });
+
+      const phNames = ['FIRST_HALF', 'HALF_TIME', 'SECOND_HALF', 'FULL_TIME'];
+      return {
+        minute: lerp(f0[1], f1[1]),
+        phase: phNames[f0[2]] || 'FIRST_HALF',
+        score: [f0[3], f0[4]],
+        teams: {
+          home: { name: t0.name, short: t0.short, primary: t0.primaryColor, secondary: t0.secondaryColor, gk: '#facc15' },
+          away: { name: t1.name, short: t1.short, primary: t1.primaryColor, secondary: t1.secondaryColor, gk: '#34d399' }
+        },
+        players,
+        ball: {
+          x: lerp(f0[5], f1[5]),
+          y: lerp(f0[6], f1[6]),
+          z: Math.max(0, lerp(f0[7], f1[7])),
+          vx: (f1[5] - f0[5]) * 4,
+          vy: (f1[6] - f0[6]) * 4,
+          ownerId
+        },
+        stats: data.meta.stats || [{ possession: 50, xg: 0, shots: 0, shotsOnTarget: 0, passes: 0, passesCompleted: 0, tackles: 0, corners: 0, fouls: 0 }, { possession: 50, xg: 0, shots: 0, shotsOnTarget: 0, passes: 0, passesCompleted: 0, tackles: 0, corners: 0, fouls: 0 }]
+      };
+    }
+
+    function launchReplayViewer(data) {
+      if (!data || data.version !== 'taktikpro-replay-v1' || !Array.isArray(data.frames) || data.frames.length < 2) {
+        showToast('Geçersiz maç kaydı (.json) dosyası!', 'warn');
+        return;
+      }
+      if (rafId) cancelAnimationFrame(rafId);
+      appState.replayMode = true;
+      appState.replayData = data;
+      appState.replayCursor = 0;
+      appState.replayPlaying = true;
+      appState.replaySpeed = 1;
+
+      $('screen-lobby').classList.add('hidden');
+      $('screen-match').classList.remove('hidden');
+      $('modal-fulltime').classList.add('hidden');
+      $('replay-bar').classList.remove('hidden');
+      if ($('btn-quick-sub')) $('btn-quick-sub').classList.add('hidden');
+      if ($('btn-export-replay')) $('btn-export-replay').classList.add('hidden');
+      $('speed-controls').classList.add('hidden');
+      $('btn-pause').classList.add('hidden');
+
+      const t0 = data.meta.teams[0], t1 = data.meta.teams[1];
+      $('sb-home-name').textContent = t0.short || 'EV';
+      $('sb-away-name').textContent = t1.short || 'DEP';
+      $('sb-home-color').style.background = t0.primaryColor || '#38bdf8';
+      $('sb-away-color').style.background = t1.primaryColor || '#f59e0b';
+      $('match-ping-text').textContent = '🎬 Tekrar İzleme';
+
+      const scrub = $('replay-scrubber');
+      scrub.min = '0';
+      scrub.max = String(data.frames.length - 1);
+      scrub.value = '0';
+
+      const evBar = $('replay-events-bar');
+      const keyEvents = (data.events || []).filter((e) => e.type === 'goal' || e.type === 'sub' || e.type === 'card');
+      evBar.innerHTML = keyEvents.length
+        ? keyEvents.map((e) => `<button type="button" class="replay-ev-chip${e.type === 'sub' ? ' sub' : ''}" data-rframe="${Math.max(0, (e.f || 0) - 8)}">${e.type === 'goal' ? '⚽' : (e.type === 'sub' ? '🔄' : '🟨')} ${e.min}'</button>`).join('')
+        : '<span style="font-size:11px; color:#94a3b8;">Olay etiketi yok — zaman çubuğundan dilediğin dakikaya atlayabilirsin.</span>';
+
+      if (!renderer) renderer = new PitchRenderer($('pitch-canvas'));
+      setTimeout(() => renderer.resize(), 40);
+      if (data.meta.stats) renderStatsPanel(data.meta.stats, true);
+
+      let lastRepTs = performance.now();
+      const replayLoop = (now) => {
+        if (!appState.replayMode || !appState.replayData) return;
+        const dt = Math.min(0.05, (now - lastRepTs) / 1000);
+        lastRepTs = now;
+        const maxF = appState.replayData.frames.length - 1;
+        if (appState.replayPlaying) {
+          // Kayıt 4 Hz (0.25s/kare) -> 1x hızda saniyede 4 kare
+          appState.replayCursor += dt * 4 * appState.replaySpeed;
+          if (appState.replayCursor >= maxF) {
+            appState.replayCursor = maxF;
+            appState.replayPlaying = false;
+            $('btn-replay-toggle').textContent = '▶ Tekrar';
+          }
+        }
+        const st = buildReplayRenderState(appState.replayData, appState.replayCursor);
+        renderer.render(st, now);
+        $('sb-score').textContent = `${st.score[0]} - ${st.score[1]}`;
+        $('sb-clock').textContent = `${String(Math.floor(st.minute)).padStart(2, '0')}'`;
+        $('replay-time-label').textContent = `${String(Math.floor(st.minute)).padStart(2, '0')}' / ${appState.replayData.meta.minute || 90}'`;
+        scrub.value = String(Math.floor(appState.replayCursor));
+        rafId = requestAnimationFrame(replayLoop);
+      };
+      rafId = requestAnimationFrame(replayLoop);
+      showToast(`Maç tekrarı yüklendi (${data.frames.length} kare)!`);
+    }
+
+    function bindV7Events() {
+      // Rakip strateji şablonu ve JSON yükleyici
+      if ($('opp-tactic-preset')) {
+        $('opp-tactic-preset').addEventListener('change', (e) => {
+          sound.uiClick();
+          appState.opponentPreset = e.target.value;
+          appState.opponentCustomPlan = null;
+          updateOpponentPlanBadge();
+        });
+      }
+      if ($('btn-opp-json-import') && $('opp-json-file-input')) {
+        $('btn-opp-json-import').addEventListener('click', () => {
+          sound.uiClick();
+          $('opp-json-file-input').value = '';
+          $('opp-json-file-input').click();
+        });
+        $('opp-json-file-input').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || '{}'));
+              if (!parsed || !parsed.custom) {
+                showToast('Geçersiz rakip taktik JSON dosyası!', 'warn');
+                return;
+              }
+              appState.opponentCustomPlan = parsed;
+              updateOpponentPlanBadge();
+              showToast('Rakip özel taktik planı yüklendi! Maçta rakibe uygulanacak.');
+            } catch (_) {
+              showToast('JSON dosyası okunamadı!', 'warn');
+            }
+          };
+          reader.readAsText(file);
+        });
+      }
+      if ($('btn-opp-json-reset')) {
+        $('btn-opp-json-reset').addEventListener('click', () => {
+          sound.uiClick();
+          appState.opponentCustomPlan = null;
+          appState.opponentPreset = 'club_default';
+          if ($('opp-tactic-preset')) $('opp-tactic-preset').value = 'club_default';
+          updateOpponentPlanBadge();
+          showToast('Rakip taktiği kulüp varsayılanına sıfırlandı.');
+        });
+      }
+
+      // Hızlı Oyuncu Değişikliği Modalı
+      if ($('btn-quick-sub')) $('btn-quick-sub').addEventListener('click', () => { sound.uiClick(); openQuickSubModal(); });
+      if ($('btn-sub-close')) $('btn-sub-close').addEventListener('click', () => { sound.uiClick(); closeQuickSubModal(); });
+      if ($('btn-sub-confirm')) $('btn-sub-confirm').addEventListener('click', () => { sound.uiClick(); executeQuickSub(); });
+      if ($('sub-modal-starters')) {
+        $('sub-modal-starters').addEventListener('click', (e) => {
+          const row = e.target.closest('[data-sub-out]');
+          if (!row) return;
+          sound.uiClick();
+          const id = row.dataset.subOut;
+          appState.subModalOutId = (appState.subModalOutId === id) ? null : id;
+          renderQuickSubModal();
+        });
+      }
+      if ($('sub-modal-bench')) {
+        $('sub-modal-bench').addEventListener('click', (e) => {
+          const row = e.target.closest('[data-sub-in]');
+          if (!row) return;
+          sound.uiClick();
+          const id = row.dataset.subIn;
+          appState.subModalInId = (appState.subModalInId === id) ? null : id;
+          renderQuickSubModal();
+        });
+      }
+
+      // Maç Kaydı İndirme & Tekrar İzleme
+      if ($('btn-export-replay')) $('btn-export-replay').addEventListener('click', () => { sound.uiClick(); downloadMatchReplayJSON(); });
+      if ($('btn-ft-export-replay')) $('btn-ft-export-replay').addEventListener('click', () => { sound.uiClick(); downloadMatchReplayJSON(); });
+      if ($('btn-replay-import-lobby') && $('replay-json-file-input')) {
+        $('btn-replay-import-lobby').addEventListener('click', () => {
+          sound.uiClick();
+          $('replay-json-file-input').value = '';
+          $('replay-json-file-input').click();
+        });
+        $('replay-json-file-input').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || '{}'));
+              launchReplayViewer(parsed);
+            } catch (_) {
+              showToast('Maç kaydı dosyası okunamadı!', 'warn');
+            }
+          };
+          reader.readAsText(file);
+        });
+      }
+      if ($('btn-replay-toggle')) {
+        $('btn-replay-toggle').addEventListener('click', () => {
+          sound.uiClick();
+          if (appState.replayData && appState.replayCursor >= appState.replayData.frames.length - 1) {
+            appState.replayCursor = 0;
+          }
+          appState.replayPlaying = !appState.replayPlaying;
+          $('btn-replay-toggle').textContent = appState.replayPlaying ? '⏸ Duraklat' : '▶ Oynat';
+        });
+      }
+      if ($('replay-speed-group')) {
+        $('replay-speed-group').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-rspeed]');
+          if (!b) return;
+          sound.uiClick();
+          appState.replaySpeed = Number(b.dataset.rspeed) || 1;
+          $('replay-speed-group').querySelectorAll('[data-rspeed]').forEach((x) => x.classList.toggle('active', x === b));
+        });
+      }
+      if ($('replay-scrubber')) {
+        $('replay-scrubber').addEventListener('input', (e) => {
+          appState.replayCursor = Number(e.target.value) || 0;
+        });
+      }
+      if ($('replay-events-bar')) {
+        $('replay-events-bar').addEventListener('click', (e) => {
+          const chip = e.target.closest('[data-rframe]');
+          if (!chip) return;
+          sound.uiClick();
+          appState.replayCursor = Number(chip.dataset.rframe) || 0;
+          appState.replayPlaying = true;
+          $('btn-replay-toggle').textContent = '⏸ Duraklat';
+        });
+      }
+      if ($('btn-replay-exit')) {
+        $('btn-replay-exit').addEventListener('click', () => {
+          sound.uiClick();
+          appState.replayMode = false;
+          appState.replayPlaying = false;
+          if (rafId) cancelAnimationFrame(rafId);
+          $('replay-bar').classList.add('hidden');
+          $('screen-match').classList.add('hidden');
+          $('screen-lobby').classList.remove('hidden');
+        });
+      }
+      updateOpponentPlanBadge();
+    }
+
+
+    // =========================================================================
+    // MODÜL 6G: ADIM ADIM TAKTİK AKADEMİSİ & 22 FUTBOL ADAMI ÖĞRETİCİSİ (v7.1)
+    // =========================================================================
+    const ACADEMY_STORAGE_KEY = 'taktikpro_2d_academy_v1';
+    const ACADEMY_BASICS = [
+      {
+        title: '1. Diziliş & Çift Faz (Hücum / Savunma)',
+        badge: 'Temel Yapı',
+        summary: 'Modern futbolda takımlar topa sahipken ayrı, topu kaybettiğinde ayrı dizilir. Taktik Tahtasında "Top Bizdeyken" ve "Top Rakipteyken" sekmeleriyle aynı 11 oyuncuya iki farklı şekil çizebilirsin.',
+        points: [
+          'Örneğin savunmada 4-4-2 kompakt blok kalıp, topu alınca bekini içeri çekerek 3-2-5 hücum şekline geçebilirsin.',
+          'Sürükle-bırak ile yerleştirdiğin koordinatlar maç içinde canlı olarak oyuncu hedeflerini belirler.'
+        ],
+        tryLabel: '⚡ Taktik Tahtasında Çift Fazı Dene',
+        tryAction: () => { closeAcademyModal(); openTacticsBoard(); if (typeof setTbPhase === 'function') setTbPhase('attack'); }
+      },
+      {
+        title: '2. 20 Oyuncu Rolü & Yakın Markaj',
+        badge: 'Bireysel Görevler',
+        summary: 'Her oyuncuya özel FM kalibresinde rol verebilirsin: İç Bek (Inverted FB), Kanat Bek (Wingback), Derin Oyun Kurucu (DLP), Mezzala, Sahte 9 veya Yakın Markaj (Man Mark).',
+        points: [
+          'Yakın Markaj (man_mark) verdiğin oyuncu, top rakipteyken rakibin en tehlikeli 10 numarasını veya forvetini gölge gibi takip eder ve sahada kırmızı kesikli markaj bağı görünür.',
+          'Beklere "İç Bek" verirsen top bizdeyken orta sahaya gelip pas istasyonu kurar; "Kanat Bek" verirsen taç çizgisinden bindirme yapar.'
+        ],
+        tryLabel: '⚡ Rol Atamayı Tahtada Dene',
+        tryAction: () => { closeAcademyModal(); openTacticsBoard(); if (typeof setTbMode === 'function') setTbMode('role'); }
+      },
+      {
+        title: '3. Pas Zincirleri & Pres Tuzakları',
+        badge: 'Otomasyon',
+        summary: 'Pas Zinciri (A → B → C) çizdiğinde top A oyuncusuna geldiğinde B açık pas koridoruna koşar ve yapay zeka bu zinciri 4.5 kat daha sık tercih eder.',
+        points: [
+          'Pres Tuzağı bölgeleri çizerek rakip topu o alana (örneğin kenar çizgisine) soktuğunda 2–4 oyuncunun anında ikili sıkıştırma yapmasını sağlayabilirsin.',
+          'Maç ekranındaki "Pas Hatları" katmanı açıkken pas zincirlerini ve markaj bağlarını sahada canlı izleyebilirsin.'
+        ],
+        tryLabel: '⚡ Pas Zinciri Çizimini Dene',
+        tryAction: () => { closeAcademyModal(); openTacticsBoard(); if (typeof setTbMode === 'function') setTbMode('pass'); }
+      },
+      {
+        title: '4. 7 Gerçek Futbol Mekaniği',
+        badge: 'Pro Motor',
+        summary: 'Geriden Kurulum (3+2, 2+3, 4+2, 3+1, Direkt), Bek Görevi, Presçi Sayısı (1–5), Pres Tetiği, Rest-Defense, Hücum Kalıbı ve 5 Saniye Şok Karşı Pres (Gegenpress) doğrudan motor davranışını değiştirir.',
+        points: [
+          'Rest-Defense (3-2, 2-3, 4-1) topu kaybettiğin anda geride kaç savunmacının kontra sigortası olarak kalacağını belirler.',
+          'Bu 7 mekaniği 22 efsane teknik direktörün sistemlerini inceleyerek canlı olarak karşılaştırabilirsin.'
+        ],
+        tryLabel: '⚡ 7 Mekaniği Ansiklopedide Gör',
+        tryAction: () => { closeAcademyModal(); openTacticsBoard(); const t = document.querySelector('[data-tb-main-tab="encyclopedia"]'); if (t) t.click(); }
+      },
+      {
+        title: '5. Kondisyon Yönetimi & Hızlı Değişiklik',
+        badge: 'Maç İçi Yönetim',
+        summary: 'Yüksek pres ve hızlı tempo 65–75. dakikalarda kondisyonu %45–55 bandına düşürür; yorulan oyuncuların sprint hızı ve pas isabeti azalır.',
+        points: [
+          'Maç üst çubuğundaki "🔄 Değişiklik (0/5)" butonu maçı otomatik duraklatır, yorgun oyuncuları kırmızıyla gösterir ve aynı mevkideki yedekleri en üste sıralar.',
+          'İki yönlü seçimle ister önce sahadaki oyuncuyu ister önce yedeği seçip tek dokunuşla onaylayabilirsin.'
+        ],
+        tryLabel: '✅ Anladım, Devam Et',
+        tryAction: () => { markAcademyBasicDone(4); academyState.basicStep = 5; renderAcademyModal(); }
+      },
+      {
+        title: '6. Rakip Planı, JSON Kayıt & Maç Tekrarı',
+        badge: 'Analiz & Test',
+        summary: 'Taktiklerini .json olarak indirip paylaşabilir, aynı JSON planını rakibe yükleyerek kendi taktiğini istediğin rakip sistemine karşı test edebilirsin.',
+        points: [
+          'Maç sırasında veya sonunda "🎬 Kayıt İndir" ile tüm 22 oyuncunun ve topun hareketlerini tek JSON dosyasına kaydedebilirsin.',
+          'Lobide "▶️ Maç Tekrarı İzle (.json)" ile maçı 1x–8x hızda geri sarıp taktiğinin sahaya nasıl yansıdığını analiz edebilirsin.'
+        ],
+        tryLabel: '🏆 Şimdi 22 Futbol Adamına Geç',
+        tryAction: () => { markAcademyBasicDone(5); academyState.mode = 'coaches'; academyState.coachStep = 0; renderAcademyModal(); }
+      }
+    ];
+
+    const academyState = {
+      mode: 'basics',
+      basicStep: 0,
+      coachIdx: 0,
+      coachStep: 0,
+      doneBasics: [],
+      doneCoaches: []
+    };
+
+    function getCoachIdsList() {
+      return Object.keys(COACH_TACTICS_DB);
+    }
+
+    function loadAcademyProgress() {
+      try {
+        const raw = localStorage.getItem(ACADEMY_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.doneBasics)) academyState.doneBasics = parsed.doneBasics;
+        if (Array.isArray(parsed.doneCoaches)) academyState.doneCoaches = parsed.doneCoaches;
+        if (typeof parsed.coachIdx === 'number') academyState.coachIdx = clamp(parsed.coachIdx, 0, Math.max(0, getCoachIdsList().length - 1));
+      } catch (_) {}
+      updateAcademyLobbyBadge();
+    }
+
+    function saveAcademyProgress() {
+      try {
+        localStorage.setItem(ACADEMY_STORAGE_KEY, JSON.stringify({
+          doneBasics: academyState.doneBasics,
+          doneCoaches: academyState.doneCoaches,
+          coachIdx: academyState.coachIdx
+        }));
+      } catch (_) {}
+      updateAcademyLobbyBadge();
+    }
+
+    function updateAcademyLobbyBadge() {
+      const b = $('academy-lobby-badge');
+      if (!b) return;
+      const total = getCoachIdsList().length;
+      b.textContent = `${academyState.doneCoaches.length}/${total} Hoca`;
+    }
+
+    function markAcademyBasicDone(idx) {
+      if (!academyState.doneBasics.includes(idx)) {
+        academyState.doneBasics.push(idx);
+        saveAcademyProgress();
+      }
+    }
+
+    function markAcademyCoachDone(coachId) {
+      if (coachId && !academyState.doneCoaches.includes(coachId)) {
+        academyState.doneCoaches.push(coachId);
+        saveAcademyProgress();
+      }
+    }
+
+    function loadCoachSystemFromAcademy(coachId) {
+      const entry = COACH_TACTICS_DB[coachId];
+      const pr = TACTICAL_PRESETS.find((p) => p.id === coachId);
+      if (!entry || !pr) return;
+      const base = FORMATIONS[pr.formation].positions;
+      const custom = pr.custom ? JSON.parse(JSON.stringify(pr.custom)) : createEmptyCustomTactics();
+      if (!custom.slotCoords) custom.slotCoords = base.map((pt) => ({ x: pt.x, y: pt.y }));
+      if (!custom.defSlotCoords) custom.defSlotCoords = base.map((pt) => ({ x: clamp(pt.x * 0.86, 6, 85), y: pt.y }));
+      custom.mechanics = { ...entry.mechanics };
+
+      appState.savedCustomTactics = JSON.parse(JSON.stringify(custom));
+      appState.savedPlanSliders = {
+        formation: pr.formation,
+        mentality: pr.mentality ?? 0,
+        pressing: pr.pressing ?? 1,
+        tempo: pr.tempo ?? 1,
+        passing: pr.passing ?? 1,
+        width: pr.width ?? 1,
+        defLine: pr.defLine ?? 1
+      };
+      selectedEncCoachId = coachId;
+      tbState.draftFormation = pr.formation;
+      tbState.draftCustom = JSON.parse(JSON.stringify(custom));
+      persistTacticPlanToStorage();
+      updateTacticsBoardBadges();
+      markAcademyCoachDone(coachId);
+      closeAcademyModal();
+      openTacticsBoard();
+      syncTacticsPanelFromTeam(pr);
+      syncMechanicsUI();
+      if (typeof renderTbRulesList === 'function') renderTbRulesList();
+      if (typeof drawTacticsBoardCanvas === 'function') drawTacticsBoardCanvas();
+      showToast(`${entry.coach} sistemi yüklendi! "Sahaya Uygula" deyip maça çıkabilirsin.`);
+    }
+
+    function deriveCoachKeyRoles(entry, pr) {
+      const roleSet = new Set();
+      if (pr && pr.custom && pr.custom.playerRoles) {
+        Object.values(pr.custom.playerRoles).forEach((cfg) => {
+          if (cfg && cfg.role && cfg.role !== 'normal') roleSet.add(cfg.role);
+        });
+      }
+      if (roleSet.size === 0 && entry && entry.mechanics) {
+        const m = entry.mechanics;
+        if (m.fullbackRole === 'invert_pivot') roleSet.add('inverted_fb');
+        if (m.fullbackRole === 'overlap_high') roleSet.add('wingback');
+        if (m.fullbackRole === 'stay_back') roleSet.add('defensive_fb');
+        if (m.buildUp === '3+1') roleSet.add('dlp');
+        if (m.buildUp === 'direct') roleSet.add('target_man');
+        if (m.attackPattern === 'halfspace_overload') roleSet.add('mezzala');
+        if (m.attackPattern === 'vertical_counter') roleSet.add('inside_forward');
+        if (m.pressCount >= 4) roleSet.add('box_to_box');
+      }
+      return Array.from(roleSet).slice(0, 5);
+    }
+
+    function openAcademyModal(startMode) {
+      if (startMode) academyState.mode = startMode;
+      renderAcademyModal();
+      $('modal-academy').classList.remove('hidden');
+    }
+
+    function closeAcademyModal() {
+      $('modal-academy').classList.add('hidden');
+    }
+
+    function renderAcademyModal() {
+      const coachIds = getCoachIdsList();
+      document.querySelectorAll('[data-ac-mode]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.acMode === academyState.mode);
+      });
+
+      const coachSel = $('ac-coach-select');
+      const stepper = $('ac-stepper');
+      const stage = $('ac-stage');
+      const progLbl = $('ac-progress-label');
+      const progFill = $('ac-prog-fill');
+      const counter = $('ac-step-counter');
+      const prevBtn = $('btn-ac-prev');
+      const nextBtn = $('btn-ac-next');
+
+      if (academyState.mode === 'basics') {
+        coachSel.classList.add('hidden');
+        const step = ACADEMY_BASICS[academyState.basicStep] || ACADEMY_BASICS[0];
+        const doneCnt = academyState.doneBasics.length;
+        progLbl.textContent = `Temel Eğitim: ${doneCnt} / ${ACADEMY_BASICS.length} Adım`;
+        progFill.style.width = `${Math.round((doneCnt / ACADEMY_BASICS.length) * 100)}%`;
+        counter.textContent = `Adım ${academyState.basicStep + 1} / ${ACADEMY_BASICS.length}`;
+
+        stepper.innerHTML = ACADEMY_BASICS.map((item, idx) => {
+          const isAct = idx === academyState.basicStep ? ' active' : '';
+          const isDone = academyState.doneBasics.includes(idx) ? ' done' : '';
+          return `<button type="button" class="ac-step-pill${isAct}${isDone}" data-ac-bstep="${idx}">${isDone ? '✓ ' : ''}${idx + 1}. Adım</button>`;
+        }).join('');
+
+        stage.innerHTML = `
+          <div class="ac-lesson-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:16px; color:#f8fafc;">${step.title}</strong>
+              <span class="badge badge-sky">${step.badge}</span>
+            </div>
+            <p style="margin:0; font-size:13px; line-height:1.58; color:#cbd5e1;">${step.summary}</p>
+            <div class="ac-info-grid">
+              ${step.points.map((pt, i) => `<div class="ac-mini-box"><strong>İpucu ${i + 1}</strong>${pt}</div>`).join('')}
+            </div>
+            <div style="margin-top:4px;">
+              <button type="button" id="btn-ac-try-basic" class="btn-primary" style="padding:8px 14px; font-size:12.5px;">${step.tryLabel}</button>
+            </div>
+          </div>`;
+
+        prevBtn.disabled = academyState.basicStep === 0;
+        nextBtn.textContent = academyState.basicStep < ACADEMY_BASICS.length - 1 ? 'Sonraki Adım ▶' : '🏆 22 Hocaya Geç ▶';
+        const tryBtn = $('btn-ac-try-basic');
+        if (tryBtn) tryBtn.addEventListener('click', () => { sound.uiClick(); step.tryAction(); });
+        return;
+      }
+
+      // Mod 2: 22 Futbol Adamı Tek Tek Öğretici
+      coachSel.classList.remove('hidden');
+      coachSel.innerHTML = coachIds.map((cid, idx) => {
+        const c = COACH_TACTICS_DB[cid];
+        const doneMark = academyState.doneCoaches.includes(cid) ? '✓ ' : '';
+        return `<option value="${idx}"${idx === academyState.coachIdx ? ' selected' : ''}>${idx + 1}. ${doneMark}${c.coach} (${c.formationLabel.split(' ')[0]})</option>`;
+      }).join('');
+
+      const cid = coachIds[academyState.coachIdx] || coachIds[0];
+      const entry = COACH_TACTICS_DB[cid];
+      const pr = TACTICAL_PRESETS.find((p) => p.id === cid);
+      const m = entry.mechanics || {};
+      const meta = FOOTBALL_MECHANICS_META;
+
+      const doneCoachCnt = academyState.doneCoaches.length;
+      progLbl.textContent = `22 Hoca İlerlemesi: ${doneCoachCnt} / ${coachIds.length}`;
+      progFill.style.width = `${Math.round((doneCoachCnt / Math.max(1, coachIds.length)) * 100)}%`;
+      counter.textContent = `Hoca ${academyState.coachIdx + 1}/${coachIds.length} • Adım ${academyState.coachStep + 1}/4`;
+
+      const stepNames = ['1. Felsefe', '2. Hücum & Kurulum', '3. Savunma & Pres', '4. Sahada Uygula'];
+      stepper.innerHTML = stepNames.map((nm, idx) => {
+        const isAct = idx === academyState.coachStep ? ' active' : '';
+        return `<button type="button" class="ac-step-pill${isAct}" data-ac-cstep="${idx}">${nm}</button>`;
+      }).join('');
+
+      const buildUpInfo = meta.buildUp?.[m.buildUp] || { label: m.buildUp || '-', desc: '' };
+      const fbInfo = meta.fullbackRole?.[m.fullbackRole] || { label: m.fullbackRole || '-', desc: '' };
+      const attInfo = meta.attackPattern?.[m.attackPattern] || { label: m.attackPattern || '-', desc: '' };
+      const pressCntInfo = meta.pressCount?.[m.pressCount] || { label: `${m.pressCount || 2} Presçi`, desc: '' };
+      const pressTrigInfo = meta.pressTrigger?.[m.pressTrigger] || { label: m.pressTrigger || '-', desc: '' };
+      const restDefInfo = meta.restDefense?.[m.restDefense] || { label: m.restDefense || '-', desc: '' };
+
+      let bodyHtml = '';
+      if (academyState.coachStep === 0) {
+        bodyHtml = `
+          <p style="margin:0; font-size:13px; line-height:1.6; color:#e2e8f0;">${entry.guide.summary}</p>
+          <div class="ac-info-grid">
+            <div class="ac-mini-box"><strong>Diziliş & Yapı</strong>${entry.formationLabel}</div>
+            <div class="ac-mini-box"><strong>Kulüpler</strong>${entry.clubs}</div>
+            <div class="ac-mini-box"><strong>Kurulum / Pres / Karşı Pres</strong>${buildUpInfo.label} • ${m.pressCount || 2} Presçi • ${m.counterPress ? '5sn Şok Pres AÇIK' : 'Dengeli Geri Dönüş'}</div>
+          </div>`;
+      } else if (academyState.coachStep === 1) {
+        bodyHtml = `
+          <div class="ac-info-grid">
+            <div class="ac-mini-box"><strong>1. Geriden Kurulum (${buildUpInfo.label})</strong>${entry.guide.buildUpExplain}</div>
+            <div class="ac-mini-box"><strong>2. Bek Görevi (${fbInfo.label})</strong>${entry.guide.fullbackExplain}</div>
+          </div>
+          <div class="ac-mini-box"><strong>3. Hücum Kalıbı: ${attInfo.label}</strong>${attInfo.desc}</div>`;
+      } else if (academyState.coachStep === 2) {
+        bodyHtml = `
+          <div class="ac-info-grid">
+            <div class="ac-mini-box"><strong>Pres Planı (${pressCntInfo.label} • ${pressTrigInfo.label})</strong>${entry.guide.pressExplain}</div>
+            <div class="ac-mini-box"><strong>Rest-Defense (${restDefInfo.label}) & Şok Pres</strong>${entry.guide.restDefenseExplain}</div>
+          </div>
+          <div class="ac-warn-box"><strong>🛡️ Anti-Taktik (Bu Sistemi Nasıl Bozarsın?):</strong> ${entry.guide.weaknessTip}</div>`;
+      } else {
+        const roles = deriveCoachKeyRoles(entry, pr);
+        const roleChips = roles.map((rk) => {
+          const rm = (typeof TB_ROLE_META !== 'undefined' && TB_ROLE_META[rk]) ? TB_ROLE_META[rk] : { label: rk, desc: '' };
+          return `<div class="ac-mini-box"><strong>${rm.label}</strong>${rm.desc || 'Sistemin kilit rolü.'}</div>`;
+        }).join('');
+        bodyHtml = `
+          <div style="font-size:12.5px; color:#cbd5e1;">Bu sistemin sahada en kritik oyuncu rolleri ve tek tıkla uygulama:</div>
+          <div class="ac-info-grid">${roleChips || '<div class="ac-mini-box"><strong>Dengeli Takım Rolleri</strong>Sistem 7 mekanik ve diziliş uyumuyla çalışır.</div>'}</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+            <button type="button" id="btn-ac-load-coach" class="btn-primary" style="padding:9px 14px; font-size:12.5px;">⚡ ${entry.coach} Sistemini Yükle & Maça Hazırla</button>
+          </div>`;
+      }
+
+      stage.innerHTML = `
+        <div class="ac-lesson-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:16px; color:#f8fafc;">${academyState.coachIdx + 1}/22 • ${entry.coach}</strong>
+              <div style="font-size:12px; color:#38bdf8;">${entry.title}</div>
+            </div>
+            <span class="badge badge-amber">${entry.philosophyTag}</span>
+          </div>
+          ${bodyHtml}
+        </div>`;
+
+      prevBtn.disabled = (academyState.coachIdx === 0 && academyState.coachStep === 0);
+      if (academyState.coachStep < 3) {
+        nextBtn.textContent = 'Sonraki Adım ▶';
+      } else if (academyState.coachIdx < coachIds.length - 1) {
+        nextBtn.textContent = `Sonraki Hoca (${academyState.coachIdx + 2}/22) ▶`;
+      } else {
+        nextBtn.textContent = '🎓 Akademiyi Tamamla';
+      }
+
+      const loadBtn = $('btn-ac-load-coach');
+      if (loadBtn) loadBtn.addEventListener('click', () => { sound.uiClick(); loadCoachSystemFromAcademy(cid); });
+    }
+
+    function bindAcademyEvents() {
+      loadAcademyProgress();
+      if ($('btn-open-academy')) $('btn-open-academy').addEventListener('click', () => { sound.uiClick(); openAcademyModal(); });
+      if ($('btn-ac-close')) $('btn-ac-close').addEventListener('click', () => { sound.uiClick(); closeAcademyModal(); });
+      if ($('modal-academy')) {
+        $('modal-academy').addEventListener('click', (e) => {
+          if (e.target === $('modal-academy')) closeAcademyModal();
+        });
+      }
+      document.querySelectorAll('[data-ac-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sound.uiClick();
+          academyState.mode = btn.dataset.acMode;
+          renderAcademyModal();
+        });
+      });
+      if ($('ac-coach-select')) {
+        $('ac-coach-select').addEventListener('change', (e) => {
+          sound.uiClick();
+          academyState.coachIdx = Number(e.target.value) || 0;
+          academyState.coachStep = 0;
+          saveAcademyProgress();
+          renderAcademyModal();
+        });
+      }
+      if ($('ac-stepper')) {
+        $('ac-stepper').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-ac-bstep],[data-ac-cstep]');
+          if (!b) return;
+          sound.uiClick();
+          if (b.dataset.acBstep !== undefined) academyState.basicStep = Number(b.dataset.acBstep);
+          if (b.dataset.acCstep !== undefined) academyState.coachStep = Number(b.dataset.acCstep);
+          renderAcademyModal();
+        });
+      }
+      if ($('btn-ac-mark-done')) {
+        $('btn-ac-mark-done').addEventListener('click', () => {
+          sound.uiClick();
+          if (academyState.mode === 'basics') {
+            markAcademyBasicDone(academyState.basicStep);
+            showToast(`Temel eğitim Adım ${academyState.basicStep + 1} tamamlandı!`);
+          } else {
+            const cid = getCoachIdsList()[academyState.coachIdx];
+            markAcademyCoachDone(cid);
+            showToast(`${COACH_TACTICS_DB[cid].coach} dersi tamamlandı!`);
+          }
+          renderAcademyModal();
+        });
+      }
+      if ($('btn-ac-prev')) {
+        $('btn-ac-prev').addEventListener('click', () => {
+          sound.uiClick();
+          if (academyState.mode === 'basics') {
+            academyState.basicStep = Math.max(0, academyState.basicStep - 1);
+          } else if (academyState.coachStep > 0) {
+            academyState.coachStep--;
+          } else if (academyState.coachIdx > 0) {
+            academyState.coachIdx--;
+            academyState.coachStep = 3;
+          }
+          renderAcademyModal();
+        });
+      }
+      if ($('btn-ac-next')) {
+        $('btn-ac-next').addEventListener('click', () => {
+          sound.uiClick();
+          const coachIds = getCoachIdsList();
+          if (academyState.mode === 'basics') {
+            markAcademyBasicDone(academyState.basicStep);
+            if (academyState.basicStep < ACADEMY_BASICS.length - 1) {
+              academyState.basicStep++;
+            } else {
+              academyState.mode = 'coaches';
+              academyState.coachStep = 0;
+            }
+          } else {
+            const cid = coachIds[academyState.coachIdx];
+            if (academyState.coachStep < 3) {
+              academyState.coachStep++;
+            } else {
+              markAcademyCoachDone(cid);
+              if (academyState.coachIdx < coachIds.length - 1) {
+                academyState.coachIdx++;
+                academyState.coachStep = 0;
+                saveAcademyProgress();
+              } else {
+                showToast('Tebrikler! 22 futbol adamının tamamını inceledin!');
+                closeAcademyModal();
+                return;
+              }
+            }
+          }
+          renderAcademyModal();
         });
       }
     }
@@ -10939,6 +12473,10 @@ const COACH_TACTICS_DB = {
       $('btn-back-lobby').addEventListener('click', () => {
         sound.uiClick();
         if (rafId) cancelAnimationFrame(rafId);
+        appState.replayMode = false;
+        appState.replayPlaying = false;
+        leagueState.inLeagueMatch = false;
+        if ($('replay-bar')) $('replay-bar').classList.add('hidden');
         $('screen-match').classList.add('hidden');
         $('screen-lobby').classList.remove('hidden');
       });
@@ -10991,12 +12529,16 @@ const COACH_TACTICS_DB = {
       document.querySelectorAll('[data-side-tab]').forEach((btn) => {
         btn.addEventListener('click', () => {
           sound.uiClick();
-          document.querySelectorAll('[data-side-tab]').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          const t = btn.dataset.sideTab;
-          ['tactics', 'squad', 'stats', 'feed'].forEach((k) => {
-            $(`tab-side-${k}`).classList.toggle('hidden', k !== t);
+          const tab = btn.dataset.sideTab;
+          appState.activeSideTab = tab;
+          document.querySelectorAll('[data-side-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+          ['tactics', 'squad', 'stats', 'feed'].forEach((t) => {
+            $(`tab-side-${t}`).classList.toggle('hidden', t !== tab);
           });
+          if (engine) {
+            if (tab === 'stats') renderStatsPanel(engine.stats, true);
+            if (tab === 'squad') renderSquadPanel(true);
+          }
         });
       });
 
@@ -11051,6 +12593,8 @@ const COACH_TACTICS_DB = {
       bindEncyclopediaEvents();
       bindFMLeagueAndTeamTalkEvents();
       bindTacticJSONEvents();
+      bindV7Events();
+      bindAcademyEvents();
       restoreTacticPlanFromStorage();
       updateTacticsBoardBadges();
       updateLobbySummary();
