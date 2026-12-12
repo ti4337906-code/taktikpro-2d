@@ -23702,5 +23702,45 @@ const COACH_TACTICS_DB = {
   })();
   </script>
   <!-- === TAKTIKBEYIN MINI-AI v6.0 SCRIPT END === -->
+<!-- === TAKTIKPRO AUTO-LOAD AI OUTPUTS START === -->
+<script>
+(() => {
+  'use strict';
+  if (typeof fetch !== 'function' || location.protocol === 'file:') return;
+  window.addEventListener('load', async () => {
+    const bust = '?t=' + Date.now();
+    try {
+      const bRes = await fetch('./ai_outputs/taktikpro-trained-brain.json' + bust, { cache: 'no-store' });
+      if (bRes && bRes.ok) {
+        const raw = await bRes.text();
+        const parsed = JSON.parse(raw);
+        const remoteSteps = Number(parsed?.state?.trainSteps || parsed?.trainSteps || 0);
+        const ai = window.TaktikBeyinAI;
+        const localSteps = Number(ai?.state?.trainSteps || 0);
+        const lastTag = localStorage.getItem('tp_autoload_brain_tag') || '';
+        const newTag = String(parsed?.exportedAt || parsed?.updatedAt || remoteSteps);
+        if (ai && typeof ai.importBrainJSON === 'function' && (remoteSteps > localSteps || newTag !== lastTag)) {
+          ai.importBrainJSON(raw);
+          localStorage.setItem('tp_autoload_brain_tag', newTag);
+        }
+      }
+    } catch (_) {}
+    try {
+      const pRes = await fetch('./ai_outputs/taktikpro-evolved-patch.json' + bust, { cache: 'no-store' });
+      if (pRes && pRes.ok) {
+        const patch = await pRes.json();
+        const cp = window.CoachPatch;
+        const lastPatchTs = localStorage.getItem('tp_autoload_patch_ts') || '';
+        const newPatchTs = String(patch?.createdAt || patch?.version || '');
+        if (cp && typeof cp.importPatch === 'function' && (!cp.isActive() || (newPatchTs && newPatchTs !== lastPatchTs))) {
+          cp.importPatch(patch);
+          localStorage.setItem('tp_autoload_patch_ts', newPatchTs);
+        }
+      }
+    } catch (_) {}
+  });
+})();
+</script>
+<!-- === TAKTIKPRO AUTO-LOAD AI OUTPUTS END === -->
 </body>
 </html>
