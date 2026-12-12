@@ -1,0 +1,51 @@
+name: TaktikPro 2D Otomatik AI Eğitimi
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Eğitim modu (evolve | brain | hybrid)'
+        required: true
+        default: 'hybrid'
+        type: choice
+        options:
+          - hybrid
+          - evolve
+          - brain
+      minutes:
+        description: 'Çalışma süresi (dakika)'
+        required: true
+        default: '15'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu çek
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Headless Otomatik Eğitim Çalıştır
+        run: |
+          node taktikpro_auto_trainer.js index.html \
+            --mode=${{ github.event.inputs.mode }} \
+            --minutes=${{ github.event.inputs.minutes }} \
+            --pop=8 \
+            --matches=6 \
+            --out-dir=ai_outputs
+
+      - name: Eğitilen Yama ve Beyni Repoya Kaydet
+        run: |
+          git config user.name "taktikpro-trainer-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add ai_outputs/
+          git diff --staged --quiet || git commit -m "ai: otomatik egitim (${{ github.event.inputs.mode }} - ${{ github.event.inputs.minutes }}dk)"
+          git push
