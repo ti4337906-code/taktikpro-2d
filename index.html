@@ -2144,6 +2144,24 @@
     .miniai-curve-head {
       display: flex; justify-content: space-between; font-size: 10px; color: #cbd5e1; margin-bottom: 4px;
     }
+    .miniai-reward-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 9px; padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      font-size: 11px; line-height: 1.35;
+    }
+    .miniai-reward-bar.is-pos { border-color: rgba(16, 185, 129, 0.42); background: rgba(6, 78, 59, 0.20); }
+    .miniai-reward-bar.is-neg { border-color: rgba(244, 63, 94, 0.42); background: rgba(136, 19, 55, 0.18); }
+    .miniai-reward-lbl {
+      font-weight: 700; color: #e2e8f0; white-space: nowrap;
+    }
+    .miniai-reward-val {
+      color: #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px; text-align: right; flex: 1; min-width: 200px;
+    }
     .miniai-hero-plan-grid {
       display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 7px;
     }
@@ -3549,6 +3567,11 @@
       </div>
 
       <div id="miniai-curves-bars" class="miniai-curves-grid"></div>
+
+      <div id="miniai-reward-bar" class="miniai-reward-bar">
+        <span class="miniai-reward-lbl">🎯 Son Ödül Sinyali</span>
+        <span id="miniai-reward-text" class="miniai-reward-val">Henüz pencere ödülü ölçülmedi — maç içi ilk geçişte güncellenir</span>
+      </div>
 
       <div class="miniai-hero-plan-grid">
         <div class="miniai-chess-cell">
@@ -18764,9 +18787,11 @@ const COACH_TACTICS_DB = {
         this.utilityEval = new UtilityEvaluator();
         this.alphaSearch = new AlphaTaktikSearch();
         this.lastMove = this.state.lastMove || null;
+        this.lastRewardSignal = this.state.lastRewardSignal || null;
         this.lastInferenceMs = Number(this.state.lastInferenceMs) || 0;
         this._pendingTrainSlots = [];
         this._deferredTrainScheduled = false;
+        this._selfPlayMode = false;
         this.resetMatchState();
 
         // Zero-allocation Float32 scratch buffers for L2-cache 164K-param Hierarchical training
@@ -19400,15 +19425,20 @@ const COACH_TACTICS_DB = {
         };
       }
 
-      pushTransition(s, a, r, sNext, done, priority = null, microAct = 1) {
+      pushTransition(s, a, r, sNext, done, priority = null, microAct = 1, microReward = null) {
         const buf = this.state.replayBuffer;
         const p = Number.isFinite(priority) && priority > 1e-6 ? priority : this.state.maxPriority;
         const mAct = clamp(Math.floor(Number.isFinite(Number(microAct)) ? Number(microAct) : 1), 0, MICRO_DIM - 1);
+        const rMacro = Number.isFinite(Number(r)) ? Number(r) : 0;
+        const rMicro = (microReward !== null && microReward !== undefined && Number.isFinite(Number(microReward)))
+          ? Number(microReward)
+          : rMacro;
         const tr = {
           s: s instanceof Float32Array ? new Float32Array(s) : Float32Array.from(s),
           a: clamp(Math.floor(Number(a) || 0), 0, OUT_DIM - 1),
           microAct: mAct,
-          r,
+          r: rMacro,
+          rMicro,
           sNext: sNext ? (sNext instanceof Float32Array ? new Float32Array(sNext) : Float32Array.from(sNext)) : null,
           done: !!done,
           priority: p
@@ -19486,9 +19516,11 @@ const COACH_TACTICS_DB = {
 
           this._forwardInto(w, s, fwdCur);
 
-          // Double-DQN targets for both Macro Head and Micro Head
-          let targetMacro = tr.r;
-          let targetMicro = tr.r;
+          // Double-DQN targets for both Macro Head (tr.r) and Micro Head (tr.rMicro ?? tr.r)
+          const rMacro = tr.r;
+          const rMicro = Number.isFinite(tr.rMicro) ? tr.rMicro : tr.r;
+          let targetMacro = rMacro;
+          let targetMicro = rMicro;
           if (!tr.done && tr.sNext) {
             const nextOn = this._forwardBothQOnly(w, tr.sNext, fwdNextOn);
             const nextTgt = this._forwardBothQOnly(wt, tr.sNext, fwdNextTgt);
@@ -19497,13 +19529,13 @@ const COACH_TACTICS_DB = {
             for (let k = 1; k < OUT_DIM; k++) {
               if (nextOn.q[k] > nextOn.q[bestNextA]) bestNextA = k;
             }
-            targetMacro = tr.r + GAMMA * nextTgt.q[bestNextA];
+            targetMacro = rMacro + GAMMA * nextTgt.q[bestNextA];
 
             let bestNextM = 0;
             for (let k = 1; k < MICRO_DIM; k++) {
               if (nextOn.qMicro[k] > nextOn.qMicro[bestNextM]) bestNextM = k;
             }
-            targetMicro = tr.r + GAMMA * nextTgt.qMicro[bestNextM];
+            targetMicro = rMicro + GAMMA * nextTgt.qMicro[bestNextM];
           }
 
           const rawErrMacro = fwdCur.q[a] - targetMacro;
@@ -19725,8 +19757,8 @@ const COACH_TACTICS_DB = {
         return batchLoss;
       }
 
-      trainStep(s, actionIdx, reward, sNext, done, skipSave = false, microAct = 1) {
-        const slotIdx = this.pushTransition(s, actionIdx, reward, sNext, done, null, microAct);
+      trainStep(s, actionIdx, reward, sNext, done, skipSave = false, microAct = 1, microReward = null) {
+        const slotIdx = this.pushTransition(s, actionIdx, reward, sNext, done, null, microAct, microReward);
         const loss = this.trainMiniBatch(slotIdx);
         if (!skipSave) {
           this._recalcSparsity();
@@ -20113,7 +20145,7 @@ const COACH_TACTICS_DB = {
       }
 
       // Hybrid Micro-Tactic selector: HybridMicro(m) = (1 - alpha) * UtilMicro(m) + alpha * SoftmaxNorm(Q_micro[m])
-      _buildMicroTweak(ctx, curves, board, slotInfo, qMicroArr = null, alpha = 0.25) {
+      _buildMicroTweak(ctx, curves, board, slotInfo, qMicroArr = null, alpha = 0.25, forcedMicroIdx = -1) {
         const is7 = curves.mode === '7v7';
         const W = is7 ? 50 : 105;
         const H = is7 ? 30 : 68;
@@ -20153,6 +20185,11 @@ const COACH_TACTICS_DB = {
           }
         }
 
+        if (Number.isInteger(forcedMicroIdx) && forcedMicroIdx >= 0 && forcedMicroIdx < MICRO_DIM) {
+          if (forcedMicroIdx !== 0 || star) {
+            bestMicroIdx = forcedMicroIdx;
+          }
+        }
         const chosen = MICRO_OPS[bestMicroIdx].id;
         let patch = null;
         let customPatch = null;
@@ -20262,6 +20299,195 @@ const COACH_TACTICS_DB = {
         return { microIdx: bestMicroIdx, microOp: chosen, patch, customPatch, commentary, summary, hybridMicro };
       }
 
+      _findUserPlayerById(ctx, playerId) {
+        if (!playerId || !ctx || !Array.isArray(ctx.userPlayers)) return null;
+        for (let i = 0; i < ctx.userPlayers.length; i++) {
+          const pl = ctx.userPlayers[i];
+          if (pl && pl.id === playerId) return pl;
+        }
+        return null;
+      }
+
+      _captureWindowSnapshot(ctx, extra = null) {
+        const c = ctx || {};
+        const mode = c.mode === '7v7' ? '7v7' : '11v11';
+        const aiStats = c.aiStats || {};
+        const userStats = c.userStats || {};
+        const starId = extra?.starId ?? this.matchState?.markedStarId ?? extra?.starPlayer?.id ?? null;
+        const starObj = extra?.starPlayer && extra.starPlayer.id === starId
+          ? extra.starPlayer
+          : (this._findUserPlayerById(c, starId) || extra?.starPlayer || null);
+        return {
+          s: extra?.s || null,
+          action: extra?.action ?? this.lastAction ?? 7,
+          microAct: extra?.microAct ?? this.lastMicroAction ?? 1,
+          mode,
+          minute: Number(c.minute) || 0,
+          aiScore: Number(c.aiScore) || 0,
+          userScore: Number(c.userScore) || 0,
+          aiXg: Number(aiStats.xg) || 0,
+          userXg: Number(userStats.xg) || 0,
+          aiShots: Number(aiStats.shots) || 0,
+          userShots: Number(userStats.shots) || 0,
+          aiSot: Number(aiStats.shotsOnTarget ?? aiStats.onTarget ?? 0),
+          userSot: Number(userStats.shotsOnTarget ?? userStats.onTarget ?? 0),
+          aiPasses: Number(aiStats.passes) || 0,
+          aiPassComp: Number(aiStats.passesCompleted ?? aiStats.passesComp ?? 0),
+          userPasses: Number(userStats.passes) || 0,
+          userPassComp: Number(userStats.passesCompleted ?? userStats.passesComp ?? 0),
+          aiTackles: Number(aiStats.tackles ?? 0) + Number(aiStats.dribblesWon ?? 0) * 0.5,
+          userTackles: Number(userStats.tackles ?? 0) + Number(userStats.dribblesWon ?? 0) * 0.5,
+          aiStamina: Number.isFinite(Number(c.aiStamina)) ? Number(c.aiStamina) : 75,
+          userStamina: Number.isFinite(Number(c.userStamina)) ? Number(c.userStamina) : 75,
+          aiPossession: Number.isFinite(Number(aiStats.possession)) ? Number(aiStats.possession) : 50,
+          momentum: Number.isFinite(Number(c.momentum)) ? Number(c.momentum) : 0,
+          starId: starObj?.id ?? starId ?? null,
+          starShots: Number(starObj?.shots) || 0,
+          starGoals: Number(starObj?.goals) || 0,
+          decisionTier: extra?.decisionTier || 'HOLD'
+        };
+      }
+
+      // 9-Component Dense PBRS Reward + Separate Macro/Micro Credit Assignment
+      computeDenseReward(prev, curOrCtx, maybeCtx = null) {
+        const p = prev || {};
+        const isCtxSecond = curOrCtx && (curOrCtx.aiStats !== undefined || curOrCtx.userStats !== undefined) && curOrCtx.aiSot === undefined;
+        const ctx = maybeCtx || (isCtxSecond ? curOrCtx : null);
+        const cur = isCtxSecond ? this._captureWindowSnapshot(curOrCtx, { starId: p.starId }) : (curOrCtx || {});
+
+        const pAiScore = Number(p.aiScore) || 0;
+        const pUserScore = Number(p.userScore) || 0;
+        const cAiScore = Number(cur.aiScore) || 0;
+        const cUserScore = Number(cur.userScore) || 0;
+        const dGoals = (cAiScore - cUserScore) - (pAiScore - pUserScore);
+
+        const dAiXg = (Number(cur.aiXg) || 0) - (Number(p.aiXg) || 0);
+        const dUserXg = (Number(cur.userXg) || 0) - (Number(p.userXg) || 0);
+        const dXg = dAiXg - dUserXg;
+
+        const dAiSot = (Number(cur.aiSot) || 0) - (Number(p.aiSot) || 0);
+        const dUserSot = (Number(cur.userSot) || 0) - (Number(p.userSot) || 0);
+        const dSot = dAiSot - dUserSot;
+
+        const dAiShots = (Number(cur.aiShots) || 0) - (Number(p.aiShots) || 0);
+        const dUserShots = (Number(cur.userShots) || 0) - (Number(p.userShots) || 0);
+        const dShots = dAiShots - dUserShots;
+
+        const dAiPasses = Math.max(0, (Number(cur.aiPasses) || 0) - (Number(p.aiPasses) || 0));
+        const dAiPassComp = Math.max(0, (Number(cur.aiPassComp) || 0) - (Number(p.aiPassComp) || 0));
+        const dUserPasses = Math.max(0, (Number(cur.userPasses) || 0) - (Number(p.userPasses) || 0));
+        const dUserPassComp = Math.max(0, (Number(cur.userPassComp) || 0) - (Number(p.userPassComp) || 0));
+
+        const aiWinPassAcc = dAiPasses > 0
+          ? clamp(dAiPassComp / dAiPasses, 0, 1)
+          : ((Number(cur.aiPasses) || 0) > 0 ? clamp((Number(cur.aiPassComp) || 0) / Number(cur.aiPasses), 0, 1) : 0.75);
+        const userWinPassAcc = dUserPasses > 0
+          ? clamp(dUserPassComp / dUserPasses, 0, 1)
+          : ((Number(cur.userPasses) || 0) > 0 ? clamp((Number(cur.userPassComp) || 0) / Number(cur.userPasses), 0, 1) : 0.75);
+        const dPassAccDiff = aiWinPassAcc - userWinPassAcc;
+        const poss = Number.isFinite(Number(ctx?.aiStats?.possession))
+          ? Number(ctx.aiStats.possession)
+          : (Number.isFinite(Number(cur.aiPossession)) ? Number(cur.aiPossession) : 50);
+
+        const dAiTackles = (Number(cur.aiTackles) || 0) - (Number(p.aiTackles) || 0);
+        const dUserTackles = (Number(cur.userTackles) || 0) - (Number(p.userTackles) || 0);
+        const dTackleDiff = dAiTackles - dUserTackles;
+
+        // Momentum in engine: -100 (away/AI) .. +100 (home/User), so AI momentum gain = (prev - cur) / 50
+        const dMomentum = ((Number(p.momentum) || 0) - (Number(cur.momentum) || 0)) / 50;
+
+        const prevAiStam = Number.isFinite(Number(p.aiStamina)) ? Number(p.aiStamina) : 75;
+        const prevUserStam = Number.isFinite(Number(p.userStamina)) ? Number(p.userStamina) : 75;
+        const curAiStam = Number.isFinite(Number(cur.aiStamina)) ? Number(cur.aiStamina) : 75;
+        const curUserStam = Number.isFinite(Number(cur.userStamina)) ? Number(cur.userStamina) : 75;
+        const aiStamDrop = prevAiStam - curAiStam;
+        const userStamDrop = prevUserStam - curUserStam;
+        const prevScoreDiff = pAiScore - pUserScore;
+
+        // 1..9 Macro components
+        const goal = dGoals * 1.35;
+        const xg = dXg * 1.15;
+        const sot = dSot * 0.28;
+        const shots = dShots * 0.12;
+        const pass = clamp(dPassAccDiff * 0.45 + ((poss - 50) / 50) * 0.22, -0.45, 0.45);
+        const tackle = clamp(dTackleDiff * 0.18, -0.40, 0.40);
+        const momentum = clamp(dMomentum * 0.22, -0.30, 0.30);
+
+        let stamina = 0;
+        if (((curUserStam - curAiStam) > 8 || (aiStamDrop - userStamDrop) > 8) && dXg <= 0) {
+          stamina = -0.25;
+        } else if (prevScoreDiff > 0 && (curAiStam >= curUserStam - 2 || aiStamDrop <= userStamDrop)) {
+          stamina = 0.14;
+        }
+
+        const totalMin = Number(ctx?.totalMinutes) || (p.mode === '7v7' ? 60 : 90);
+        const curMin = Number(cur.minute) || 0;
+        let gameState = 0;
+        if (prevScoreDiff > 0 && curMin >= totalMin - 30) {
+          if (dUserSot <= 0 && dUserXg < 0.08) gameState = 0.55;
+          else if (dUserXg >= 0.25) gameState = -0.45;
+        } else if (prevScoreDiff < 0) {
+          if (dAiXg >= 0.20 || dAiShots >= 2) gameState = 0.45;
+          else if (dAiShots <= 0) gameState = -0.50;
+        }
+
+        const rMacro = roundN(
+          clamp(goal + xg + sot + shots + pass + tackle + momentum + stamina + gameState, -2.8, 2.8),
+          4
+        );
+
+        // Micro-specific credit assignment (0..5)
+        const mAct = clamp(Math.floor(Number.isFinite(Number(p.microAct)) ? Number(p.microAct) : 1), 0, MICRO_DIM - 1);
+        let microBonus = 0;
+
+        if (mAct === 0) {
+          // 0: ADD_MAN_MARK — star player suppression
+          const starNow = (ctx && p.starId) ? this._findUserPlayerById(ctx, p.starId) : null;
+          const curStarShots = starNow ? (Number(starNow.shots) || 0) : (Number(cur.starShots) || 0);
+          const curStarGoals = starNow ? (Number(starNow.goals) || 0) : (Number(cur.starGoals) || 0);
+          const dStarShots = Math.max(0, curStarShots - (Number(p.starShots) || 0));
+          const dStarGoals = Math.max(0, curStarGoals - (Number(p.starGoals) || 0));
+          if (dStarGoals <= 0 && dStarShots <= 0) microBonus = 0.50;
+          else if (dStarGoals > 0 || dStarShots >= 2) microBonus = -0.55;
+        } else if (mAct === 1) {
+          // 1: SHIFT_DEFLINE — opponent xG & SoT suppression
+          if (dUserXg < 0.10 && dUserSot <= 0) microBonus = 0.45;
+          else if (dUserXg >= 0.25) microBonus = -0.50;
+        } else if (mAct === 2) {
+          // 2: SHIFT_PRESS_ZONE — tackles & opponent pass disruption
+          if (dAiTackles >= 2 || userWinPassAcc < 0.70) microBonus = 0.45;
+          else if (dAiTackles <= 0 && userWinPassAcc > 0.85) microBonus = -0.35;
+        } else if (mAct === 3) {
+          // 3: ADD_RUN_ARROW — penetrating chance creation
+          if (dAiXg >= 0.18 || dAiShots >= 2) microBonus = 0.48;
+          else if (dAiShots <= 0) microBonus = -0.30;
+        } else if (mAct === 4) {
+          // 4: FALSE9_LINK — high pass accuracy + chance creation
+          if (aiWinPassAcc >= 0.78 && dAiXg >= 0.12) microBonus = 0.50;
+          else if (aiWinPassAcc < 0.65) microBonus = -0.35;
+        } else if (mAct === 5) {
+          // 5: WING_OVERLOAD — wing shot volume / xG
+          if (dAiShots >= 2 || dAiXg >= 0.20) microBonus = 0.48;
+          else if (dAiShots <= 0) microBonus = -0.30;
+        }
+
+        const rMicro = roundN(clamp(rMacro * 0.45 + microBonus * 0.95, -2.8, 2.8), 4);
+        const breakdown = {
+          goal: roundN(goal, 3),
+          xg: roundN(xg, 3),
+          sot: roundN(sot, 3),
+          shots: roundN(shots, 3),
+          pass: roundN(pass, 3),
+          tackle: roundN(tackle, 3),
+          momentum: roundN(momentum, 3),
+          stamina: roundN(stamina, 3),
+          gameState: roundN(gameState, 3),
+          microBonus: roundN(microBonus, 3)
+        };
+
+        return { rMacro, rMicro, breakdown };
+      }
+
       decideAndLearn(ctx) {
         if (!this.enabled) return null;
         const tStart = (typeof performance !== 'undefined' && typeof performance.now === 'function')
@@ -20279,14 +20505,23 @@ const COACH_TACTICS_DB = {
         this.observeUser(ctx.userTactics, mode);
         const s = this.buildStateVector(ctx);
 
-        // Non-blocking O(log N) transition push + deferred training (ZERO synchronous backprop on live tick)
+        // Non-blocking O(log N) transition push with 9-component dense PBRS reward + separate rMicro
         if (this.lastTransition && this.lastTransition.mode === mode && curMin > this.lastTransition.minute) {
           const prev = this.lastTransition;
-          const dGoals = ((ctx.aiScore || 0) - (ctx.userScore || 0)) - (prev.aiScore - prev.userScore);
-          const dXg = (((ctx.aiStats?.xg || 0) - (ctx.userStats?.xg || 0)) - (prev.aiXg - prev.userXg));
-          const possBonus = (((ctx.aiStats?.possession ?? 50) - 50) / 100) * 0.2;
-          const r = clamp(dGoals * 1.4 + dXg * 0.55 + possBonus, -2.5, 2.5);
-          const slotIdx = this.pushTransition(prev.s, prev.action, r, s, false, null, prev.microAct ?? 1);
+          const rew = this.computeDenseReward(prev, ctx);
+          const mActPrev = prev.microAct ?? 1;
+          const slotIdx = this.pushTransition(prev.s, prev.action, rew.rMacro, s, false, null, mActPrev, rew.rMicro);
+          this.lastRewardSignal = {
+            rMacro: rew.rMacro,
+            rMicro: rew.rMicro,
+            breakdown: rew.breakdown,
+            microAct: mActPrev,
+            microShort: MICRO_OPS[mActPrev]?.short || 'Mikro',
+            minute: Math.round(curMin),
+            mode,
+            isTerminal: false
+          };
+          this.state.lastRewardSignal = this.lastRewardSignal;
           this._scheduleDeferredTrain(slotIdx);
         }
 
@@ -20367,35 +20602,61 @@ const COACH_TACTICS_DB = {
         let chosenMicroIdx = this.matchState.activeMicroIdx ?? topMicroQIdx;
         let moveDetails = null;
 
+        let exploreMajorIdx = -1;
+        let exploreMicroIdx = -1;
+        if (this._selfPlayMode === true) {
+          const exploreEps = Math.max(0.22, this.getEpsilon());
+          if (Math.random() < exploreEps) {
+            const unmaskedAlts = [];
+            for (let k = 0; k < OUT_DIM; k++) {
+              if (!utilRes.masked[k] && k !== activePlanIdx) unmaskedAlts.push(k);
+            }
+            if (unmaskedAlts.length > 0 && Math.random() < 0.5) {
+              exploreMajorIdx = unmaskedAlts[Math.floor(Math.random() * unmaskedAlts.length)];
+            } else {
+              exploreMicroIdx = Math.floor(Math.random() * MICRO_DIM);
+            }
+          }
+        }
+
         const majorTriggered = (
-          !earlyMatchLock &&
-          majorCdReady &&
-          bestPlanIdx !== activePlanIdx &&
-          (effectiveDelta > 0.26 || (curves.urgencyScore >= 0.78 && curves.threatPressure >= 0.60 && effectiveDelta >= 0.15))
+          (exploreMajorIdx >= 0) ||
+          (
+            !earlyMatchLock &&
+            majorCdReady &&
+            bestPlanIdx !== activePlanIdx &&
+            (effectiveDelta > 0.26 || (curves.urgencyScore >= 0.78 && curves.threatPressure >= 0.60 && effectiveDelta >= 0.15))
+          )
         );
 
         const passHysteresis = effectiveDelta >= Math.max(0.11, hysteresisBonus);
         const microTriggered = (
           !majorTriggered &&
-          microCdReady &&
-          ((passHysteresis && effectiveDelta <= 0.26) || (effectiveDelta > 0.26 && !earlyMatchLock && !majorCdReady) || hasSingleCrisis)
+          (
+            exploreMicroIdx >= 0 ||
+            (microCdReady &&
+              ((passHysteresis && effectiveDelta <= 0.26) || (effectiveDelta > 0.26 && !earlyMatchLock && !majorCdReady) || hasSingleCrisis))
+          )
         );
 
         if (majorTriggered) {
+          const targetPlanIdx = exploreMajorIdx >= 0 ? exploreMajorIdx : bestPlanIdx;
           decisionTier = 'MAJOR_SHIFT';
-          chosenPlanIdx = bestPlanIdx;
-          chosenMicroIdx = topMicroQIdx;
+          chosenPlanIdx = targetPlanIdx;
+          chosenMicroIdx = (this._selfPlayMode === true && Math.random() < 0.35)
+            ? Math.floor(Math.random() * MICRO_DIM)
+            : topMicroQIdx;
           nextFam = clamp(famStart - 20, 35, 100);
-          this.matchState.activePlanIdx = bestPlanIdx;
+          this.matchState.activePlanIdx = targetPlanIdx;
           this.matchState.activeMicroIdx = chosenMicroIdx;
           this.matchState.lastMajorMin = curMin;
           this.matchState.committedMin = curMin;
           this.matchState.majorCount++;
 
           const forcedQ = new Array(OUT_DIM).fill(-2);
-          forcedQ[bestPlanIdx] = 2.5;
+          forcedQ[targetPlanIdx] = 2.5;
           moveDetails = this.alphaSearch.searchBestMove(ctx, forcedQ);
-          const plan = PLANS[bestPlanIdx];
+          const plan = PLANS[targetPlanIdx];
           patch = is7 ? { ...plan.p7 } : { ...plan.p11 };
           customPatch = moveDetails.customPatch;
 
@@ -20415,7 +20676,7 @@ const COACH_TACTICS_DB = {
 
           const board = this.alphaSearch.analyzeBoard(ctx);
           const slotInfo = this.alphaSearch._classifySlots(ctx.baseSlots, ctx.aiPlayers, is7);
-          const micro = this._buildMicroTweak(ctx, curves, board, slotInfo, qMicroArr, alpha);
+          const micro = this._buildMicroTweak(ctx, curves, board, slotInfo, qMicroArr, alpha, exploreMicroIdx);
           chosenMicroIdx = micro.microIdx;
           this.matchState.activeMicroIdx = chosenMicroIdx;
           microOp = micro.microOp;
@@ -20522,17 +20783,14 @@ const COACH_TACTICS_DB = {
         };
         this.state.lastMove = this.lastMove;
 
-        this.lastTransition = {
-          mode,
-          minute: curMin,
+        this.lastTransition = this._captureWindowSnapshot(ctx, {
           s,
           action: chosenPlanIdx,
           microAct: chosenMicroIdx,
-          aiScore: ctx.aiScore || 0,
-          userScore: ctx.userScore || 0,
-          aiXg: ctx.aiStats?.xg || 0,
-          userXg: ctx.userStats?.xg || 0
-        };
+          starPlayer: curves.starPlayer || null,
+          starId: this.matchState.markedStarId || curves.starPlayer?.id || null,
+          decisionTier
+        });
 
         const tEnd = (typeof performance !== 'undefined' && typeof performance.now === 'function')
           ? performance.now()
@@ -20600,15 +20858,53 @@ const COACH_TACTICS_DB = {
           this._flushDeferredTrain(true);
         }
 
-        const termReward = clamp(diff * 1.1 + (diff > 0 ? 0.85 : (diff < 0 ? -0.85 : 0.1)), -2.8, 2.8);
+        const aiXg = Number(ctx.aiStats?.xg) || 0;
+        const userXg = Number(ctx.userStats?.xg) || 0;
+        const aiSot = Number(ctx.aiStats?.shotsOnTarget ?? ctx.aiStats?.onTarget ?? 0);
+        const userSot = Number(ctx.userStats?.shotsOnTarget ?? ctx.userStats?.onTarget ?? 0);
+        const xgDom = clamp((aiXg - userXg) * 0.65, -1.1, 1.1);
+        const sotDom = clamp(((aiSot - userSot) / 5) * 0.45, -0.5, 0.5);
+        const cleanSheet = ((ctx.userScore || 0) === 0 ? 0.35 : 0);
+        const termMacro = roundN(
+          clamp(diff * 0.95 + (diff > 0 ? 0.85 : (diff < 0 ? -0.85 : 0.05)) + xgDom + sotDom + cleanSheet, -3.0, 3.0),
+          4
+        );
+        const termMicro = roundN(
+          clamp(termMacro * 0.75 + (cleanSheet > 0 ? 0.25 : 0) + clamp(xgDom * 0.5, -0.5, 0.5), -3.0, 3.0),
+          4
+        );
+
+        let usedMicroAct = this.lastMicroAction >= 0 ? this.lastMicroAction : 1;
         if (this.lastTransition && this.lastTransition.mode === ctx.mode) {
-          this.trainStep(this.lastTransition.s, this.lastTransition.action, termReward, null, true, true, this.lastTransition.microAct ?? 1);
+          usedMicroAct = this.lastTransition.microAct ?? 1;
+          this.trainStep(this.lastTransition.s, this.lastTransition.action, termMacro, null, true, true, usedMicroAct, termMicro);
         } else {
           const sEnd = this.buildStateVector({ ...ctx, minute: ctx.totalMinutes || 90, totalMinutes: ctx.totalMinutes || 90 });
           const act = this.lastAction >= 0 ? this.lastAction : 7;
-          const mAct = this.lastMicroAction >= 0 ? this.lastMicroAction : 1;
-          this.trainStep(sEnd, act, termReward, null, true, true, mAct);
+          this.trainStep(sEnd, act, termMacro, null, true, true, usedMicroAct, termMicro);
         }
+        this.lastRewardSignal = {
+          rMacro: termMacro,
+          rMicro: termMicro,
+          breakdown: {
+            goal: roundN(diff * 0.95, 3),
+            xg: roundN(xgDom, 3),
+            sot: roundN(sotDom, 3),
+            shots: 0,
+            pass: 0,
+            tackle: 0,
+            momentum: 0,
+            stamina: 0,
+            gameState: roundN(cleanSheet, 3),
+            microBonus: roundN((cleanSheet > 0 ? 0.25 : 0) + clamp(xgDom * 0.5, -0.5, 0.5), 3)
+          },
+          microAct: usedMicroAct,
+          microShort: MICRO_OPS[usedMicroAct]?.short || 'Mikro',
+          minute: Number(ctx.totalMinutes) || (ctx.mode === '7v7' ? 60 : 90),
+          mode: ctx.mode === '7v7' ? '7v7' : '11v11',
+          isTerminal: true
+        };
+        this.state.lastRewardSignal = this.lastRewardSignal;
         this.resetMatchState();
         if (!ctx.skipSave) {
           this._recalcSparsity();
@@ -20890,44 +21186,49 @@ const COACH_TACTICS_DB = {
         let cancelled = false;
         const results = [];
 
-        for (let i = 0; i < total; i++) {
-          if (typeof shouldCancel === 'function' && shouldCancel()) {
-            cancelled = true;
-            break;
+        this._selfPlayMode = true;
+        try {
+          for (let i = 0; i < total; i++) {
+            if (typeof shouldCancel === 'function' && shouldCancel()) {
+              cancelled = true;
+              break;
+            }
+            const use7 = (has7 && has11) ? (i % 2 === 0) : has7;
+            const mode = use7 ? '7v7' : '11v11';
+            const userTac = this._sampleProfileTacticsForEngine(mode, i);
+            const seed = ((Date.now() + i * 7919) >>> 0);
+
+            const mRes = use7
+              ? window._runHeadless7v7Match(userTac, seed)
+              : window._runHeadless11v11Match(userTac, seed);
+
+            // 4 deep PER mini-batches after every real physics match
+            const l0 = this.trainMiniBatch(-1);
+            const l1 = this.trainMiniBatch(-1);
+            const l2 = this.trainMiniBatch(-1);
+            const l3 = this.trainMiniBatch(-1);
+            lastLoss = (l0 + l1 + l2 + l3) * 0.25;
+            done = i + 1;
+            results.push(mRes);
+
+            if (typeof onProgress === 'function') {
+              onProgress({
+                done,
+                total,
+                mode,
+                aiScore: mRes.aiScore,
+                userScore: mRes.userScore,
+                winRate: this.getWinRate(),
+                loss: lastLoss,
+                elapsedMs: Date.now() - t0,
+                inferMs: this.lastInferenceMs
+              });
+            }
+
+            await new Promise((resolve) => setTimeout(resolve, 0));
           }
-          const use7 = (has7 && has11) ? (i % 2 === 0) : has7;
-          const mode = use7 ? '7v7' : '11v11';
-          const userTac = this._sampleProfileTacticsForEngine(mode, i);
-          const seed = ((Date.now() + i * 7919) >>> 0);
-
-          const mRes = use7
-            ? window._runHeadless7v7Match(userTac, seed)
-            : window._runHeadless11v11Match(userTac, seed);
-
-          // 4 deep PER mini-batches after every real physics match
-          const l0 = this.trainMiniBatch(-1);
-          const l1 = this.trainMiniBatch(-1);
-          const l2 = this.trainMiniBatch(-1);
-          const l3 = this.trainMiniBatch(-1);
-          lastLoss = (l0 + l1 + l2 + l3) * 0.25;
-          done = i + 1;
-          results.push(mRes);
-
-          if (typeof onProgress === 'function') {
-            onProgress({
-              done,
-              total,
-              mode,
-              aiScore: mRes.aiScore,
-              userScore: mRes.userScore,
-              winRate: this.getWinRate(),
-              loss: lastLoss,
-              elapsedMs: Date.now() - t0,
-              inferMs: this.lastInferenceMs
-            });
-          }
-
-          await new Promise((resolve) => setTimeout(resolve, 0));
+        } finally {
+          this._selfPlayMode = false;
         }
 
         this._recalcSparsity();
@@ -21145,6 +21446,35 @@ const COACH_TACTICS_DB = {
       const microHeroEl = $m('miniai-hero-micro');
       if (microHeroEl) {
         microHeroEl.textContent = `Öğrenen Mikro-Taktik #1: ${topMicro.short} (Q=${qMicro[bestMicroIdx].toFixed(2)})`;
+      }
+
+      const rewBarEl = $m('miniai-reward-bar');
+      const rewTextEl = $m('miniai-reward-text');
+      if (rewBarEl && rewTextEl) {
+        const rs = ai.lastRewardSignal || st.lastRewardSignal || null;
+        rewBarEl.classList.remove('is-pos', 'is-neg');
+        if (rs && Number.isFinite(rs.rMacro)) {
+          const fmtS = (v) => `${v >= 0 ? '+' : ''}${Number(v).toFixed(2)}`;
+          const bd = rs.breakdown || {};
+          const parts = [];
+          if (Math.abs(bd.goal || 0) >= 0.01) parts.push(`Gol ${fmtS(bd.goal)}`);
+          if (Math.abs(bd.xg || 0) >= 0.01) parts.push(`xG ${fmtS(bd.xg)}`);
+          const shotSum = (bd.sot || 0) + (bd.shots || 0);
+          if (Math.abs(shotSum) >= 0.01) parts.push(`Şut ${fmtS(shotSum)}`);
+          if (Math.abs(bd.tackle || 0) >= 0.01) parts.push(`Pres ${fmtS(bd.tackle)}`);
+          if (Math.abs(bd.pass || 0) >= 0.01) parts.push(`Pas ${fmtS(bd.pass)}`);
+          if (Math.abs(bd.gameState || 0) >= 0.01) parts.push(`${rs.isTerminal ? 'CleanSheet' : 'Durum'} ${fmtS(bd.gameState)}`);
+          if (Math.abs(bd.microBonus || 0) >= 0.01) {
+            const mLbl = ['Markaj', 'Çizgi', 'PresTuzağı', 'Koşu', 'Sahte9', 'Kanat'][rs.microAct ?? 1] || 'Mikro';
+            parts.push(`${mLbl} ${fmtS(bd.microBonus)}`);
+          }
+          const detailStr = parts.length ? ` | ${parts.slice(0, 4).join(' • ')}` : '';
+          rewTextEl.textContent = `Macro: ${fmtS(rs.rMacro)} • Micro: ${fmtS(rs.rMicro)}${detailStr}`;
+          if (rs.rMacro > 0.05) rewBarEl.classList.add('is-pos');
+          else if (rs.rMacro < -0.05) rewBarEl.classList.add('is-neg');
+        } else {
+          rewTextEl.textContent = 'Henüz pencere ödülü ölçülmedi — maç içi ilk geçişte güncellenir';
+        }
       }
 
       const tier = ld?.decisionTier || 'HOLD';
