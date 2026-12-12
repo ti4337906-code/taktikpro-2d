@@ -1245,6 +1245,11 @@
         <div class="lobby-footer">
           <div id="lobby-selection-summary" class="badge badge-sky">Seçili Takım: Fenerbahçe</div>
           <button type="button" id="btn-open-tb-lobby" class="tb-open-btn" style="margin-bottom:8px;"><span>🧠 Taktik Tahtası (Diziliş Çiz & Emir Yaz)</span><span id="tb-count-lobby" class="badge badge-emerald">0 Emir</span></button>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <button type="button" id="btn-json-export-lobby" style="flex:1; padding:7px 10px; font-size:11.5px;">💾 Taktik Planı İndir (.json)</button>
+            <button type="button" id="btn-json-import-lobby" style="flex:1; padding:7px 10px; font-size:11.5px;">📂 Taktik Planı Yükle (.json)</button>
+            <input type="file" id="tactic-json-file-input" accept=".json,application/json" style="display:none;" />
+          </div>
           <button type="button" id="btn-open-league" class="tb-open-btn" style="margin-bottom:8px; border-color:rgba(245,158,11,0.55); background:linear-gradient(135deg, rgba(245,158,11,0.20), rgba(16,185,129,0.14));"><span>🏆 FM Sezon / Lig Modu (12 Haftalık Tam Fikstür)</span><span id="lg-week-badge" class="badge badge-amber">1. Hafta</span></button>
           <button type="button" id="btn-start-match" class="btn-primary" style="padding:9px 20px; font-size:13px;">
             ⚽ Maçı Başlat
@@ -1554,14 +1559,26 @@
             </div>
             <div class="tb-role-pills" id="tb-role-pills">
               <button type="button" class="tb-role-pill" data-tb-role="normal">Normal</button>
-              <button type="button" class="tb-role-pill" data-tb-role="playmaker">⭐ Ana Oyun Kurucu / Maestro</button>
-              <button type="button" class="tb-role-pill" data-tb-role="dribbler_1v1">🔥 1v1 Çalım &amp; Driblingci</button>
-              <button type="button" class="tb-role-pill" data-tb-role="target_man">🎯 Hedef Santrfor / Pivot</button>
-              <button type="button" class="tb-role-pill" data-tb-role="shooter">⚡ Uzaktan Şutör</button>
-              <button type="button" class="tb-role-pill" data-tb-role="box_to_box">🔄 İki Yönlü / Box-to-Box</button>
-              <button type="button" class="tb-role-pill" data-tb-role="inverted_fb">↙️ Ters Ayaklı / İç Bek</button>
+              <button type="button" class="tb-role-pill" data-tb-role="wingback">🚀 Hücum Beki (WB)</button>
+              <button type="button" class="tb-role-pill" data-tb-role="inverted_fb">↙️ İç Bek (IFB)</button>
+              <button type="button" class="tb-role-pill" data-tb-role="defensive_fb">🛡️ Defansif Bek</button>
+              <button type="button" class="tb-role-pill" data-tb-role="bpd">📐 Oyun Kuran Stoper</button>
+              <button type="button" class="tb-role-pill" data-tb-role="stopper">🧱 Kesici Stoper</button>
+              <button type="button" class="tb-role-pill" data-tb-role="man_mark">🎯 Adam Adama Markaj</button>
+              <button type="button" class="tb-role-pill" data-tb-role="dlp">🧭 Regista / DLP</button>
+              <button type="button" class="tb-role-pill" data-tb-role="destroyer">⚔️ Kesici Ön Libero</button>
+              <button type="button" class="tb-role-pill" data-tb-role="box_to_box">🔄 Box-to-Box</button>
+              <button type="button" class="tb-role-pill" data-tb-role="mezzala">⚡ Mezzala (Underlap)</button>
+              <button type="button" class="tb-role-pill" data-tb-role="playmaker">⭐ Maestro / 10 No</button>
               <button type="button" class="tb-role-pill" data-tb-role="free_roam">🌀 Serbest Rol</button>
-              <button type="button" class="tb-role-pill" data-tb-role="hold_pos">🔒 Çakılı / Pozisyonu Koru</button>
+              <button type="button" class="tb-role-pill" data-tb-role="dribbler_1v1">🔥 1v1 Driblingci</button>
+              <button type="button" class="tb-role-pill" data-tb-role="inside_forward">↗️ İçe Kateden Kanat</button>
+              <button type="button" class="tb-role-pill" data-tb-role="winger">📏 Çizgi Kanadı</button>
+              <button type="button" class="tb-role-pill" data-tb-role="target_man">🎯 Hedef Pivot</button>
+              <button type="button" class="tb-role-pill" data-tb-role="poacher">🦅 Fırsatçı Forvet</button>
+              <button type="button" class="tb-role-pill" data-tb-role="false_nine">🎭 Sahte 9</button>
+              <button type="button" class="tb-role-pill" data-tb-role="shooter">💥 Uzaktan Şutör</button>
+              <button type="button" class="tb-role-pill" data-tb-role="hold_pos">🔒 Çakılı</button>
             </div>
           </div>
 
@@ -1601,7 +1618,18 @@
 
           <!-- 2-Tıkla Kural Ekle -->
           <div class="tb-box">
-            <span class="field-label" style="margin:0;">⚡ 2-Tıkla Kural Ekle (Eğer → Yap)</span>
+            <div class="inline-row" style="justify-content:space-between;">
+              <span class="field-label" style="margin:0;">🧱 Blok Blok Taktik Kurucu (Eğer → Yap)</span>
+              <span style="font-size:10px; color:var(--accent-amber);">Tek Tıkla Blok Ekle</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:4px; margin:4px 0 6px;">
+              <button type="button" class="tb-role-pill" data-quick-block="always|double_mark">🎯 Yakın Markaj: Rakip Yıldızı Kitle</button>
+              <button type="button" class="tb-role-pill" data-quick-block="in_poss|wing_both">🟩 Top Bizde → Kanat Yükle</button>
+              <button type="button" class="tb-role-pill" data-quick-block="under_press|long_ball_to">🟨 Baskıda → Pivot Uzun</button>
+              <button type="button" class="tb-role-pill" data-quick-block="winning|park_bus">🟦 Öndeyken → Kompakt Blok</button>
+              <button type="button" class="tb-role-pill" data-quick-block="losing|high_press">🟥 Gerideyken → Şok Pres</button>
+              <button type="button" class="tb-role-pill" data-quick-block="final_third|shoot_more">🟪 3. Bölge → Şut Dene</button>
+            </div>
             <div class="tb-rule-builder">
               <select id="tb-rule-cond">
                 <option value="always">Her Zaman</option>
@@ -1647,7 +1675,9 @@
       </div>
       <div class="modal-actions">
         <button type="button" id="btn-tb-cancel">İptal</button>
-        <button type="button" id="btn-tb-apply" class="btn-primary">✅ Taktiği Sahaya Uygula</button>
+        <button type="button" id="btn-tb-json-export">💾 JSON İndir</button>
+          <button type="button" id="btn-tb-json-import">📂 JSON Yükle</button>
+          <button type="button" id="btn-tb-apply" class="btn-primary">✅ Taktiği Sahaya Uygula</button>
       </div>
     </div>
   </div>
@@ -3845,6 +3875,60 @@ const COACH_TACTICS_DB = {
       };
     }
 
+
+    // Güncel 2026/27 Kulüp Gerçek Taktik Profilleri (Canlı Web Araştırma Verisi)
+    const CLUB_LIVE_TACTICS = {
+      fenerbahce: {
+        coach: 'Emre Belözoğlu',
+        style: '4-2-3-1 Kontrollü Kurulum & 4-4-2 Orta Blok',
+        formation: '4-2-3-1', mentality: 0, pressing: 1, tempo: 1, passing: 1, width: 1, defLine: 1,
+        mechanics: { buildUp: '3-2', fullbackRole: 'back_three_tuck', pressCount: 2, pressTrigger: 'mid_block', restDefense: '3-2', attackPattern: 'half_space', counterPress: false },
+        playerRoles: { 1: { role: 'wingback' }, 2: { role: 'bpd' }, 3: { role: 'bpd' }, 4: { role: 'defensive_fb' }, 5: { role: 'destroyer' }, 6: { role: 'dlp' }, 7: { role: 'inside_forward' }, 8: { role: 'playmaker' }, 9: { role: 'inside_forward' }, 10: { role: 'target_man' } }
+      },
+      galatasaray: {
+        coach: 'Okan Buruk',
+        style: '4-2-3-1 Yüksek Gegenpress & Kanat Yüklemesi',
+        formation: '4-2-3-1', mentality: 1, pressing: 3, tempo: 2, passing: 1, width: 2, defLine: 2,
+        mechanics: { buildUp: '2-3', fullbackRole: 'back_three_tuck', pressCount: 4, pressTrigger: 'touchline_trap', restDefense: '2-3', attackPattern: 'wide_overload', counterPress: true },
+        playerRoles: { 1: { role: 'wingback' }, 2: { role: 'bpd' }, 3: { role: 'stopper' }, 4: { role: 'inverted_fb' }, 5: { role: 'destroyer' }, 6: { role: 'box_to_box' }, 7: { role: 'inside_forward' }, 8: { role: 'free_roam' }, 9: { role: 'dribbler_1v1' }, 10: { role: 'poacher' } }
+      },
+      besiktas: {
+        coach: 'Vincenzo Italiano',
+        style: '4-2-3-1 Yüksek Hat & Bindiren Bekler',
+        formation: '4-2-3-1', mentality: 1, pressing: 3, tempo: 2, passing: 0, width: 2, defLine: 2,
+        mechanics: { buildUp: '2-3', fullbackRole: 'overlap_high', pressCount: 4, pressTrigger: 'high_man', restDefense: '2-3', attackPattern: 'wide_overload', counterPress: true },
+        playerRoles: { 1: { role: 'wingback' }, 2: { role: 'bpd' }, 3: { role: 'bpd' }, 4: { role: 'wingback' }, 5: { role: 'dlp' }, 6: { role: 'box_to_box' }, 7: { role: 'inside_forward' }, 8: { role: 'playmaker' }, 9: { role: 'inside_forward' }, 10: { role: 'poacher' } }
+      },
+      trabzonspor: {
+        coach: 'Thomas Reis',
+        style: '4-2-3-1 Kompakt Blok & Hızlı Dikine Geçiş',
+        formation: '4-2-3-1', mentality: 0, pressing: 1, tempo: 2, passing: 2, width: 1, defLine: 1,
+        mechanics: { buildUp: 'direct', fullbackRole: 'stay_back', pressCount: 2, pressTrigger: 'mid_block', restDefense: '4-1', attackPattern: 'vertical_counter', counterPress: false },
+        playerRoles: { 1: { role: 'defensive_fb' }, 2: { role: 'stopper' }, 3: { role: 'bpd' }, 4: { role: 'defensive_fb' }, 5: { role: 'destroyer' }, 6: { role: 'box_to_box' }, 7: { role: 'inside_forward' }, 8: { role: 'playmaker' }, 9: { role: 'winger' }, 10: { role: 'poacher' } }
+      },
+      realmadrid: {
+        coach: 'José Mourinho',
+        style: '4-2-3-1 Kompakt Orta-Alçak Blok & Kontra',
+        formation: '4-2-3-1', mentality: 0, pressing: 1, tempo: 2, passing: 2, width: 1, defLine: 0,
+        mechanics: { buildUp: 'direct', fullbackRole: 'back_three_tuck', pressCount: 2, pressTrigger: 'mid_block', restDefense: '3-2', attackPattern: 'vertical_counter', counterPress: false },
+        playerRoles: { 1: { role: 'defensive_fb' }, 2: { role: 'bpd' }, 3: { role: 'stopper' }, 4: { role: 'inverted_fb' }, 5: { role: 'destroyer' }, 6: { role: 'box_to_box' }, 7: { role: 'dribbler_1v1' }, 8: { role: 'free_roam' }, 9: { role: 'playmaker' }, 10: { role: 'poacher' } }
+      },
+      chelsea: {
+        coach: 'Xabi Alonso',
+        style: '3-4-2-1 Kutu Orta Saha & Yüksek Kanat Bek',
+        formation: '3-4-2-1', mentality: 1, pressing: 2, tempo: 1, passing: 0, width: 2, defLine: 2,
+        mechanics: { buildUp: '3-2', fullbackRole: 'overlap_high', pressCount: 3, pressTrigger: 'touchline_trap', restDefense: '3-2', attackPattern: 'half_space', counterPress: true },
+        playerRoles: { 1: { role: 'bpd' }, 2: { role: 'bpd' }, 3: { role: 'stopper' }, 4: { role: 'wingback' }, 5: { role: 'destroyer' }, 6: { role: 'dlp' }, 7: { role: 'wingback' }, 8: { role: 'free_roam' }, 9: { role: 'playmaker' }, 10: { role: 'false_nine' } }
+      },
+      inter: {
+        coach: 'Cristian Chivu',
+        style: '3-5-2 Akışkan Rotasyon & Dinamik Kanat Bek',
+        formation: '3-5-2', mentality: 1, pressing: 2, tempo: 1, passing: 1, width: 2, defLine: 1,
+        mechanics: { buildUp: '3-1-6', fullbackRole: 'overlap_high', pressCount: 3, pressTrigger: 'high_man', restDefense: '3-2', attackPattern: 'wide_overload', counterPress: true },
+        playerRoles: { 1: { role: 'bpd' }, 2: { role: 'bpd' }, 3: { role: 'bpd' }, 4: { role: 'wingback' }, 5: { role: 'dlp' }, 6: { role: 'mezzala' }, 7: { role: 'mezzala' }, 8: { role: 'wingback' }, 9: { role: 'false_nine' }, 10: { role: 'poacher' } }
+      }
+    };
+
     const CLUBS = [
       {
         id: 'fenerbahce', name: 'Fenerbahçe', short: 'FB', coach: 'Teknik Heyet',
@@ -4075,6 +4159,17 @@ const COACH_TACTICS_DB = {
       if (pos === 'CDM' || pos === 'CM' || pos === 'CAM') return 'MID';
       return 'FWD';
     }
+
+
+    // Güncel 2026/27 kulüp menajer ve taktik kimliklerini CLUBS dizisine işle
+    CLUBS.forEach((c) => {
+      const lt = CLUB_LIVE_TACTICS[c.id];
+      if (lt) {
+        c.coach = lt.coach;
+        c.style = lt.style;
+        c.liveTactics = lt;
+      }
+    });
 
     // =========================================================================
     // MODÜL 2: PROSEDÜREL WEB AUDIO SES MOTORU (SoundFX)
@@ -4997,19 +5092,26 @@ const COACH_TACTICS_DB = {
         };
 
         this.teams = [homeClub, awayClub].map((club, idx) => {
+          const lt = club.liveTactics || CLUB_LIVE_TACTICS[club.id];
           const preset = TACTICAL_PRESETS.find((p) => p.id === club.defaultPreset) || TACTICAL_PRESETS[0];
+          const srcTac = lt || preset;
           const custom = createEmptyCustomTactics();
-          if (typeof COACH_TACTICS_DB !== 'undefined' && COACH_TACTICS_DB && preset && COACH_TACTICS_DB[preset.id]?.mechanics) {
+          if (lt && lt.mechanics) {
+            custom.mechanics = normalizeMechanics(lt.mechanics, custom.mechanics);
+          } else if (typeof COACH_TACTICS_DB !== 'undefined' && COACH_TACTICS_DB && preset && COACH_TACTICS_DB[preset.id]?.mechanics) {
             custom.mechanics = normalizeMechanics(COACH_TACTICS_DB[preset.id].mechanics, custom.mechanics);
           }
+          if (lt && lt.playerRoles) {
+            custom.playerRoles = JSON.parse(JSON.stringify(lt.playerRoles));
+          }
           const tactics = {
-            formation: preset.formation,
-            mentality: preset.mentality,
-            pressing: preset.pressing,
-            tempo: preset.tempo,
-            passing: preset.passing,
-            width: preset.width,
-            defLine: preset.defLine,
+            formation: FORMATIONS[srcTac.formation] ? srcTac.formation : preset.formation,
+            mentality: srcTac.mentality,
+            pressing: srcTac.pressing,
+            tempo: srcTac.tempo,
+            passing: srcTac.passing,
+            width: srcTac.width,
+            defLine: srcTac.defLine,
             activeShout: null,
             custom
           };
@@ -5144,18 +5246,30 @@ const COACH_TACTICS_DB = {
       _getArchetype(p, team, dirs) {
         const roleCfg = team.tactics.custom?.playerRoles?.[p.slotIndex] || {};
         const role = roleCfg.role || 'normal';
-        const isDribbler = role === 'dribbler_1v1' || (dirs && dirs.dribblerSlots.has(p.slotIndex)) || (p.stats.dri >= 84 && p.pos !== 'GK' && p.pos !== 'CB');
-        const isPlaymaker = role === 'playmaker' || (dirs && dirs.funnelSlots.has(p.slotIndex)) || (p.stats.pas >= 85 && p.pos !== 'GK');
-        const isTargetMan = role === 'target_man' || (dirs && dirs.longBallSlots.has(p.slotIndex)) || (p.pos === 'ST' && p.stats.phy >= 83);
-        const isShooter = role === 'shooter' || (dirs && (dirs.shooterSlots.has(p.slotIndex) || dirs.shootAll));
-        const isBoxToBox = role === 'box_to_box';
+        const isDribbler = role === 'dribbler_1v1' || role === 'winger' || (dirs && dirs.dribblerSlots.has(p.slotIndex)) || (p.stats.dri >= 84 && p.pos !== 'GK' && p.pos !== 'CB');
+        const isPlaymaker = role === 'playmaker' || role === 'dlp' || (dirs && dirs.funnelSlots.has(p.slotIndex)) || (p.stats.pas >= 85 && p.pos !== 'GK');
+        const isTargetMan = role === 'target_man' || (dirs && dirs.longBallSlots.has(p.slotIndex)) || (p.pos === 'ST' && p.stats.phy >= 83 && role === 'normal');
+        const isShooter = role === 'shooter' || role === 'inside_forward' || (dirs && (dirs.shooterSlots.has(p.slotIndex) || dirs.shootAll));
+        const isBoxToBox = role === 'box_to_box' || role === 'mezzala';
         const isInvertedFB = role === 'inverted_fb';
-        const isBallPlayingCB = p.pos === 'CB' && p.stats.pas >= 78;
-        const isDestroyer = p.pos === 'CDM' && p.stats.def >= 82;
+        const isWingBack = role === 'wingback';
+        const isDefensiveFB = role === 'defensive_fb';
+        const isBallPlayingCB = role === 'bpd' || (p.pos === 'CB' && p.stats.pas >= 78 && role !== 'stopper');
+        const isStopper = role === 'stopper';
+        const isDestroyer = role === 'destroyer' || (p.pos === 'CDM' && p.stats.def >= 82 && role !== 'dlp');
+        const isInsideForward = role === 'inside_forward';
+        const isTouchlineWinger = role === 'winger';
+        const isPoacher = role === 'poacher';
+        const isFalseNine = role === 'false_nine';
+        const isDLP = role === 'dlp';
+        const isMezzala = role === 'mezzala';
+        const isManMarker = role === 'man_mark';
         return {
           role, roleCfg,
           isDribbler, isPlaymaker, isTargetMan, isShooter,
-          isBoxToBox, isInvertedFB, isBallPlayingCB, isDestroyer
+          isBoxToBox, isInvertedFB, isWingBack, isDefensiveFB,
+          isBallPlayingCB, isStopper, isDestroyer,
+          isInsideForward, isTouchlineWinger, isPoacher, isFalseNine, isDLP, isMezzala, isManMarker
         };
       }
 
@@ -5514,6 +5628,8 @@ const COACH_TACTICS_DB = {
         if (this.ball.targetPlayerId === outP.id) { this.ball.targetPlayerId = null; this.ball.targetTimer = 0; }
         if (this.setPiece.takerId === outP.id) this.setPiece.takerId = inP.id;
 
+        inP.naturalPos = inP.naturalPos || inP.pos;
+        inP.pos = outP.pos;
         inP.slotIndex = outP.slotIndex;
         inP.roleCoords = { ...outP.roleCoords };
         inP.attCoords = { ...outP.attCoords };
@@ -5521,6 +5637,7 @@ const COACH_TACTICS_DB = {
         inP.x = clamp(outP.x, 4, PITCH_W - 4);
         inP.y = outP.y < HALF_H ? 2.5 : PITCH_H - 2.5;
         inP.vx = 0; inP.vy = 0; inP.stuckTimer = 0;
+        inP.pickupLock = 0.25; inP.decisionCd = 0.25; inP.tackleCd = 0; inP.controlTimer = 0; inP.giveAndGoTimer = 0;
         inP.carryTimer = 0; inP.beatCd = 0; inP.burstTimer = 0; inP.shieldTimer = 0;
         inP.isDribbling = false;
         inP.onPitch = true;
@@ -5984,7 +6101,8 @@ const COACH_TACTICS_DB = {
       _updateAI() {
         const owner = this._findPlayer(this.ball.ownerId);
 
-        for (let t = 0; t < 2; t++) {
+        const tOrder = (this.tickCount & 1) === 0 ? [0, 1] : [1, 0];
+        for (const t of tOrder) {
           const team = this.teams[t];
           const oppTeam = this.teams[1 - t];
           const tac = team.tactics;
@@ -6113,6 +6231,99 @@ const COACH_TACTICS_DB = {
 
             if (hasBall) {
               // --- HÜCUM FAZI ---
+              // Pas Zinciri Hedefi (toSlot): fromSlot toptayken açık pas koridoruna çık!
+              const links = team.tactics.custom?.passLinks || [];
+              if (owner && owner.team === t && links.length) {
+                const isChainNext = links.some((l) => l.fromSlot === owner.slotIndex && l.toSlot === p.slotIndex);
+                if (isChainNext) {
+                  const openX = clamp(owner.x + dir * (ballProg > 0.72 ? 6 : 13), 12, PITCH_W - 12);
+                  const openY = clamp(baseCoord.y * 0.55 + (owner.y > HALF_H ? HALF_H - 12 : HALF_H + 12) * 0.45, 7, PITCH_H - 7);
+                  const safeX = dir === 1 ? Math.min(openX, offsideLineX - 0.9) : Math.max(openX, offsideLineX + 0.9);
+                  this._moveTowards(p, clamp(safeX, 6, PITCH_W - 6), openY, 0.88);
+                  continue;
+                }
+              }
+
+              // Hücum Beki (Wing-Back): çizgiye yapışık yüksek bindirme (Overlap)!
+              if (arch.isWingBack && ballProg > 0.34) {
+                const wbY = p.attCoords.y < HALF_H ? 5.2 : PITCH_H - 5.2;
+                const wbX = dir === 1 ? Math.min(this.ball.x + 16, offsideLineX - 0.9) : Math.max(this.ball.x - 16, offsideLineX + 0.9);
+                this._moveTowards(p, clamp(wbX, 14, PITCH_W - 14), wbY, 0.89);
+                continue;
+              }
+
+              // Defansif Bek (Stay-Back FB): geride üçlü sigorta olarak kalır
+              if (arch.isDefensiveFB) {
+                const dbX = t === 0 ? clamp(this.ball.x - 16, 16, 48) : clamp(this.ball.x + 16, PITCH_W - 48, PITCH_W - 16);
+                const dbY = HALF_H + (p.attCoords.y < HALF_H ? -16 : 16);
+                this._moveTowards(p, dbX, dbY, 0.58);
+                continue;
+              }
+
+              // Derin Oyun Kurucu (Regista / DLP): stoperlerin önünde pas dağıtım istasyonu
+              if (arch.isDLP && owner && owner.id !== p.id) {
+                const dlpX = clamp(this.ball.x - dir * 10, 22, PITCH_W - 22);
+                const dlpY = HALF_H + (this.ball.y > HALF_H ? -7 : 7);
+                this._moveTowards(p, dlpX, dlpY, 0.62);
+                continue;
+              }
+
+              // Mezzala (Yarım Alan Bindirmesi / Underlap)
+              if (arch.isMezzala && ballProg > 0.42) {
+                const mzY = HALF_H + (p.attCoords.y < HALF_H ? -14.5 : 14.5);
+                const mzX = dir === 1 ? Math.min(this.ball.x + 14, offsideLineX - 0.8) : Math.max(this.ball.x - 14, offsideLineX + 0.8);
+                this._moveTowards(p, clamp(mzX, 12, PITCH_W - 12), mzY, 0.88);
+                continue;
+              }
+
+              // Sahte 9 (False 9): stoperleri çekmek için orta sahaya düşüp cep açar
+              if (arch.isFalseNine && ballProg > 0.35 && ballProg < 0.78) {
+                const f9X = clamp(this.ball.x + dir * 10, 24, PITCH_W - 24);
+                const f9Y = HALF_H + (this.ball.y > HALF_H ? -8 : 8);
+                this._moveTowards(p, f9X, f9Y, 0.76);
+                continue;
+              }
+
+              // İçe Kateden Kanat (Inside Forward): ters yarım alana ve ceza sahasına keser
+              if (arch.isInsideForward && ballProg > 0.42) {
+                const ifY = HALF_H + (p.attCoords.y < HALF_H ? -10.5 : 10.5);
+                const ifX = dir === 1 ? Math.min(offsideLineX - 0.8, PITCH_W - 10) : Math.max(offsideLineX + 0.8, 10);
+                this._moveTowards(p, clamp(ifX, 10, PITCH_W - 10), ifY, 0.88);
+                continue;
+              }
+
+              // Fırsatçı / Kanal Forveti (Poacher): son savunmacı omzunda pusuda bekler
+              if (arch.isPoacher && ballProg > 0.36) {
+                const poX = dir === 1 ? Math.min(offsideLineX - 0.55, PITCH_W - 7) : Math.max(offsideLineX + 0.55, 7);
+                const poY = clamp(HALF_H + (this.ball.y < HALF_H ? 6.5 : -6.5), 18, PITCH_H - 18);
+                this._moveTowards(p, poX, poY, 0.86);
+                continue;
+              }
+
+              // AKILLI SERBEST OYUNCU (Free Roam): Rakip hatlar arasındaki en boş cebi tarar!
+              if (pRole === 'free_roam') {
+                const cands = [
+                  { x: clamp(this.ball.x + dir * 11, 18, PITCH_W - 14), y: HALF_H - 13 },
+                  { x: clamp(this.ball.x + dir * 11, 18, PITCH_W - 14), y: HALF_H + 13 },
+                  { x: clamp(this.ball.x + dir * 15, 18, PITCH_W - 12), y: HALF_H },
+                  { x: clamp(this.ball.x + dir * 6,  18, PITCH_W - 16), y: clamp(this.ball.y + (this.ball.y > HALF_H ? -15 : 15), 9, PITCH_H - 9) },
+                  { x: clamp(this.ball.x - dir * 5,  18, PITCH_W - 18), y: HALF_H }
+                ];
+                let bestPt = cands[0], bestScore = -999;
+                for (const c of cands) {
+                  let minOppD = 99;
+                  for (const o of oppTeam.players) {
+                    if (!o.redCard && o.pos !== 'GK') minOppD = Math.min(minOppD, Math.hypot(o.x - c.x, o.y - c.y));
+                  }
+                  const distCarrier = owner ? Math.hypot(owner.x - c.x, owner.y - c.y) : 14;
+                  const sc = minOppD * 2.4 - Math.abs(distCarrier - 14) * 0.45;
+                  if (sc > bestScore) { bestScore = sc; bestPt = c; }
+                }
+                const safeFx = dir === 1 ? Math.min(bestPt.x, offsideLineX - 0.8) : Math.max(bestPt.x, offsideLineX + 0.8);
+                this._moveTowards(p, clamp(safeFx, 8, PITCH_W - 8), clamp(bestPt.y, 6, PITCH_H - 6), 0.78);
+                continue;
+              }
+
               // Özel çizilmiş koşu yolu varsa hücumda o hedefe koş
               if (roleCfg.runTo && ballProg > 0.32) {
                 const rtx = t === 0 ? roleCfg.runTo.x : PITCH_W - roleCfg.runTo.x;
@@ -6168,7 +6379,9 @@ const COACH_TACTICS_DB = {
               }
 
               // Hücumda takım blok halinde kayar (~32-36m derinlik, ~33-40m genişlik)
-              const attBlockCenterX = clamp(this.ball.x + dir * (4.0 + effMentality * 2.5) + (shout === 'attack' || dirs.allOut ? 5 * dir : 0), 24, PITCH_W - 24);
+              const isCounterBreak = (mech.attackPattern === 'vertical_counter' || tac.passing === 2) && (team.justWonTimer > 0 || ballProg > 0.35);
+              const counterPush = isCounterBreak ? (8.5 * dir) : 0;
+              const attBlockCenterX = clamp(this.ball.x + dir * (4.5 + effMentality * 2.2) + counterPush + (shout === 'attack' || dirs.allOut ? 5 * dir : 0), 24, PITCH_W - 24);
               tx = attBlockCenterX + (baseCoord.x - formCentX) * 0.66;
 
               const widthFactor = tac.width === 0 ? 0.62 : (tac.width === 2 || shout === 'wings' || dirs.wingFocus ? 0.90 : 0.74);
@@ -6530,7 +6743,7 @@ const COACH_TACTICS_DB = {
                 blocked = true; break;
               }
             }
-            shootUtil = (distToGoal < 16 ? 106 : (distToGoal < 23 ? 84 : 62)) + xg * 58 - (blocked ? 20 : 0) + (arch.isShooter ? 22 : 0);
+            shootUtil = (distToGoal < 17 ? 116 : (distToGoal < 24 ? 92 : 68)) + xg * 62 - (blocked ? 16 : 0) + (arch.isShooter ? 22 : 0);
           }
 
           // 2. KANAT ORTASI UTILITY
@@ -6859,7 +7072,10 @@ const COACH_TACTICS_DB = {
 
       _executePass(p, target, tac, isThrough = false) {
         const dir = p.team === 0 ? 1 : -1;
-        const aimX = isThrough ? clamp(target.x + dir * 6.2, 4, PITCH_W - 4) : (target.x + target.vx * 0.24);
+        const passMechLead = this._getMechanics(p.team);
+        const oppDefLine = this.teams[1 - p.team].tactics.defLine;
+        const throughLead = (tac.passing === 2 || passMechLead.attackPattern === 'vertical_counter' || oppDefLine === 2) ? 12.5 : 7.2;
+        const aimX = isThrough ? clamp(target.x + dir * throughLead, 4, PITCH_W - 4) : (target.x + target.vx * 0.24);
         const aimY = clamp(target.y + target.vy * 0.24, 2, PITCH_H - 2);
         const d = Math.hypot(aimX - p.x, aimY - p.y);
 
@@ -6882,7 +7098,7 @@ const COACH_TACTICS_DB = {
           }
         }
         const calmBonus = this.teamTalkBuff[p.team] === 'calm' ? 0.80 : 1.0;
-        const err = (1 - acc) * d * 0.080 * calmBonus;
+        const err = (1 - acc) * d * 0.068 * calmBonus;
         const fx = clamp(aimX + (this.rng() - 0.5) * err, 2, PITCH_W - 2);
         const fy = clamp(aimY + (this.rng() - 0.5) * err, 2, PITCH_H - 2);
 
@@ -6971,7 +7187,7 @@ const COACH_TACTICS_DB = {
       _executeShot(p, oppGoalX, xg, isPenalty = false) {
         const staminaF = 0.82 + 0.18 * (p.stamina / 100);
         const shoSkill = (p.stats.sho / 100) * staminaF;
-        const spread = isPenalty ? 2.6 : (1.20 - shoSkill) * 14.2;
+        const spread = isPenalty ? 2.4 : (1.14 - shoSkill) * 10.6;
         const aimCorner = this.rng() < 0.5 ? GOAL_Y_MIN + 0.75 : GOAL_Y_MAX - 0.75;
         const targetY = aimCorner + (this.rng() - 0.5) * spread;
         const ang = Math.atan2(targetY - p.y, oppGoalX - p.x);
@@ -7046,7 +7262,8 @@ const COACH_TACTICS_DB = {
         if (Math.hypot(p.vx, p.vy) > 0.35) p.facing = Math.atan2(p.vy, p.vx);
 
         const speedRatio = Math.hypot(p.vx, p.vy) / 8.5;
-        p.stamina = clamp(p.stamina - (0.030 + speedRatio * 0.112) * DT * 2.0, 15, 100);
+        const sprintPenalty = effort > 0.88 ? 1.55 : (effort > 0.78 ? 1.18 : 0.92);
+        p.stamina = clamp(p.stamina - (0.028 + speedRatio * 0.122 * sprintPenalty) * DT * 2.0, 15, 100);
       }
 
       _stepBallPhysics(checkRules) {
@@ -7069,7 +7286,21 @@ const COACH_TACTICS_DB = {
           this.ball.vy *= 0.986;
         }
 
-        if (!checkRules) return;
+        if (!checkRules) {
+          if (this.playState === 'GOAL_CELEBRATION') {
+            const isRightGoal = this.ball.x >= HALF_W;
+            const minX = isRightGoal ? PITCH_W + 0.25 : -2.05;
+            const maxX = isRightGoal ? PITCH_W + 2.05 : -0.25;
+            if (this.ball.x < minX) { this.ball.x = minX; this.ball.vx = Math.abs(this.ball.vx) * 0.16; this.ball.vy *= 0.45; }
+            if (this.ball.x > maxX) { this.ball.x = maxX; this.ball.vx = -Math.abs(this.ball.vx) * 0.16; this.ball.vy *= 0.45; }
+            if (this.ball.y < GOAL_Y_MIN + 0.35) { this.ball.y = GOAL_Y_MIN + 0.35; this.ball.vy = Math.abs(this.ball.vy) * 0.28; }
+            if (this.ball.y > GOAL_Y_MAX - 0.35) { this.ball.y = GOAL_Y_MAX - 0.35; this.ball.vy = -Math.abs(this.ball.vy) * 0.28; }
+            if (this.ball.z > 2.25) { this.ball.z = 2.25; this.ball.vz = -Math.abs(this.ball.vz) * 0.22; }
+            this.ball.vx *= 0.88;
+            this.ball.vy *= 0.88;
+          }
+          return;
+        }
 
         const inGoalY = this.ball.y >= GOAL_Y_MIN && this.ball.y <= GOAL_Y_MAX;
         const nearPost = Math.abs(this.ball.y - GOAL_Y_MIN) < 0.42 || Math.abs(this.ball.y - GOAL_Y_MAX) < 0.42;
@@ -7092,7 +7323,7 @@ const COACH_TACTICS_DB = {
               const gkDistX = Math.abs(defGK.x - (defTeamIdx === 0 ? 0 : PITCH_W));
               if (gkDistX < 10.5 && gkDistY < 4.5) {
                 const lockB = this.teamTalkBuff[defTeamIdx] === 'lock' ? 0.05 : 0;
-                const diveProb = clamp(0.48 + (defGK.stats.gk / 100) * 0.34 - gkDistY * 0.075 + lockB, 0.22, 0.78);
+                const diveProb = clamp(0.20 + (defGK.stats.gk / 100) * 0.24 - gkDistY * 0.085 + lockB, 0.12, 0.48);
                 if (this.rng() < diveProb) {
                   this.stats[defTeamIdx].saves++;
                   defGK.rating = clamp(defGK.rating + 0.35, 5.0, 9.9);
@@ -7103,11 +7334,13 @@ const COACH_TACTICS_DB = {
                   this.ball.lastTouchId = defGK.id;
                   this.ball.x = defTeamIdx === 0 ? 1.6 : PITCH_W - 1.6;
                   if (this.rng() < 0.58) {
-                    const outDir = defTeamIdx === 0 ? -1 : 1;
-                    this.ball.vx = outDir * (6 + this.rng() * 4);
-                    this.ball.vy = (this.ball.y < HALF_H ? -1 : 1) * (10 + this.rng() * 6);
+                    const sideSign = this.ball.y < HALF_H ? -1 : 1;
+                    const outDir = defTeamIdx === 0 ? 1 : -1;
+                    this.ball.y = sideSign < 0 ? Math.min(this.ball.y, GOAL_Y_MIN - 1.2) : Math.max(this.ball.y, GOAL_Y_MAX + 1.2);
+                    this.ball.vx = outDir * (4.5 + this.rng() * 3.5);
+                    this.ball.vy = sideSign * (13 + this.rng() * 5);
                     this.ball.vz = 2.4;
-                    this._emitEvent('save', defTeamIdx, `MUHTEŞEM REFLEKS! ${defGK.name} köşeye giden topu kornere çeldi!`);
+                    this._emitEvent('save', defTeamIdx, `MUHTEŞEM REFLEKS! ${defGK.name} köşeye giden topu güvenli bölgeye çeldi!`);
                   } else {
                     this.ball.ownerId = defGK.id;
                     this.ball.vx = 0; this.ball.vy = 0; this.ball.vz = 0;
@@ -7139,7 +7372,7 @@ const COACH_TACTICS_DB = {
             this.ball.targetPlayerId = null;
             this._emitEvent(
               'goal', scoringTeam,
-              `GOOOOL! ${scorer ? scorer.name : this.teams[scoringTeam].name} ağları sarstı! (${this.score[0]} - ${this.score[1]})`,
+              scorer && scorer.team !== scoringTeam ? `KENDİ KALESİNE! ${scorer.name} (KK) şanssız dokunuş! (${this.score[0]} - ${this.score[1]})` : `GOOOOL! ${scorer ? scorer.name : this.teams[scoringTeam].name} ağları sarstı! (${this.score[0]} - ${this.score[1]})`,
               { goalSide: scoringTeam === 0 ? 'right' : 'left', scorerName: scorer ? scorer.name : this.teams[scoringTeam].short }
             );
             return;
@@ -7172,7 +7405,13 @@ const COACH_TACTICS_DB = {
         const players = this._allOnPitch();
 
         if (!this.ball.ownerId) {
-          for (const p of players) {
+          const orderedPlayers = players.slice().sort((a, b) => {
+            const da = Math.hypot(a.x - this.ball.x, a.y - this.ball.y);
+            const db = Math.hypot(b.x - this.ball.x, b.y - this.ball.y);
+            if (Math.abs(da - db) > 0.12) return da - db;
+            return ((this.tickCount & 1) === 0) ? (a.team - b.team) : (b.team - a.team);
+          });
+          for (const p of orderedPlayers) {
             if (p.pickupLock > 0) continue;
             // Kesici / Destroyer CDM'ler rakip paslarda 1.62m kesme menziline sahip!
             const isDestroyerIntercept = this.ball.isPass && this.ball.lastTeam !== p.team && p.pos === 'CDM' && p.stats.def >= 82;
@@ -7184,7 +7423,7 @@ const COACH_TACTICS_DB = {
               if (this.ball.isShot && p.pos === 'GK' && p.team !== this.ball.shotTeam) {
                 const shotSpeed = Math.hypot(this.ball.vx, this.ball.vy);
                 const lockBonus = this.teamTalkBuff[p.team] === 'lock' ? 0.05 : 0;
-                const saveProb = clamp(0.58 + (p.stats.gk / 100) * 0.34 - (shotSpeed > 35 ? 0.06 : 0) + lockBonus, 0.52, 0.89);
+                const saveProb = clamp(0.36 + (p.stats.gk / 100) * 0.28 - (shotSpeed > 34 ? 0.08 : 0) + lockBonus, 0.30, 0.66);
                 if (this.rng() < saveProb) {
                   this.stats[p.team].saves++;
                   p.rating = clamp(p.rating + 0.35, 5.0, 9.9);
@@ -7194,9 +7433,10 @@ const COACH_TACTICS_DB = {
                   this.ball.lastTeam = p.team;
                   this.ball.lastTouchId = p.id;
                   if (shotSpeed > 25 && this.rng() < 0.55) {
-                    const toByline = p.team === 0 ? -1 : 1;
-                    this.ball.vx = toByline * (7 + this.rng() * 5);
-                    this.ball.vy = (this.ball.y < HALF_H ? -1 : 1) * (9 + this.rng() * 6);
+                    const awayFromGoal = p.team === 0 ? 1 : -1;
+                    const sideSign = this.ball.y < HALF_H ? -1 : 1;
+                    this.ball.vx = awayFromGoal * (5 + this.rng() * 4);
+                    this.ball.vy = sideSign * (12 + this.rng() * 5);
                     this.ball.vz = 2.6;
                     p.pickupLock = 0.55;
                     this._emitEvent('save', p.team, `PARMAK UÇLARIYLA! ${p.name} sert şutu kornere çeldi!`);
@@ -7218,9 +7458,10 @@ const COACH_TACTICS_DB = {
                 this.ball.isPass = false;
                 this.ball.lastTeam = p.team;
                 this.ball.lastTouchId = p.id;
-                const deflX = p.team === 0 ? -1 : 1;
-                this.ball.vx = deflX * (9 + this.rng() * 7);
-                this.ball.vy = (this.rng() < 0.5 ? -1 : 1) * (10 + this.rng() * 8);
+                const deflX = p.team === 0 ? 1 : -1;
+                const sideSign = this.ball.y < HALF_H ? -1 : 1;
+                this.ball.vx = deflX * (7 + this.rng() * 6);
+                this.ball.vy = sideSign * (10 + this.rng() * 7);
                 this.ball.vz = 2.8;
                 p.pickupLock = 0.5;
                 continue;
@@ -7501,6 +7742,10 @@ const COACH_TACTICS_DB = {
           players,
           passLinks,
           pressZones,
+          markTethers: this._allOnPitch().filter((pl) => pl.markingOppId).map((pl) => {
+            const mo = this._findPlayer(pl.markingOppId);
+            return mo ? { x1: pl.x, y1: pl.y, x2: mo.x, y2: mo.y, team: pl.team === 0 ? 'home' : 'away' } : null;
+          }).filter(Boolean),
           ball: {
             x: this.ball.x, y: this.ball.y, z: this.ball.z,
             vx: this.ball.vx, vy: this.ball.vy,
@@ -7561,7 +7806,7 @@ const COACH_TACTICS_DB = {
 
         this.overlays = {
           showNames: true,
-          showPassLanes: false,
+          showPassLanes: true,
           showHeatmap: false,
           showFormationLines: false,
           showShots: false
@@ -7729,9 +7974,9 @@ const COACH_TACTICS_DB = {
         if (this.overlays.showFormationLines) this._drawFormationLines(ctx, state.players, state.teams);
         if (this.overlays.showPassLanes) this._drawPassLanes(ctx, state.players, state.ball, now);
 
-        this._drawGoals(ctx, now);
         this._drawPlayers(ctx, state.players, state.ball, state.teams);
         this._drawBall(ctx, state.ball);
+        this._drawGoals(ctx, now);
 
         if (state.ball && !state.ball.ownerId && state.ball.targetPlayerId) {
           const tgt = this.w2s(state.ball.targetX, state.ball.targetY);
@@ -7792,6 +8037,18 @@ const COACH_TACTICS_DB = {
           ctx.lineTo(gx, gy + gw);
           ctx.closePath();
           ctx.fill();
+          ctx.save();
+          ctx.strokeStyle = Math.abs(wave) > 0.05 ? 'rgba(250,204,21,0.58)' : 'rgba(255,255,255,0.30)';
+          ctx.lineWidth = 0.85;
+          for (let i = 1; i < 6; i++) {
+            const fy = gy + (gw * i) / 6;
+            ctx.beginPath(); ctx.moveTo(gx, fy); ctx.lineTo(bx + bulge * 0.65, fy); ctx.stroke();
+          }
+          for (let j = 1; j < 4; j++) {
+            const fx = gx + dir * (gd * j) / 4;
+            ctx.beginPath(); ctx.moveTo(fx, gy); ctx.lineTo(fx, gy + gw); ctx.stroke();
+          }
+          ctx.restore();
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = Math.max(1.8, 0.22 * s);
           ctx.stroke();
@@ -7886,6 +8143,43 @@ const COACH_TACTICS_DB = {
           ctx.moveTo(start.x, start.y);
           ctx.lineTo(end.x, end.y);
           ctx.stroke();
+        }
+        // Çizilmiş Pas Zincirlerini (passLinks) canlı sahada parlak oklarla göster!
+        if (this._lastState && this._lastState.passLinks && this._lastState.passLinks.length) {
+          ctx.save();
+          for (const lk of this._lastState.passLinks) {
+            const isActiveFrom = carrier && carrier.id === lk.fromId;
+            const a = this.w2s(lk.x1, lk.y1);
+            const b = this.w2s(lk.x2, lk.y2);
+            ctx.strokeStyle = isActiveFrom ? 'rgba(56, 189, 248, 0.95)' : 'rgba(56, 189, 248, 0.36)';
+            ctx.lineWidth = isActiveFrom ? 2.8 : 1.5;
+            ctx.setLineDash([7, 4]);
+            ctx.lineDashOffset = -(now * 0.045) % 11;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            const ang = Math.atan2(b.y - a.y, b.x - a.x);
+            const hx = b.x - Math.cos(ang) * 9, hy = b.y - Math.sin(ang) * 9;
+            ctx.setLineDash([]);
+            ctx.fillStyle = isActiveFrom ? '#38bdf8' : 'rgba(56,189,248,0.55)';
+            ctx.beginPath();
+            ctx.moveTo(b.x, b.y);
+            ctx.lineTo(hx - Math.sin(ang) * 4, hy + Math.cos(ang) * 4);
+            ctx.lineTo(hx + Math.sin(ang) * 4, hy - Math.cos(ang) * 4);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        }
+        // Yakın Markaj / Adam Adama Takip (markTethers) kırmızı kesikli bağ çizgileri!
+        if (this._lastState && this._lastState.markTethers && this._lastState.markTethers.length) {
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.78)';
+          for (const mt of this._lastState.markTethers) {
+            const a = this.w2s(mt.x1, mt.y1);
+            const b = this.w2s(mt.x2, mt.y2);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+          ctx.restore();
         }
         // Çizilmiş pres tuzak bölgelerini (pressZones) hafif kırmızı halka ile göster
         if (this._lastState && this._lastState.pressZones) {
@@ -8441,8 +8735,9 @@ const COACH_TACTICS_DB = {
         }
       });
 
-      if (appState.savedCustomTactics && (appState.savedCustomTactics.slotCoords || appState.savedCustomTactics.rules.length || Object.keys(appState.savedCustomTactics.playerRoles).length)) {
-        engine.setTactics(appState.myTeamIdx, { custom: appState.savedCustomTactics });
+      if (appState.savedCustomTactics && (appState.savedCustomTactics.slotCoords || appState.savedCustomTactics.defSlotCoords || appState.savedCustomTactics.rules.length || (appState.savedCustomTactics.passLinks && appState.savedCustomTactics.passLinks.length) || (appState.savedCustomTactics.pressZones && appState.savedCustomTactics.pressZones.length) || Object.keys(appState.savedCustomTactics.playerRoles).length)) {
+        const initPatch = appState.savedPlanSliders ? { ...appState.savedPlanSliders, custom: appState.savedCustomTactics } : { custom: appState.savedCustomTactics };
+        engine.setTactics(appState.myTeamIdx, initPatch);
         if (appState.mode === 'join' && net.isConnected()) {
           net.send('TACTIC_UPDATE', { custom: appState.savedCustomTactics });
         }
@@ -8627,69 +8922,107 @@ const COACH_TACTICS_DB = {
       }
     }
 
+    let _squadDelegationBound = false;
+    let _lastSquadSig = '';
+
+    function bindSquadDelegation() {
+      if (_squadDelegationBound) return;
+      _squadDelegationBound = true;
+      $('squad-starters-list').addEventListener('click', (e) => {
+        const row = e.target.closest('.player-row[data-pid]');
+        if (!row || !engine) return;
+        const pid = row.dataset.pid;
+        const team = engine.teams[appState.myTeamIdx];
+        const p = team.players.find((pl) => pl.id === pid);
+        if (!p || p.redCard) return;
+        sound.uiClick();
+        appState.selectedOutPlayerId = appState.selectedOutPlayerId === p.id ? null : p.id;
+        _lastSquadSig = '';
+        renderSquadPanel();
+      });
+      $('squad-bench-list').addEventListener('click', (e) => {
+        const row = e.target.closest('.player-row[data-pid]');
+        if (!row || !engine) return;
+        const pid = row.dataset.pid;
+        const team = engine.teams[appState.myTeamIdx];
+        const p = team.bench.find((pl) => pl.id === pid);
+        if (!p || p.subbedOut) return;
+        if (!appState.selectedOutPlayerId) {
+          showToast('Önce sahadan çıkacak oyuncuyu seçin.', 'warn');
+          return;
+        }
+        sound.uiClick();
+        if (appState.mode === 'join' && net.isConnected()) {
+          net.send('SUB_REQUEST', { outId: appState.selectedOutPlayerId, inId: p.id });
+          showToast('Değişiklik talebi gönderildi!');
+        } else {
+          const res = engine.makeSubstitution(appState.myTeamIdx, appState.selectedOutPlayerId, p.id);
+          if (!res.ok) showToast(res.reason, 'warn');
+          else showToast('Oyuncu değişikliği yapıldı!');
+        }
+        appState.selectedOutPlayerId = null;
+        _lastSquadSig = '';
+        renderSquadPanel();
+      });
+    }
+
     function renderSquadPanel() {
       if (!engine) return;
+      bindSquadDelegation();
       const team = engine.teams[appState.myTeamIdx];
       $('subs-remaining-badge').textContent = `Değişiklik: ${team.subsUsed}/5`;
 
+      const sig = team.players.map((p) => `${p.id}:${p.goals}:${p.yellowCards}:${p.redCard ? 1 : 0}`).join('|')
+        + '||' + team.bench.map((p) => `${p.id}:${p.subbedOut ? 1 : 0}`).join('|')
+        + '||' + (appState.selectedOutPlayerId || '');
+
       const startersEl = $('squad-starters-list');
-      startersEl.innerHTML = '';
-      team.players.forEach((p) => {
+      const benchEl = $('squad-bench-list');
+
+      if (sig === _lastSquadSig && startersEl.children.length === team.players.length) {
+        team.players.forEach((p, idx) => {
+          const row = startersEl.children[idx];
+          if (!row) return;
+          const stVal = Math.round(p.stamina);
+          const fill = row.querySelector('.stamina-fill');
+          if (fill) {
+            fill.style.width = `${stVal}%`;
+            fill.className = 'stamina-fill' + (p.stamina > 60 ? '' : (p.stamina > 35 ? ' mid' : ' low'));
+          }
+          const stTxt = row.querySelector('.st-pct');
+          if (stTxt) stTxt.textContent = `${stVal}%`;
+          const rPill = row.querySelector('.rating-pill');
+          if (rPill) rPill.textContent = p.rating.toFixed(1);
+        });
+        return;
+      }
+      _lastSquadSig = sig;
+
+      startersEl.innerHTML = team.players.map((p) => {
         const cat = posCategory(p.pos);
         const stCls = p.stamina > 60 ? '' : (p.stamina > 35 ? ' mid' : ' low');
-        const row = document.createElement('div');
-        row.className = 'player-row' + (appState.selectedOutPlayerId === p.id ? ' selected' : '');
-        row.innerHTML = `
+        return `<div class="player-row${appState.selectedOutPlayerId === p.id ? ' selected' : ''}" data-pid="${p.id}">
           <span class="pos-tag pos-${cat}">${p.pos}</span>
           <div>
             <div style="font-weight:600; font-size:12px;">${p.num}. ${p.name} ${p.goals > 0 ? '⚽'.repeat(p.goals) : ''} ${p.yellowCards > 0 ? '🟨' : ''} ${p.redCard ? '🟥' : ''}</div>
             <div class="stamina-bar"><div class="stamina-fill${stCls}" style="width:${Math.round(p.stamina)}%"></div></div>
           </div>
-          <span class="tabular" style="font-size:11px; color:var(--text-secondary);">${Math.round(p.stamina)}%</span>
+          <span class="tabular st-pct" style="font-size:11px; color:var(--text-secondary);">${Math.round(p.stamina)}%</span>
           <span class="rating-pill tabular">${p.rating.toFixed(1)}</span>
-        `;
-        row.addEventListener('click', () => {
-          if (p.redCard) return;
-          sound.uiClick();
-          appState.selectedOutPlayerId = appState.selectedOutPlayerId === p.id ? null : p.id;
-          renderSquadPanel();
-        });
-        startersEl.appendChild(row);
-      });
+        </div>`;
+      }).join('');
 
-      const benchEl = $('squad-bench-list');
-      benchEl.innerHTML = '';
-      team.bench.forEach((p) => {
+      benchEl.innerHTML = team.bench.map((p) => {
         const cat = posCategory(p.pos);
-        const row = document.createElement('div');
-        row.className = 'player-row' + (p.subbedOut ? ' subbed' : '');
-        row.innerHTML = `
+        const ovr = p.ovr || Math.round((p.stats.pac + p.stats.sho + p.stats.pas + p.stats.dri + p.stats.def + p.stats.phy) / 6);
+        return `<div class="player-row${p.subbedOut ? ' subbed' : ''}" data-pid="${p.id}">
           <span class="pos-tag pos-${cat}">${p.pos}</span>
           <div style="font-weight:600; font-size:12px;">${p.num}. ${p.name}</div>
           <span style="font-size:11px; color:var(--text-muted);">${p.subbedOut ? 'Çıktı' : 'Yedek'}</span>
-          <span class="rating-pill tabular">${p.stats.pac}</span>
-        `;
-        row.addEventListener('click', () => {
-          if (p.subbedOut || !appState.selectedOutPlayerId) {
-            if (!appState.selectedOutPlayerId) showToast('Önce sahadan çıkacak oyuncuyu seçin.', 'warn');
-            return;
-          }
-          sound.uiClick();
-          if (appState.mode === 'join' && net.isConnected()) {
-            net.send('SUB_REQUEST', { outId: appState.selectedOutPlayerId, inId: p.id });
-            showToast('Değişiklik talebi gönderildi!');
-          } else {
-            const res = engine.makeSubstitution(appState.myTeamIdx, appState.selectedOutPlayerId, p.id);
-            if (!res.ok) showToast(res.reason, 'warn');
-            else showToast('Oyuncu değişikliği yapıldı!');
-          }
-          appState.selectedOutPlayerId = null;
-          renderSquadPanel();
-        });
-        benchEl.appendChild(row);
-      });
+          <span class="rating-pill tabular">OVR ${ovr}</span>
+        </div>`;
+      }).join('');
     }
-
     function showFulltimeModal() {
       if (!engine) return;
       $('ft-home-name').textContent = engine.teams[0].name;
@@ -8782,15 +9115,27 @@ const COACH_TACTICS_DB = {
     // MODÜL 6B: PRO İNTERAKTİF TAKTİK TAHTASI (Çift Faz + Pas Zinciri + Pres Tuzağı + Roller)
     // =========================================================================
     const TB_ROLE_META = {
-      normal:       { icon: '',   color: '#10b981', text: '#ffffff', label: 'Normal' },
-      playmaker:    { icon: '⭐', color: '#f59e0b', text: '#0f172a', label: 'Ana Oyun Kurucu / Maestro' },
-      dribbler_1v1: { icon: '🔥', color: '#f97316', text: '#ffffff', label: '1v1 Çalım & Driblingci' },
-      target_man:   { icon: '🎯', color: '#f43f5e', text: '#ffffff', label: 'Hedef Santrfor / Pivot' },
-      shooter:      { icon: '⚡', color: '#a855f7', text: '#ffffff', label: 'Uzaktan Şutör' },
-      box_to_box:   { icon: '🔄', color: '#0ea5e9', text: '#ffffff', label: 'İki Yönlü / Box-to-Box' },
-      inverted_fb:  { icon: '↙️', color: '#14b8a6', text: '#0f172a', label: 'Ters Ayaklı / İç Bek' },
-      free_roam:    { icon: '🌀', color: '#6366f1', text: '#ffffff', label: 'Serbest Rol' },
-      hold_pos:     { icon: '🔒', color: '#64748b', text: '#ffffff', label: 'Çakılı / Pozisyonu Koru' }
+      normal:         { icon: '',   color: '#10b981', text: '#ffffff', label: 'Normal' },
+      wingback:       { icon: '🚀', color: '#06b6d4', text: '#0f172a', label: 'Hücum Beki (WB)' },
+      inverted_fb:    { icon: '↙️', color: '#14b8a6', text: '#0f172a', label: 'İç Bek (IFB)' },
+      defensive_fb:   { icon: '🛡️', color: '#475569', text: '#ffffff', label: 'Defansif Bek' },
+      bpd:            { icon: '📐', color: '#3b82f6', text: '#ffffff', label: 'Oyun Kuran Stoper' },
+      stopper:        { icon: '🧱', color: '#64748b', text: '#ffffff', label: 'Kesici Stoper' },
+      man_mark:       { icon: '🎯', color: '#e11d48', text: '#ffffff', label: 'Adam Adama Markaj' },
+      dlp:            { icon: '🧭', color: '#eab308', text: '#0f172a', label: 'Regista / DLP' },
+      destroyer:      { icon: '⚔️', color: '#ef4444', text: '#ffffff', label: 'Kesici Ön Libero' },
+      box_to_box:     { icon: '🔄', color: '#0ea5e9', text: '#ffffff', label: 'Box-to-Box' },
+      mezzala:        { icon: '⚡', color: '#8b5cf6', text: '#ffffff', label: 'Mezzala (Underlap)' },
+      playmaker:      { icon: '⭐', color: '#f59e0b', text: '#0f172a', label: 'Maestro / 10 No' },
+      free_roam:      { icon: '🌀', color: '#6366f1', text: '#ffffff', label: 'Serbest Rol' },
+      dribbler_1v1:   { icon: '🔥', color: '#f97316', text: '#ffffff', label: '1v1 Driblingci' },
+      inside_forward: { icon: '↗️', color: '#ec4899', text: '#ffffff', label: 'İçe Kateden Kanat' },
+      winger:         { icon: '📏', color: '#22c55e', text: '#0f172a', label: 'Çizgi Kanadı' },
+      target_man:     { icon: '🎯', color: '#f43f5e', text: '#ffffff', label: 'Hedef Pivot' },
+      poacher:        { icon: '🦅', color: '#e11d48', text: '#ffffff', label: 'Fırsatçı Forvet' },
+      false_nine:     { icon: '🎭', color: '#a855f7', text: '#ffffff', label: 'Sahte 9' },
+      shooter:        { icon: '💥', color: '#c026d3', text: '#ffffff', label: 'Uzaktan Şutör' },
+      hold_pos:       { icon: '🔒', color: '#64748b', text: '#ffffff', label: 'Çakılı' }
     };
 
     const TB_TOOL_HINTS = {
@@ -9803,6 +10148,20 @@ const COACH_TACTICS_DB = {
       }
 
       // Serbest Türkçe metin ayrıştırıcı
+      document.querySelectorAll('[data-quick-block]').forEach((qb) => {
+        qb.addEventListener('click', () => {
+          sound.uiClick();
+          const [cond, action] = qb.dataset.quickBlock.split('|');
+          const targetSlot = action === 'long_ball_to' ? 10 : (action === 'double_mark' ? 10 : (action === 'funnel_pass' ? 8 : null));
+          tbState.draftCustom.rules.push({
+            id: 'blk_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+            cond, action, targetSlot,
+            label: qb.textContent.trim()
+          });
+          renderTbRulesList();
+          showToast(`Taktik bloğu eklendi: ${qb.textContent.trim()}`);
+        });
+      });
       $('btn-tb-parse').addEventListener('click', () => {
         sound.uiClick();
         const raw = $('tb-raw-text').value;
@@ -9927,9 +10286,21 @@ const COACH_TACTICS_DB = {
             engine.setTactics(appState.myTeamIdx, payload);
           }
         }
+        if (tbState.pendingPreset) {
+          appState.savedPlanSliders = {
+            formation: tbState.pendingPreset.formation,
+            mentality: tbState.pendingPreset.mentality,
+            pressing: tbState.pendingPreset.pressing,
+            tempo: tbState.pendingPreset.tempo,
+            passing: tbState.pendingPreset.passing,
+            width: tbState.pendingPreset.width,
+            defLine: tbState.pendingPreset.defLine
+          };
+        }
+        persistTacticPlanToStorage();
         updateTacticsBoardBadges();
         closeTacticsBoard(true);
-        showToast('Özel taktik planı sahaya uygulandı!');
+        showToast('Özel taktik planı sahaya uygulandı ve kaydedildi!');
       });
     }
 
@@ -10280,6 +10651,154 @@ const COACH_TACTICS_DB = {
       });
     }
 
+
+    // =========================================================================
+    // MODÜL 6E: TAKTİK & OYUNCU PLANI JSON İNDİR / YÜKLE + OTOMATİK KAYIT
+    // =========================================================================
+    const TACTIC_PLAN_STORAGE_KEY = 'taktikpro_2d_saved_plan_v1';
+
+    function buildTacticPlanPayload(fromBoard = false) {
+      const customSrc = fromBoard && tbState.draftCustom
+        ? JSON.parse(JSON.stringify(tbState.draftCustom))
+        : (appState.savedCustomTactics ? JSON.parse(JSON.stringify(appState.savedCustomTactics)) : createEmptyCustomTactics());
+      if (fromBoard && $('tb-raw-text')) customSrc.rawText = $('tb-raw-text').value;
+
+      let sliders = appState.savedPlanSliders ? { ...appState.savedPlanSliders } : null;
+      if (engine && !$('screen-match').classList.contains('hidden')) {
+        const t = engine.teams[appState.myTeamIdx].tactics;
+        sliders = { formation: t.formation, mentality: t.mentality, pressing: t.pressing, tempo: t.tempo, passing: t.passing, width: t.width, defLine: t.defLine };
+      } else if (fromBoard && tbState.pendingPreset) {
+        const pr = tbState.pendingPreset;
+        sliders = { formation: pr.formation, mentality: pr.mentality, pressing: pr.pressing, tempo: pr.tempo, passing: pr.passing, width: pr.width, defLine: pr.defLine };
+      } else if (!sliders) {
+        const club = getMyClub();
+        const lt = club.liveTactics || CLUB_LIVE_TACTICS[club.id];
+        sliders = lt
+          ? { formation: lt.formation, mentality: lt.mentality, pressing: lt.pressing, tempo: lt.tempo, passing: lt.passing, width: lt.width, defLine: lt.defLine }
+          : { formation: tbState.draftFormation || '4-2-3-1', mentality: 0, pressing: 1, tempo: 1, passing: 1, width: 1, defLine: 1 };
+      }
+
+      return {
+        version: 'taktikpro-plan-v1',
+        savedAt: new Date().toISOString(),
+        clubId: appState.selectedClubId,
+        sliders,
+        custom: customSrc
+      };
+    }
+
+    function persistTacticPlanToStorage() {
+      try {
+        const payload = buildTacticPlanPayload(false);
+        localStorage.setItem(TACTIC_PLAN_STORAGE_KEY, JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function applyImportedTacticPlan(plan, silent = false) {
+      if (!plan || typeof plan !== 'object' || !plan.custom) {
+        if (!silent) showToast('Geçersiz taktik JSON dosyası!', 'warn');
+        return false;
+      }
+      const formKey = (plan.sliders && FORMATIONS[plan.sliders.formation]) ? plan.sliders.formation : (tbState.draftFormation || '4-2-3-1');
+      const defLineVal = plan.sliders && Number.isFinite(Number(plan.sliders.defLine)) ? Number(plan.sliders.defLine) : 1;
+      const cleanCustom = normalizeDraftCustom(plan.custom, formKey, defLineVal);
+
+      appState.savedCustomTactics = JSON.parse(JSON.stringify(cleanCustom));
+      appState.savedPlanSliders = plan.sliders ? {
+        formation: formKey,
+        mentality: clamp(Number(plan.sliders.mentality ?? 0), -2, 2),
+        pressing: clamp(Number(plan.sliders.pressing ?? 1), 0, 3),
+        tempo: clamp(Number(plan.sliders.tempo ?? 1), 0, 2),
+        passing: clamp(Number(plan.sliders.passing ?? 1), 0, 2),
+        width: clamp(Number(plan.sliders.width ?? 1), 0, 2),
+        defLine: clamp(Number(plan.sliders.defLine ?? 1), 0, 2)
+      } : null;
+
+      if (plan.clubId && CLUBS.some((c) => c.id === plan.clubId) && $('screen-match').classList.contains('hidden')) {
+        appState.selectedClubId = plan.clubId;
+        renderLobbyClubs();
+        updateLobbySummary();
+      }
+
+      // Taktik tahtası açıksa anında güncelle
+      tbState.draftFormation = formKey;
+      tbState.draftCustom = JSON.parse(JSON.stringify(cleanCustom));
+      tbState.pendingPreset = appState.savedPlanSliders ? { ...appState.savedPlanSliders } : null;
+      if ($('tb-raw-text')) $('tb-raw-text').value = cleanCustom.rawText || '';
+      if (!$('modal-tactics-board').classList.contains('hidden')) {
+        renderTbRulesList();
+        drawTacticsBoardCanvas();
+      }
+
+      // Maç aktifse sahaya anında uygula
+      if (engine && !$('screen-match').classList.contains('hidden')) {
+        const patch = appState.savedPlanSliders ? { ...appState.savedPlanSliders, custom: appState.savedCustomTactics } : { custom: appState.savedCustomTactics };
+        if (appState.mode === 'join' && net.isConnected()) net.send('TACTIC_UPDATE', patch);
+        else engine.setTactics(appState.myTeamIdx, patch);
+        syncTacticsPanelFromTeam(engine.teams[appState.myTeamIdx].tactics);
+      }
+
+      persistTacticPlanToStorage();
+      updateTacticsBoardBadges();
+      if (!silent) {
+        const roleCnt = Object.keys(cleanCustom.playerRoles || {}).length;
+        const ruleCnt = (cleanCustom.rules || []).length;
+        const linkCnt = (cleanCustom.passLinks || []).length;
+        showToast(`Taktik planı yüklendi! (${formKey} • ${roleCnt} rol, ${linkCnt} pas zinciri, ${ruleCnt} kural)`);
+      }
+      return true;
+    }
+
+    function downloadTacticPlanJSON(fromBoard = false) {
+      const payload = buildTacticPlanPayload(fromBoard);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `taktikpro-plan-${payload.clubId || 'ozel'}-${payload.sliders.formation}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      persistTacticPlanToStorage();
+      showToast(`Taktik planı indirildi: ${a.download}`);
+    }
+
+    function restoreTacticPlanFromStorage() {
+      try {
+        const raw = localStorage.getItem(TACTIC_PLAN_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.custom) {
+          applyImportedTacticPlan(parsed, true);
+        }
+      } catch (_) {}
+    }
+
+    function bindTacticJSONEvents() {
+      const fileInput = $('tactic-json-file-input');
+      if ($('btn-json-export-lobby')) $('btn-json-export-lobby').addEventListener('click', () => { sound.uiClick(); downloadTacticPlanJSON(false); });
+      if ($('btn-tb-json-export')) $('btn-tb-json-export').addEventListener('click', () => { sound.uiClick(); downloadTacticPlanJSON(true); });
+      if ($('btn-json-import-lobby')) $('btn-json-import-lobby').addEventListener('click', () => { sound.uiClick(); if (fileInput) { fileInput.value = ''; fileInput.click(); } });
+      if ($('btn-tb-json-import')) $('btn-tb-json-import').addEventListener('click', () => { sound.uiClick(); if (fileInput) { fileInput.value = ''; fileInput.click(); } });
+      if (fileInput) {
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || ''));
+              applyImportedTacticPlan(parsed, false);
+            } catch (_) {
+              showToast('JSON dosyası okunamadı! Geçerli bir TaktikPro planı seçin.', 'warn');
+            }
+          };
+          reader.readAsText(file, 'utf-8');
+        });
+      }
+    }
+
     // --- EVENT LISTENERS KURULUMU ---
     function bindAllEvents() {
       // Ses butonları
@@ -10531,6 +11050,8 @@ const COACH_TACTICS_DB = {
       bindTacticsBoardEvents();
       bindEncyclopediaEvents();
       bindFMLeagueAndTeamTalkEvents();
+      bindTacticJSONEvents();
+      restoreTacticPlanFromStorage();
       updateTacticsBoardBadges();
       updateLobbySummary();
     });
