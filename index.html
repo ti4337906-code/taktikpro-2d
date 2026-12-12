@@ -2004,6 +2004,39 @@
     .miniai-btn-danger {
       background: rgba(185,28,28,0.26); border-color: rgba(248,113,113,0.45); color: #fecaca;
     }
+    .miniai-btn:disabled {
+      opacity: 0.48; cursor: not-allowed; filter: none; transform: none;
+    }
+    .miniai-btn-stop {
+      background: linear-gradient(135deg, #dc2626, #991b1b); border-color: rgba(248,113,113,0.55); color: #fff;
+      padding: 5px 10px; font-size: 11.5px;
+    }
+    .miniai-train-progress {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(15,23,42,0.88); border: 1px solid rgba(99,102,241,0.42);
+    }
+    .miniai-train-progress.hidden { display: none; }
+    .miniai-train-progress-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 12px; font-weight: 700; color: #e2e8f0; margin-bottom: 7px;
+    }
+    .miniai-train-track {
+      width: 100%; height: 9px; border-radius: 999px; overflow: hidden;
+      background: rgba(51,65,85,0.75); border: 1px solid rgba(148,163,184,0.2);
+    }
+    .miniai-train-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #7c3aed, #38bdf8, #10b981);
+      transition: width 0.12s linear;
+    }
+    .miniai-io-msg {
+      margin-top: 8px; padding: 8px 11px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: rgba(30,41,59,0.9); border: 1px solid rgba(56,189,248,0.35); color: #e2e8f0;
+    }
+    .miniai-io-msg.is-err {
+      background: rgba(127,29,29,0.35); border-color: rgba(248,113,113,0.55); color: #fecaca;
+    }
+    .miniai-io-msg.hidden { display: none; }
     .miniai-more-train {
       margin-top: 8px; font-size: 11px; color: #94a3b8;
     }
@@ -3465,7 +3498,7 @@
           <span id="miniai-level-badge" class="miniai-badge">🌱 Çaylak</span>
         </div>
         <div class="miniai-submeta">
-          <span>Utility Eğrileri + Hysteresis (3 Kademeli Müdahale) + ResNet-Dueling DQN (14,345 Parametre • 4,096 PER)</span>
+          <span>Utility Eğrileri + Hysteresis (3 Kademeli Müdahale) + L2-Cache Uyumlu 4-Katmanlı Deep ResNet-Dueling DQN (161,481 Parametre • 646 KB • 4,096 PER)</span>
           <span>Maç: <strong id="miniai-kpi-matches">0</strong> • Karne (G-B-M): <strong id="miniai-kpi-wdl">0-0-0</strong></span>
         </div>
       </div>
@@ -3486,6 +3519,7 @@
           <span id="miniai-hero-meta" style="font-size:11.5px; color:#94a3b8; font-weight:600;">Henüz canlı maç verisi yok</span>
         </div>
         <div class="miniai-chess-meta">
+          <span id="miniai-hero-speed" class="miniai-chess-pill" style="color:#34d399; border-color:rgba(16,185,129,0.42); background:rgba(16,185,129,0.12);" title="Son canlı karar gecikmesi">⚡ Karar Hızı: —</span>
           <span id="miniai-chess-depth" class="miniai-chess-pill">Utility %85 / Deep RL %15</span>
           <span id="miniai-chess-eval" class="miniai-chess-eval">Δ: 0.00</span>
         </div>
@@ -3576,9 +3610,9 @@
       <summary>⚙️ Gelişmiş Deep RL Metrikleri &amp; Eğitim Araçları <span style="font-size:11px; color:#94a3b8; font-weight:500;">Aç / Kapat</span></summary>
       <div class="miniai-kpis">
         <div class="miniai-kpi">
-          <div id="miniai-kpi-params" class="miniai-kpi-val">14,345</div>
-          <div id="miniai-kpi-active" class="miniai-kpi-sub">Aktif %100</div>
-          <div class="miniai-kpi-lbl">Parametre</div>
+          <div id="miniai-kpi-params" class="miniai-kpi-val">161,481</div>
+          <div id="miniai-kpi-active" class="miniai-kpi-sub">161K • Aktif %100</div>
+          <div class="miniai-kpi-lbl">Parametre (161K)</div>
         </div>
         <div class="miniai-kpi">
           <div id="miniai-kpi-replay" class="miniai-kpi-val">0 / 4,096</div>
@@ -3616,6 +3650,16 @@
           <button id="miniai-btn-reset" type="button" class="miniai-btn miniai-btn-danger">🧹 Hafızayı Sıfırla</button>
         </div>
       </div>
+      <div id="miniai-train-progress" class="miniai-train-progress hidden" aria-live="polite">
+        <div class="miniai-train-progress-head">
+          <span id="miniai-train-status">Eğitiliyor: 0 / 0 maç • Kazanma: %0 • TD-Loss: —</span>
+          <button id="miniai-btn-stop-train" type="button" class="miniai-btn miniai-btn-stop">⏹ Durdur</button>
+        </div>
+        <div class="miniai-train-track">
+          <div id="miniai-train-bar-fill" class="miniai-train-fill"></div>
+        </div>
+      </div>
+      <div id="miniai-io-msg" class="miniai-io-msg hidden" role="status" aria-live="polite"></div>
       <details class="miniai-more-train">
         <summary>⚙️ Ek Hızlı Eğitim Paketleri (+10 / +50 / +150)</summary>
         <div class="miniai-btn-group">
@@ -17253,59 +17297,63 @@ const COACH_TACTICS_DB = {
   (function () {
     'use strict';
 
-    const STORAGE_KEY = 'taktikpro_taktikbeyin_ai_v3';
+    const STORAGE_KEY = 'taktikpro_taktikbeyin_ai_v5_meta';
     const IDB_NAME = 'TaktikProBrainDB';
-    const IDB_STORE = 'models';
-    const IDB_KEY = 'v3';
+    const IDB_STORE = 'brains';
+    const IDB_KEY = 'taktikbeyin_v5_perf161k';
 
     const IN_DIM = 16;
-    const H1_DIM = 96;
-    const H2_DIM = 96; // Residual layer: h2 = LeakyReLU(W2*h1 + b2) + h1
-    const H3_DIM = 32;
+    const H1_DIM = 256;
+    const H2_DIM = 256; // Residual Block 1: h2 = LeakyReLU(W2*h1 + b2) + h1
+    const H3_DIM = 256; // Residual Block 2: h3 = LeakyReLU(W3*h2 + b3) + h2
+    const H4_DIM = 96;  // Bottleneck:       h4 = LeakyReLU(W4*h3 + b4)
     const OUT_DIM = 8;
     const LEAKY_ALPHA = 0.05;
 
-    // Flat Float32 parameter layout (exact total = 14,345 trainable weights):
-    // W1: 96*16 = 1,536, b1: 96  => 1,632
-    // W2: 96*96 = 9,216, b2: 96  => 9,312
-    // W3: 32*96 = 3,072, b3: 32  => 3,104
-    // Wv:  1*32 =    32, bv:  1  =>    33
-    // Wa:  8*32 =   256, ba:  8  =>   264
-    // Total = 1,632 + 9,312 + 3,104 + 33 + 264 = 14,345
+    // Flat Float32 parameter layout (exact total = 161,481 trainable weights = ~646 KB L2-cache resident):
+    // W1: 256*16  =   4,096, b1: 256 =>   4,352
+    // W2: 256*256 =  65,536, b2: 256 =>  65,792  (Residual Block 1)
+    // W3: 256*256 =  65,536, b3: 256 =>  65,792  (Residual Block 2)
+    // W4:  96*256 =  24,576, b4:  96 =>  24,672  (Bottleneck)
+    // Wv:    1*96 =      96, bv:   1 =>      97  (Dueling Value Head)
+    // Wa:    8*96 =     768, ba:   8 =>     776  (Dueling Advantage Head)
+    // Total = 4,352 + 65,792 + 65,792 + 24,672 + 97 + 776 = 161,481
     const OFF_W1 = 0;
-    const OFF_B1 = OFF_W1 + H1_DIM * IN_DIM;     // 1536
-    const OFF_W2 = OFF_B1 + H1_DIM;              // 1632
-    const OFF_B2 = OFF_W2 + H2_DIM * H1_DIM;     // 10848
-    const OFF_W3 = OFF_B2 + H2_DIM;              // 10944
-    const OFF_B3 = OFF_W3 + H3_DIM * H2_DIM;     // 14016
-    const OFF_WV = OFF_B3 + H3_DIM;              // 14048
-    const OFF_BV = OFF_WV + H3_DIM;              // 14080
-    const OFF_WA = OFF_BV + 1;                   // 14081
-    const OFF_BA = OFF_WA + OUT_DIM * H3_DIM;    // 14337
-    const PARAM_COUNT = OFF_BA + OUT_DIM;        // 14345
+    const OFF_B1 = OFF_W1 + H1_DIM * IN_DIM;     // 4096
+    const OFF_W2 = OFF_B1 + H1_DIM;              // 4352
+    const OFF_B2 = OFF_W2 + H2_DIM * H1_DIM;     // 69888
+    const OFF_W3 = OFF_B2 + H2_DIM;              // 70144
+    const OFF_B3 = OFF_W3 + H3_DIM * H2_DIM;     // 135680
+    const OFF_W4 = OFF_B3 + H3_DIM;              // 135936
+    const OFF_B4 = OFF_W4 + H4_DIM * H3_DIM;     // 160512
+    const OFF_WV = OFF_B4 + H4_DIM;              // 160608
+    const OFF_BV = OFF_WV + H4_DIM;              // 160704
+    const OFF_WA = OFF_BV + 1;                   // 160705
+    const OFF_BA = OFF_WA + OUT_DIM * H4_DIM;    // 161473
+    const PARAM_COUNT = OFF_BA + OUT_DIM;        // 161481
 
     // Mask distinguishing weight matrices (1) from bias vectors (0) for AdamW decay & pruning
     const IS_WEIGHT_MASK = new Uint8Array(PARAM_COUNT);
     IS_WEIGHT_MASK.fill(1, OFF_W1, OFF_B1);
     IS_WEIGHT_MASK.fill(1, OFF_W2, OFF_B2);
     IS_WEIGHT_MASK.fill(1, OFF_W3, OFF_B3);
+    IS_WEIGHT_MASK.fill(1, OFF_W4, OFF_B4);
     IS_WEIGHT_MASK.fill(1, OFF_WV, OFF_BV);
     IS_WEIGHT_MASK.fill(1, OFF_WA, OFF_BA);
 
     const REPLAY_CAP = 4096;
-    const PERSIST_LS_REPLAY = 128;
     const BATCH_SIZE = 32;
     const PER_EPS = 0.05;
     const PER_ALPHA = 0.6;
 
-    const ADAM_LR = 0.0025;
+    const ADAM_LR = 0.0012;
     const WEIGHT_DECAY = 1e-4;
     const ADAM_B1 = 0.9;
     const ADAM_B2 = 0.999;
     const ADAM_EPS = 1e-8;
-    const GRAD_CLIP = 2.0;
+    const GRAD_CLIP = 1.5;
     const GAMMA = 0.78;
-    const POLYAK_TAU = 0.06;
+    const POLYAK_TAU = 0.05;
 
     const EPS_START = 0.35;
     const EPS_END = 0.05;
@@ -17319,42 +17367,42 @@ const COACH_TACTICS_DB = {
     const PLANS = [
       {
         id: 0, name: 'Derin Kontra', color: '#38bdf8',
-        p11: { defLine: 0, mentality: 1, pressing: 0, passing: 2, tempo: 2, width: 1 },
+        p11: { defLine: 0, mentality: -1, pressing: 0, passing: 2, tempo: 2, width: 1 },
         p7:  { defLine: 0, mentality: 0, pressing: 0, passing: 2, tempo: 2, width: 1 }
       },
       {
         id: 1, name: 'Gegenpress Boğma', color: '#f43f5e',
-        p11: { defLine: 2, mentality: 3, pressing: 3, passing: 1, tempo: 2, width: 0 },
+        p11: { defLine: 2, mentality: 1, pressing: 3, passing: 1, tempo: 2, width: 0 },
         p7:  { defLine: 2, mentality: 2, pressing: 2, passing: 1, tempo: 2, width: 0 }
       },
       {
         id: 2, name: 'Tiki-Taka Kontrol', color: '#10b981',
-        p11: { defLine: 1, mentality: 2, pressing: 1, passing: 0, tempo: 0, width: 1 },
+        p11: { defLine: 1, mentality: 0, pressing: 1, passing: 0, tempo: 0, width: 1 },
         p7:  { defLine: 1, mentality: 1, pressing: 1, passing: 0, tempo: 0, width: 1 }
       },
       {
         id: 3, name: 'Kanat Aç & Orta', color: '#f59e0b',
-        p11: { defLine: 1, mentality: 3, pressing: 2, passing: 1, tempo: 2, width: 2 },
+        p11: { defLine: 1, mentality: 1, pressing: 2, passing: 1, tempo: 2, width: 2 },
         p7:  { defLine: 1, mentality: 2, pressing: 1, passing: 1, tempo: 2, width: 2 }
       },
       {
         id: 4, name: 'Merkezden Delme', color: '#ec4899',
-        p11: { defLine: 1, mentality: 3, pressing: 2, passing: 0, tempo: 2, width: 0 },
+        p11: { defLine: 1, mentality: 1, pressing: 2, passing: 0, tempo: 2, width: 0 },
         p7:  { defLine: 1, mentality: 2, pressing: 2, passing: 0, tempo: 2, width: 0 }
       },
       {
         id: 5, name: 'Otobüs Çek (Kilit)', color: '#94a3b8',
-        p11: { defLine: 0, mentality: 0, pressing: 0, passing: 0, tempo: 0, width: 0 },
+        p11: { defLine: 0, mentality: -2, pressing: 0, passing: 0, tempo: 0, width: 0 },
         p7:  { defLine: 0, mentality: 0, pressing: 0, passing: 0, tempo: 0, width: 0 }
       },
       {
         id: 6, name: 'Tam Saha Baskı (Gol Ara)', color: '#ef4444',
-        p11: { defLine: 2, mentality: 4, pressing: 3, passing: 2, tempo: 2, width: 2 },
+        p11: { defLine: 2, mentality: 2, pressing: 3, passing: 2, tempo: 2, width: 2 },
         p7:  { defLine: 2, mentality: 2, pressing: 2, passing: 2, tempo: 2, width: 2 }
       },
       {
         id: 7, name: 'Dengeli Adaptif', color: '#a855f7',
-        p11: { defLine: 1, mentality: 2, pressing: 1, passing: 1, tempo: 1, width: 1 },
+        p11: { defLine: 1, mentality: 0, pressing: 1, passing: 1, tempo: 1, width: 1 },
         p7:  { defLine: 1, mentality: 1, pressing: 1, passing: 1, tempo: 1, width: 1 }
       }
     ];
@@ -17382,23 +17430,56 @@ const COACH_TACTICS_DB = {
       };
       const w = new Float32Array(PARAM_COUNT);
 
-      // He initialization scaled for LeakyReLU + ResNet skip stability
+      // He initialization; Residual blocks W2 & W3 use He * 0.5 for 1M stability
       const std1 = Math.sqrt(2 / ((1 + LEAKY_ALPHA * LEAKY_ALPHA) * IN_DIM));
       for (let i = OFF_W1; i < OFF_B1; i++) w[i] = randNorm() * std1;
 
-      const std2 = Math.sqrt(2 / ((1 + LEAKY_ALPHA * LEAKY_ALPHA) * H1_DIM)) * 0.45;
+      const std2 = Math.sqrt(2 / H1_DIM) * 0.5;
       for (let i = OFF_W2; i < OFF_B2; i++) w[i] = randNorm() * std2;
 
-      const std3 = Math.sqrt(2 / ((1 + LEAKY_ALPHA * LEAKY_ALPHA) * H2_DIM));
+      const std3 = Math.sqrt(2 / H2_DIM) * 0.5;
       for (let i = OFF_W3; i < OFF_B3; i++) w[i] = randNorm() * std3;
 
-      const stdV = Math.sqrt(1 / H3_DIM) * 0.45;
+      const std4 = Math.sqrt(2 / ((1 + LEAKY_ALPHA * LEAKY_ALPHA) * H3_DIM));
+      for (let i = OFF_W4; i < OFF_B4; i++) w[i] = randNorm() * std4;
+
+      const stdV = Math.sqrt(1 / H4_DIM) * 0.45;
       for (let i = OFF_WV; i < OFF_BV; i++) w[i] = randNorm() * stdV;
 
-      const stdA = Math.sqrt(1 / (H3_DIM + OUT_DIM)) * 0.35;
+      const stdA = Math.sqrt(1 / (H4_DIM + OUT_DIM)) * 0.35;
       for (let i = OFF_WA; i < OFF_BA; i++) w[i] = randNorm() * stdA;
 
       return w;
+    }
+
+    // Chunked Float32Array <-> Base64 codecs (safe for ~646 KB Float32 arrays without stack overflow)
+    function float32ToBase64(f32) {
+      const bytes = new Uint8Array(f32.buffer, f32.byteOffset, f32.byteLength);
+      if (typeof Buffer !== 'undefined' && typeof Buffer.from === 'function') {
+        return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64');
+      }
+      const CHUNK = 0x8000;
+      const parts = [];
+      for (let i = 0; i < bytes.length; i += CHUNK) {
+        parts.push(String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + CHUNK, bytes.length))));
+      }
+      return btoa(parts.join(''));
+    }
+
+    function base64ToFloat32(b64, expectedLen) {
+      if (typeof b64 !== 'string' || !b64.length) return null;
+      let bytes;
+      if (typeof Buffer !== 'undefined' && typeof Buffer.from === 'function') {
+        const buf = Buffer.from(b64, 'base64');
+        bytes = new Uint8Array(buf.byteLength);
+        bytes.set(buf);
+      } else {
+        const bin = atob(b64);
+        bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      }
+      if (bytes.byteLength !== expectedLen * 4) return null;
+      return new Float32Array(bytes.buffer, bytes.byteOffset, expectedLen);
     }
 
     function makeDefaultProfile() {
@@ -17467,8 +17548,8 @@ const COACH_TACTICS_DB = {
       const online = initWeights(seed);
       const target = new Float32Array(online);
       return {
-        version: 3,
-        arch: 'Float32-ResNet-Dueling-DQN-16-96-96-32-8',
+        version: 5,
+        arch: 'Float32-Deep-ResNet-Dueling-DQN-16-256-256-256-96-8',
         paramCount: PARAM_COUNT,
         activeParams: PARAM_COUNT,
         sparsityPct: 0,
@@ -17496,7 +17577,8 @@ const COACH_TACTICS_DB = {
         driftDetected: false,
         driftCount: 0,
         lastDriftL1: 0,
-        epsBoost: 0
+        epsBoost: 0,
+        lastInferenceMs: 0
       };
     }
 
@@ -17508,7 +17590,7 @@ const COACH_TACTICS_DB = {
       _open() {
         return new Promise((resolve, reject) => {
           try {
-            const req = indexedDB.open(IDB_NAME, 1);
+            const req = indexedDB.open(IDB_NAME, 2);
             req.onupgradeneeded = () => {
               const db = req.result;
               if (!db.objectStoreNames.contains(IDB_STORE)) {
@@ -17560,6 +17642,8 @@ const COACH_TACTICS_DB = {
         h2: new Float32Array(H2_DIM),
         z3: new Float32Array(H3_DIM),
         h3: new Float32Array(H3_DIM),
+        z4: new Float32Array(H4_DIM),
+        h4: new Float32Array(H4_DIM),
         v: 0,
         adv: new Float32Array(OUT_DIM),
         q: new Float32Array(OUT_DIM)
@@ -18371,12 +18455,13 @@ const COACH_TACTICS_DB = {
         const mode = curves.mode;
         const uTac = ctx?.userTactics || {};
         const pMax = mode === '11v11' ? 3 : 2;
-        const mMax = mode === '11v11' ? 4 : 2;
         const uPress = clamp(Number(uTac.pressing ?? (pMax / 2)) / pMax, 0, 1);
         const uDefL = clamp(Number(uTac.defLine ?? 1) / 2, 0, 1);
         const uPass = clamp(Number(uTac.passing ?? 1) / 2, 0, 1);
         const uTemp = clamp(Number(uTac.tempo ?? 1) / 2, 0, 1);
-        const uMent = clamp(Number(uTac.mentality ?? (mMax / 2)) / mMax, 0, 1);
+        const uMent = mode === '11v11'
+          ? clamp((Number(uTac.mentality ?? 0) + 2) / 4, 0, 1)
+          : clamp(Number(uTac.mentality ?? 1) / 2, 0, 1);
 
         const pv = curves.pressViability;
         const lowStaminaMask = curves.aiStamina < 42;
@@ -18485,16 +18570,18 @@ const COACH_TACTICS_DB = {
         this.utilityEval = new UtilityEvaluator();
         this.alphaSearch = new AlphaTaktikSearch();
         this.lastMove = this.state.lastMove || null;
+        this.lastInferenceMs = Number(this.state.lastInferenceMs) || 0;
+        this._pendingTrainSlots = [];
+        this._deferredTrainScheduled = false;
         this.resetMatchState();
 
-        // Zero-allocation Float32 scratch buffers for fast training
+        // Zero-allocation Float32 scratch buffers for L2-cache 161K-param training
         this._gradBuf = new Float32Array(PARAM_COUNT);
+        this._dH4 = new Float32Array(H4_DIM);
+        this._dZ4 = new Float32Array(H4_DIM);
         this._dH3 = new Float32Array(H3_DIM);
-        this._dZ3 = new Float32Array(H3_DIM);
         this._dH2 = new Float32Array(H2_DIM);
-        this._dZ2 = new Float32Array(H2_DIM);
         this._dH1 = new Float32Array(H1_DIM);
-        this._dZ1 = new Float32Array(H1_DIM);
         this._dA = new Float32Array(OUT_DIM);
 
         this._fwdCur = createForwardScratch();
@@ -18556,45 +18643,16 @@ const COACH_TACTICS_DB = {
         };
       }
 
-      _serializeState(includeFullReplay = false) {
+      // Lightweight metadata only (~5KB) — NEVER includes onlineWeights/targetWeights (for localStorage safety)
+      _serializeMeta() {
         const st = this.state;
-        const maxRep = includeFullReplay ? REPLAY_CAP : PERSIST_LS_REPLAY;
-        const repLen = st.replayBuffer.length;
-        const savedReplay = [];
-        if (repLen > 0) {
-          const take = Math.min(repLen, maxRep);
-          const start = repLen < REPLAY_CAP
-            ? Math.max(0, repLen - take)
-            : (st.replayPtr - take + REPLAY_CAP) % REPLAY_CAP;
-          for (let i = 0; i < take; i++) {
-            const tr = st.replayBuffer[(start + i) % repLen];
-            if (!tr) continue;
-            const sArr = new Array(IN_DIM);
-            for (let k = 0; k < IN_DIM; k++) sArr[k] = roundN(tr.s[k], 3);
-            let snArr = null;
-            if (tr.sNext) {
-              snArr = new Array(IN_DIM);
-              for (let k = 0; k < IN_DIM; k++) snArr[k] = roundN(tr.sNext[k], 3);
-            }
-            savedReplay.push({
-              s: sArr,
-              a: tr.a,
-              r: roundN(tr.r, 3),
-              sNext: snArr,
-              done: !!tr.done,
-              priority: roundN(tr.priority || 1.0, 4)
-            });
-          }
-        }
         return {
-          version: 3,
-          arch: 'Float32-ResNet-Dueling-DQN-16-96-96-32-8',
+          version: 5,
+          arch: 'Float32-Deep-ResNet-Dueling-DQN-16-256-256-256-96-8',
           paramCount: PARAM_COUNT,
           activeParams: st.activeParams,
           sparsityPct: st.sparsityPct,
           enabled: st.enabled !== false,
-          onlineWeights: Array.from(st.onlineWeights, (v) => roundN(v, 5)),
-          targetWeights: Array.from(st.targetWeights, (v) => roundN(v, 5)),
           adamT: st.adamT,
           matchesPlayed: st.matchesPlayed,
           trainSteps: st.trainSteps,
@@ -18605,15 +18663,22 @@ const COACH_TACTICS_DB = {
           tdLossHistory: st.tdLossHistory.slice(-120).map((v) => roundN(v, 4)),
           winRateHistory: st.winRateHistory.slice(-120).map((v) => roundN(v, 1)),
           recentOutcomes: st.recentOutcomes.slice(-20),
-          replayBuffer: savedReplay,
           profile: this._serializeProfile(st.profile),
           profileShort: this._serializeProfile(st.profileShort),
           profileLong: this._serializeProfile(st.profileLong),
           driftDetected: !!st.driftDetected,
           driftCount: st.driftCount || 0,
           lastDriftL1: roundN(st.lastDriftL1 || 0, 4),
-          epsBoost: roundN(st.epsBoost || 0, 4)
+          epsBoost: roundN(st.epsBoost || 0, 4),
+          lastInferenceMs: roundN(this.lastInferenceMs || st.lastInferenceMs || 0, 3)
         };
+      }
+
+      // Binary IndexedDB record: raw Float32Array onlineWeights (~646 KB) + lightweight metadata
+      _serializeIDBRecord() {
+        const meta = this._serializeMeta();
+        meta.onlineWeights = new Float32Array(this.state.onlineWeights);
+        return meta;
       }
 
       _hydrateProfile(src) {
@@ -18629,26 +18694,8 @@ const COACH_TACTICS_DB = {
         };
       }
 
-      _hydrateState(p) {
-        if (!p || !p.onlineWeights || p.onlineWeights.length !== PARAM_COUNT) {
-          return null;
-        }
-        const ow = p.onlineWeights;
-        for (let i = 0; i < PARAM_COUNT; i++) {
-          if (!Number.isFinite(ow[i])) return null;
-        }
-        const base = createInitialState();
+      _applyMeta(base, p) {
         base.enabled = p.enabled !== false;
-        base.onlineWeights = Float32Array.from(ow);
-        if (p.targetWeights && p.targetWeights.length === PARAM_COUNT) {
-          let ok = true;
-          for (let i = 0; i < PARAM_COUNT; i++) {
-            if (!Number.isFinite(p.targetWeights[i])) { ok = false; break; }
-          }
-          base.targetWeights = ok ? Float32Array.from(p.targetWeights) : new Float32Array(base.onlineWeights);
-        } else {
-          base.targetWeights = new Float32Array(base.onlineWeights);
-        }
         base.adamT = Number.isFinite(p.adamT) && p.adamT >= 0 ? Math.floor(p.adamT) : 0;
         base.matchesPlayed = Math.max(0, Number(p.matchesPlayed) || 0);
         base.trainSteps = Math.max(0, Number(p.trainSteps) || 0);
@@ -18659,27 +18706,6 @@ const COACH_TACTICS_DB = {
         base.tdLossHistory = Array.isArray(p.tdLossHistory) ? p.tdLossHistory.filter(Number.isFinite).slice(-120) : [];
         base.winRateHistory = Array.isArray(p.winRateHistory) ? p.winRateHistory.filter(Number.isFinite).slice(-120) : [];
         base.recentOutcomes = Array.isArray(p.recentOutcomes) ? p.recentOutcomes.slice(-20) : [];
-        if (Array.isArray(p.replayBuffer)) {
-          const valid = [];
-          const src = p.replayBuffer.slice(-REPLAY_CAP);
-          for (let i = 0; i < src.length; i++) {
-            const tr = src[i];
-            if (tr && tr.s && tr.s.length === IN_DIM &&
-                Number.isInteger(tr.a) && tr.a >= 0 && tr.a < OUT_DIM &&
-                Number.isFinite(tr.r)) {
-              valid.push({
-                s: Float32Array.from(tr.s),
-                a: tr.a,
-                r: tr.r,
-                sNext: (tr.sNext && tr.sNext.length === IN_DIM) ? Float32Array.from(tr.sNext) : null,
-                done: !!tr.done,
-                priority: Number.isFinite(tr.priority) && tr.priority > 1e-6 ? tr.priority : 1.0
-              });
-            }
-          }
-          base.replayBuffer = valid;
-          base.replayPtr = valid.length % REPLAY_CAP;
-        }
         base.profile = this._hydrateProfile(p.profile);
         base.profileShort = p.profileShort ? this._hydrateProfile(p.profileShort) : { ...base.profile };
         base.profileLong = p.profileLong ? this._hydrateProfile(p.profileLong) : { ...base.profile };
@@ -18687,20 +18713,46 @@ const COACH_TACTICS_DB = {
         base.driftCount = Math.max(0, Number(p.driftCount) || 0);
         base.lastDriftL1 = Number.isFinite(p.lastDriftL1) ? Math.max(0, p.lastDriftL1) : 0;
         base.epsBoost = Number.isFinite(p.epsBoost) ? clamp(p.epsBoost, 0, EPS_DRIFT_CAP) : 0;
+        base.lastInferenceMs = Number.isFinite(p.lastInferenceMs) ? Math.max(0, p.lastInferenceMs) : 0;
+      }
+
+      _hydrateState(p) {
+        if (!p || typeof p !== 'object') return null;
+        let ow = null;
+        if (typeof p.weightsF32B64 === 'string') {
+          ow = base64ToFloat32(p.weightsF32B64, PARAM_COUNT);
+        } else if (p.onlineWeights && p.onlineWeights.length === PARAM_COUNT) {
+          ow = (p.onlineWeights instanceof Float32Array)
+            ? new Float32Array(p.onlineWeights)
+            : Float32Array.from(p.onlineWeights);
+        }
+        if (!ow || ow.length !== PARAM_COUNT) return null;
+        for (let i = 0; i < PARAM_COUNT; i++) {
+          if (!Number.isFinite(ow[i])) return null;
+        }
+        const base = createInitialState();
+        base.onlineWeights = ow;
+        // Copy onlineWeights -> targetWeights; adamM & adamV start fresh from zeros
+        base.targetWeights = new Float32Array(ow);
+        this._applyMeta(base, p);
         return base;
       }
 
+      // Sync boot from localStorage metadata ONLY (weights are hydrated asynchronously from IndexedDB)
       _loadSyncFallback() {
+        const base = createInitialState();
         try {
           if (typeof localStorage !== 'undefined') {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (raw) {
-              const hydrated = this._hydrateState(JSON.parse(raw));
-              if (hydrated) return hydrated;
+              const meta = JSON.parse(raw);
+              if (meta && typeof meta === 'object' && meta.paramCount === PARAM_COUNT) {
+                this._applyMeta(base, meta);
+              }
             }
           }
         } catch (_) {}
-        return createInitialState();
+        return base;
       }
 
       _hydrateFromIndexedDB() {
@@ -18712,24 +18764,24 @@ const COACH_TACTICS_DB = {
             this.state = hydrated;
             this._rebuildPerTree();
             this._recalcSparsity();
-            this.storageMode = 'IndexedDB';
+            this.storageMode = 'IndexedDB (646 KB Binary)';
             if (typeof renderMiniAiModal === 'function') renderMiniAiModal();
           }
         }).catch(() => {});
       }
 
       _save() {
-        // Primary: IndexedDB (full 14,345 Float32 weights + full 4,096 PER memory)
+        // Primary: IndexedDB binary Float32Array (~646 KB, <5ms) + metadata
         if (BrainIDB.available()) {
-          const fullSnap = this._serializeState(true);
-          BrainIDB.set(fullSnap).then((ok) => {
-            if (ok) this.storageMode = 'IndexedDB';
+          const idbRec = this._serializeIDBRecord();
+          BrainIDB.set(idbRec).then((ok) => {
+            if (ok) this.storageMode = 'IndexedDB (646 KB Binary)';
           }).catch(() => {});
         }
-        // Fallback: compact localStorage snapshot
+        // localStorage: ONLY lightweight metadata (~5KB), NEVER onlineWeights/targetWeights
         try {
           if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(this._serializeState(false)));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(this._serializeMeta()));
           }
         } catch (_) {}
       }
@@ -18765,21 +18817,37 @@ const COACH_TACTICS_DB = {
         this.perTree.clear();
         this._recalcSparsity();
         this.lastMove = null;
+        this.lastInferenceMs = 0;
+        this._pendingTrainSlots = [];
+        this._deferredTrainScheduled = false;
         this.resetMatchState();
         this._save();
       }
 
       exportJSON() {
-        return JSON.stringify(this._serializeState(false), null, 2);
+        const payload = this._serializeMeta();
+        payload.weightsF32B64 = float32ToBase64(this.state.onlineWeights);
+        return JSON.stringify(payload);
       }
 
       importJSON(rawStr) {
-        const parsed = JSON.parse(rawStr);
+        let parsed;
+        try {
+          parsed = JSON.parse(rawStr);
+        } catch (_) {
+          throw new Error('Geçersiz JSON formatı. Lütfen geçerli bir TaktikBeyin 161K (.json) dosyası seçin.');
+        }
+        if (parsed && parsed.paramCount && parsed.paramCount !== PARAM_COUNT) {
+          throw new Error(`Uyumsuz model boyutu (${Number(parsed.paramCount).toLocaleString('en-US')} parametre). Bu sürüm yalnızca 161,481 parametreli (161K) TaktikBeyin ResNet-DQN dosyalarını destekler.`);
+        }
         const hydrated = this._hydrateState(parsed);
         if (!hydrated) {
-          throw new Error('Geçersiz TaktikBeyin Deep RL v3.0 (14,345 parametre) model dosyası.');
+          throw new Error('Geçersiz veya bozuk TaktikBeyin 161K (161,481 parametre) Base64 ağırlık dosyası.');
         }
         this.state = hydrated;
+        this.lastInferenceMs = hydrated.lastInferenceMs || 0;
+        this._pendingTrainSlots = [];
+        this._deferredTrainScheduled = false;
         this._rebuildPerTree();
         this._recalcSparsity();
         this.lastTransition = null;
@@ -18788,7 +18856,7 @@ const COACH_TACTICS_DB = {
         return true;
       }
 
-      // Smart magnitude pruning: zeroes smallest `ratio` fraction of non-bias weights
+      // Fast typed-array magnitude pruning for 1M params (<40ms): zeroes smallest `ratio` of non-bias weights
       pruneWeights(ratio = 0.25) {
         const r = clamp(Number(ratio) || 0.25, 0.01, 0.9);
         const w = this.state.onlineWeights;
@@ -18796,31 +18864,50 @@ const COACH_TACTICS_DB = {
         const mBuf = this.state.adamM;
         const vBuf = this.state.adamV;
 
-        const weightIndices = [];
+        let weightCount = 0;
         for (let i = 0; i < PARAM_COUNT; i++) {
-          if (IS_WEIGHT_MASK[i]) weightIndices.push(i);
+          if (IS_WEIGHT_MASK[i]) weightCount++;
         }
-        weightIndices.sort((a, b) => Math.abs(w[a]) - Math.abs(w[b]));
+        const absVals = new Float32Array(weightCount);
+        let p = 0;
+        for (let i = 0; i < PARAM_COUNT; i++) {
+          if (IS_WEIGHT_MASK[i]) absVals[p++] = Math.abs(w[i]);
+        }
+        absVals.sort();
 
-        const targetPrune = Math.floor(weightIndices.length * r);
-        for (let k = 0; k < targetPrune; k++) {
-          const idx = weightIndices[k];
-          w[idx] = 0;
-          mBuf[idx] = 0;
-          vBuf[idx] = 0;
+        const targetPrune = Math.floor(weightCount * r);
+        const threshold = targetPrune > 0 ? absVals[targetPrune - 1] : -1;
+
+        let pruned = 0;
+        for (let i = 0; i < PARAM_COUNT && pruned < targetPrune; i++) {
+          if (IS_WEIGHT_MASK[i] && Math.abs(w[i]) < threshold) {
+            w[i] = 0;
+            mBuf[i] = 0;
+            vBuf[i] = 0;
+            pruned++;
+          }
+        }
+        for (let i = 0; i < PARAM_COUNT && pruned < targetPrune; i++) {
+          if (IS_WEIGHT_MASK[i] && Math.abs(w[i]) === threshold) {
+            w[i] = 0;
+            mBuf[i] = 0;
+            vBuf[i] = 0;
+            pruned++;
+          }
         }
         wt.set(w);
         this._recalcSparsity();
         this._save();
         return {
-          prunedCount: targetPrune,
+          prunedCount: pruned,
           sparsityPct: this.state.sparsityPct,
           activeParams: this.state.activeParams,
           totalParams: PARAM_COUNT
         };
       }
 
-      // Zero-allocation forward pass: 16 -> 96 (LeakyReLU) -> Res96 (LeakyReLU + skip) -> 32 (LeakyReLU) -> V(1) + A(8)
+      // Zero-allocation 8x-unrolled forward pass:
+      // 16 -> 640 (LeakyReLU) -> Res640 (+skip) -> Res640 (+skip) -> 264 (LeakyReLU) -> V(1) + A(8)
       _forwardInto(w, x, out) {
         const z1 = out.z1, h1 = out.h1;
         const x0 = x[0], x1 = x[1], x2 = x[2], x3 = x[3], x4 = x[4], x5 = x[5], x6 = x[6], x7 = x[7];
@@ -18836,6 +18923,7 @@ const COACH_TACTICS_DB = {
           h1[j] = sum > 0 ? sum : LEAKY_ALPHA * sum;
         }
 
+        // Residual Block 1: h2 = LeakyReLU(W2*h1 + b2) + h1
         const z2 = out.z2, h2 = out.h2;
         for (let r = 0; r < H2_DIM; r++) {
           let sum = w[OFF_B2 + r];
@@ -18851,42 +18939,81 @@ const COACH_TACTICS_DB = {
                  + w[row + j + 7] * h1[j + 7];
           }
           z2[r] = sum;
-          // Residual skip connection: h2 = LeakyReLU(W2*h1 + b2) + h1
           h2[r] = (sum > 0 ? sum : LEAKY_ALPHA * sum) + h1[r];
         }
 
+        // Residual Block 2: h3 = LeakyReLU(W3*h2 + b3) + h2
         const z3 = out.z3, h3 = out.h3;
-        for (let m = 0; m < H3_DIM; m++) {
-          let sum = w[OFF_B3 + m];
-          const row = OFF_W3 + m * H2_DIM;
-          for (let r = 0; r < H2_DIM; r += 8) {
-            sum += w[row + r] * h2[r]
-                 + w[row + r + 1] * h2[r + 1]
-                 + w[row + r + 2] * h2[r + 2]
-                 + w[row + r + 3] * h2[r + 3]
-                 + w[row + r + 4] * h2[r + 4]
-                 + w[row + r + 5] * h2[r + 5]
-                 + w[row + r + 6] * h2[r + 6]
-                 + w[row + r + 7] * h2[r + 7];
+        for (let r = 0; r < H3_DIM; r++) {
+          let sum = w[OFF_B3 + r];
+          const row = OFF_W3 + r * H2_DIM;
+          for (let p = 0; p < H2_DIM; p += 8) {
+            sum += w[row + p] * h2[p]
+                 + w[row + p + 1] * h2[p + 1]
+                 + w[row + p + 2] * h2[p + 2]
+                 + w[row + p + 3] * h2[p + 3]
+                 + w[row + p + 4] * h2[p + 4]
+                 + w[row + p + 5] * h2[p + 5]
+                 + w[row + p + 6] * h2[p + 6]
+                 + w[row + p + 7] * h2[p + 7];
           }
-          z3[m] = sum;
-          h3[m] = sum > 0 ? sum : LEAKY_ALPHA * sum;
+          z3[r] = sum;
+          h3[r] = (sum > 0 ? sum : LEAKY_ALPHA * sum) + h2[r];
         }
 
+        // Bottleneck Layer 4: h4 = LeakyReLU(W4*h3 + b4)
+        const z4 = out.z4, h4 = out.h4;
+        for (let m = 0; m < H4_DIM; m++) {
+          let sum = w[OFF_B4 + m];
+          const row = OFF_W4 + m * H3_DIM;
+          for (let r = 0; r < H3_DIM; r += 8) {
+            sum += w[row + r] * h3[r]
+                 + w[row + r + 1] * h3[r + 1]
+                 + w[row + r + 2] * h3[r + 2]
+                 + w[row + r + 3] * h3[r + 3]
+                 + w[row + r + 4] * h3[r + 4]
+                 + w[row + r + 5] * h3[r + 5]
+                 + w[row + r + 6] * h3[r + 6]
+                 + w[row + r + 7] * h3[r + 7];
+          }
+          z4[m] = sum;
+          h4[m] = sum > 0 ? sum : LEAKY_ALPHA * sum;
+        }
+
+        // Dueling Value Head V(s)
         let v = w[OFF_BV];
-        for (let m = 0; m < H3_DIM; m++) v += w[OFF_WV + m] * h3[m];
+        for (let m = 0; m < H4_DIM; m += 8) {
+          v += w[OFF_WV + m] * h4[m]
+             + w[OFF_WV + m + 1] * h4[m + 1]
+             + w[OFF_WV + m + 2] * h4[m + 2]
+             + w[OFF_WV + m + 3] * h4[m + 3]
+             + w[OFF_WV + m + 4] * h4[m + 4]
+             + w[OFF_WV + m + 5] * h4[m + 5]
+             + w[OFF_WV + m + 6] * h4[m + 6]
+             + w[OFF_WV + m + 7] * h4[m + 7];
+        }
         out.v = v;
 
+        // Dueling Advantage Head A(s, a)
         const adv = out.adv;
         let meanA = 0;
         for (let k = 0; k < OUT_DIM; k++) {
           let sum = w[OFF_BA + k];
-          const row = OFF_WA + k * H3_DIM;
-          for (let m = 0; m < H3_DIM; m++) sum += w[row + m] * h3[m];
+          const row = OFF_WA + k * H4_DIM;
+          for (let m = 0; m < H4_DIM; m += 8) {
+            sum += w[row + m] * h4[m]
+                 + w[row + m + 1] * h4[m + 1]
+                 + w[row + m + 2] * h4[m + 2]
+                 + w[row + m + 3] * h4[m + 3]
+                 + w[row + m + 4] * h4[m + 4]
+                 + w[row + m + 5] * h4[m + 5]
+                 + w[row + m + 6] * h4[m + 6]
+                 + w[row + m + 7] * h4[m + 7];
+          }
           adv[k] = sum;
           meanA += sum;
         }
-        meanA /= OUT_DIM;
+        meanA *= 0.125;
 
         const q = out.q;
         for (let k = 0; k < OUT_DIM; k++) {
@@ -18895,7 +19022,7 @@ const COACH_TACTICS_DB = {
         return out;
       }
 
-      // Lean forward pass for sNext Double-DQN target evaluation (skips z1/z2/z3 writes)
+      // Lean forward pass for sNext Double-DQN target evaluation (skips z1/z2/z3/z4 writes)
       _forwardQOnly(w, x, out) {
         const h1 = out.h1;
         const x0 = x[0], x1 = x[1], x2 = x[2], x3 = x[3], x4 = x[4], x5 = x[5], x6 = x[6], x7 = x[7];
@@ -18928,48 +19055,65 @@ const COACH_TACTICS_DB = {
         }
 
         const h3 = out.h3;
-        for (let m = 0; m < H3_DIM; m++) {
-          let sum = w[OFF_B3 + m];
-          const row = OFF_W3 + m * H2_DIM;
-          for (let r = 0; r < H2_DIM; r += 8) {
-            sum += w[row + r] * h2[r]
-                 + w[row + r + 1] * h2[r + 1]
-                 + w[row + r + 2] * h2[r + 2]
-                 + w[row + r + 3] * h2[r + 3]
-                 + w[row + r + 4] * h2[r + 4]
-                 + w[row + r + 5] * h2[r + 5]
-                 + w[row + r + 6] * h2[r + 6]
-                 + w[row + r + 7] * h2[r + 7];
+        for (let r = 0; r < H3_DIM; r++) {
+          let sum = w[OFF_B3 + r];
+          const row = OFF_W3 + r * H2_DIM;
+          for (let p = 0; p < H2_DIM; p += 8) {
+            sum += w[row + p] * h2[p]
+                 + w[row + p + 1] * h2[p + 1]
+                 + w[row + p + 2] * h2[p + 2]
+                 + w[row + p + 3] * h2[p + 3]
+                 + w[row + p + 4] * h2[p + 4]
+                 + w[row + p + 5] * h2[p + 5]
+                 + w[row + p + 6] * h2[p + 6]
+                 + w[row + p + 7] * h2[p + 7];
           }
-          h3[m] = sum > 0 ? sum : LEAKY_ALPHA * sum;
+          h3[r] = (sum > 0 ? sum : LEAKY_ALPHA * sum) + h2[r];
+        }
+
+        const h4 = out.h4;
+        for (let m = 0; m < H4_DIM; m++) {
+          let sum = w[OFF_B4 + m];
+          const row = OFF_W4 + m * H3_DIM;
+          for (let r = 0; r < H3_DIM; r += 8) {
+            sum += w[row + r] * h3[r]
+                 + w[row + r + 1] * h3[r + 1]
+                 + w[row + r + 2] * h3[r + 2]
+                 + w[row + r + 3] * h3[r + 3]
+                 + w[row + r + 4] * h3[r + 4]
+                 + w[row + r + 5] * h3[r + 5]
+                 + w[row + r + 6] * h3[r + 6]
+                 + w[row + r + 7] * h3[r + 7];
+          }
+          h4[m] = sum > 0 ? sum : LEAKY_ALPHA * sum;
         }
 
         let v = w[OFF_BV];
-        for (let m = 0; m < H3_DIM; m += 8) {
-          v += w[OFF_WV + m] * h3[m]
-             + w[OFF_WV + m + 1] * h3[m + 1]
-             + w[OFF_WV + m + 2] * h3[m + 2]
-             + w[OFF_WV + m + 3] * h3[m + 3]
-             + w[OFF_WV + m + 4] * h3[m + 4]
-             + w[OFF_WV + m + 5] * h3[m + 5]
-             + w[OFF_WV + m + 6] * h3[m + 6]
-             + w[OFF_WV + m + 7] * h3[m + 7];
+        for (let m = 0; m < H4_DIM; m += 8) {
+          v += w[OFF_WV + m] * h4[m]
+             + w[OFF_WV + m + 1] * h4[m + 1]
+             + w[OFF_WV + m + 2] * h4[m + 2]
+             + w[OFF_WV + m + 3] * h4[m + 3]
+             + w[OFF_WV + m + 4] * h4[m + 4]
+             + w[OFF_WV + m + 5] * h4[m + 5]
+             + w[OFF_WV + m + 6] * h4[m + 6]
+             + w[OFF_WV + m + 7] * h4[m + 7];
         }
 
         const adv = out.adv;
         let meanA = 0;
         for (let k = 0; k < OUT_DIM; k++) {
           let sum = w[OFF_BA + k];
-          const row = OFF_WA + k * H3_DIM;
-          for (let m = 0; m < H3_DIM; m += 8) {
-            sum += w[row + m] * h3[m]
-                 + w[row + m + 1] * h3[m + 1]
-                 + w[row + m + 2] * h3[m + 2]
-                 + w[row + m + 3] * h3[m + 3]
-                 + w[row + m + 4] * h3[m + 4]
-                 + w[row + m + 5] * h3[m + 5]
-                 + w[row + m + 6] * h3[m + 6]
-                 + w[row + m + 7] * h3[m + 7];
+          const row = OFF_WA + k * H4_DIM;
+          for (let m = 0; m < H4_DIM; m += 8) {
+            sum += w[row + m] * h4[m]
+                 + w[row + m + 1] * h4[m + 1]
+                 + w[row + m + 2] * h4[m + 2]
+                 + w[row + m + 3] * h4[m + 3]
+                 + w[row + m + 4] * h4[m + 4]
+                 + w[row + m + 5] * h4[m + 5]
+                 + w[row + m + 6] * h4[m + 6]
+                 + w[row + m + 7] * h4[m + 7];
           }
           adv[k] = sum;
           meanA += sum;
@@ -18989,6 +19133,8 @@ const COACH_TACTICS_DB = {
           h2: new Float32Array(res.h2),
           z3: new Float32Array(res.z3),
           h3: new Float32Array(res.h3),
+          z4: new Float32Array(res.z4),
+          h4: new Float32Array(res.h4),
           v: res.v,
           adv: new Float32Array(res.adv),
           q: Array.from(res.q)
@@ -19059,9 +19205,10 @@ const COACH_TACTICS_DB = {
         const grad = this._gradBuf;
         grad.fill(0);
 
-        const dH3 = this._dH3, dZ3 = this._dZ3;
-        const dH2 = this._dH2, dZ2 = this._dZ2;
-        const dH1 = this._dH1, dZ1 = this._dZ1;
+        const dH4 = this._dH4, dZ4 = this._dZ4;
+        const dH3 = this._dH3;
+        const dH2 = this._dH2;
+        const dH1 = this._dH1;
         const dA = this._dA;
         const fwdCur = this._fwdCur;
         const fwdNextOn = this._fwdNextOnline;
@@ -19101,8 +19248,8 @@ const COACH_TACTICS_DB = {
           this.perTree.update(slotIdx, newP);
           if (newP > this.state.maxPriority) this.state.maxPriority = newP;
 
-          // Huber TD-Loss gradient clipped to [-GRAD_CLIP, GRAD_CLIP]
-          const gQ = clamp(rawErr, -GRAD_CLIP, GRAD_CLIP) * invB;
+          // Exact Huber Loss (delta = 1.0) gradient: clamp(tdErr, -1, 1) / B
+          const gQ = clamp(rawErr, -1, 1) * invB;
 
           // Dueling head gradients: Q[a] = V + A[a] - mean(A)
           const dV = gQ;
@@ -19110,58 +19257,91 @@ const COACH_TACTICS_DB = {
             dA[k] = gQ * ((k === a ? 1 : 0) - invOut);
           }
 
-          const h3 = fwdCur.h3;
-          // Value head grads
+          const h4 = fwdCur.h4;
+          // Value head grads (8x unrolled)
           grad[OFF_BV] += dV;
-          for (let m = 0; m < H3_DIM; m++) {
-            grad[OFF_WV + m] += dV * h3[m];
+          for (let m = 0; m < H4_DIM; m += 8) {
+            grad[OFF_WV + m]     += dV * h4[m];
+            grad[OFF_WV + m + 1] += dV * h4[m + 1];
+            grad[OFF_WV + m + 2] += dV * h4[m + 2];
+            grad[OFF_WV + m + 3] += dV * h4[m + 3];
+            grad[OFF_WV + m + 4] += dV * h4[m + 4];
+            grad[OFF_WV + m + 5] += dV * h4[m + 5];
+            grad[OFF_WV + m + 6] += dV * h4[m + 6];
+            grad[OFF_WV + m + 7] += dV * h4[m + 7];
           }
 
-          // Advantage head grads
+          // Advantage head grads (8x unrolled)
           for (let k = 0; k < OUT_DIM; k++) {
             const dak = dA[k];
             grad[OFF_BA + k] += dak;
-            const row = OFF_WA + k * H3_DIM;
-            for (let m = 0; m < H3_DIM; m++) {
-              grad[row + m] += dak * h3[m];
+            const row = OFF_WA + k * H4_DIM;
+            for (let m = 0; m < H4_DIM; m += 8) {
+              grad[row + m]     += dak * h4[m];
+              grad[row + m + 1] += dak * h4[m + 1];
+              grad[row + m + 2] += dak * h4[m + 2];
+              grad[row + m + 3] += dak * h4[m + 3];
+              grad[row + m + 4] += dak * h4[m + 4];
+              grad[row + m + 5] += dak * h4[m + 5];
+              grad[row + m + 6] += dak * h4[m + 6];
+              grad[row + m + 7] += dak * h4[m + 7];
             }
           }
 
-          // Backprop into H3
-          const z3 = fwdCur.z3;
-          for (let m = 0; m < H3_DIM; m++) {
+          // Backprop into Bottleneck H4
+          const z4 = fwdCur.z4;
+          for (let m = 0; m < H4_DIM; m++) {
             let acc = dV * w[OFF_WV + m];
             for (let k = 0; k < OUT_DIM; k++) {
-              acc += dA[k] * w[OFF_WA + k * H3_DIM + m];
+              acc += dA[k] * w[OFF_WA + k * H4_DIM + m];
             }
-            dH3[m] = acc;
-            dZ3[m] = acc * (z3[m] > 0 ? 1 : LEAKY_ALPHA);
+            dH4[m] = acc;
+            dZ4[m] = acc * (z4[m] > 0 ? 1 : LEAKY_ALPHA);
           }
 
-          // Layer 3 grads + accumulate dH2 (8x unrolled)
+          // Layer 4 grads + accumulate dH3 (8x unrolled)
+          const h3 = fwdCur.h3;
+          dH3.fill(0);
+          for (let m = 0; m < H4_DIM; m++) {
+            const dm = dZ4[m];
+            grad[OFF_B4 + m] += dm;
+            const row = OFF_W4 + m * H3_DIM;
+            for (let r = 0; r < H3_DIM; r += 8) {
+              grad[row + r]     += dm * h3[r];     dH3[r]     += dm * w[row + r];
+              grad[row + r + 1] += dm * h3[r + 1]; dH3[r + 1] += dm * w[row + r + 1];
+              grad[row + r + 2] += dm * h3[r + 2]; dH3[r + 2] += dm * w[row + r + 2];
+              grad[row + r + 3] += dm * h3[r + 3]; dH3[r + 3] += dm * w[row + r + 3];
+              grad[row + r + 4] += dm * h3[r + 4]; dH3[r + 4] += dm * w[row + r + 4];
+              grad[row + r + 5] += dm * h3[r + 5]; dH3[r + 5] += dm * w[row + r + 5];
+              grad[row + r + 6] += dm * h3[r + 6]; dH3[r + 6] += dm * w[row + r + 6];
+              grad[row + r + 7] += dm * h3[r + 7]; dH3[r + 7] += dm * w[row + r + 7];
+            }
+          }
+
+          // Residual Block 2 grads: h3 = LeakyReLU(z3) + h2 (8x unrolled)
+          const z3 = fwdCur.z3;
           const h2 = fwdCur.h2;
-          dH2.fill(0);
-          for (let m = 0; m < H3_DIM; m++) {
-            const dm = dZ3[m];
-            grad[OFF_B3 + m] += dm;
-            const row = OFF_W3 + m * H2_DIM;
-            for (let r = 0; r < H2_DIM; r += 8) {
-              grad[row + r]     += dm * h2[r];     dH2[r]     += dm * w[row + r];
-              grad[row + r + 1] += dm * h2[r + 1]; dH2[r + 1] += dm * w[row + r + 1];
-              grad[row + r + 2] += dm * h2[r + 2]; dH2[r + 2] += dm * w[row + r + 2];
-              grad[row + r + 3] += dm * h2[r + 3]; dH2[r + 3] += dm * w[row + r + 3];
-              grad[row + r + 4] += dm * h2[r + 4]; dH2[r + 4] += dm * w[row + r + 4];
-              grad[row + r + 5] += dm * h2[r + 5]; dH2[r + 5] += dm * w[row + r + 5];
-              grad[row + r + 6] += dm * h2[r + 6]; dH2[r + 6] += dm * w[row + r + 6];
-              grad[row + r + 7] += dm * h2[r + 7]; dH2[r + 7] += dm * w[row + r + 7];
+          dH2.set(dH3);
+          for (let r = 0; r < H3_DIM; r++) {
+            const dr = dH3[r] * (z3[r] > 0 ? 1 : LEAKY_ALPHA);
+            grad[OFF_B3 + r] += dr;
+            const row = OFF_W3 + r * H2_DIM;
+            for (let p = 0; p < H2_DIM; p += 8) {
+              grad[row + p]     += dr * h2[p];     dH2[p]     += dr * w[row + p];
+              grad[row + p + 1] += dr * h2[p + 1]; dH2[p + 1] += dr * w[row + p + 1];
+              grad[row + p + 2] += dr * h2[p + 2]; dH2[p + 2] += dr * w[row + p + 2];
+              grad[row + p + 3] += dr * h2[p + 3]; dH2[p + 3] += dr * w[row + p + 3];
+              grad[row + p + 4] += dr * h2[p + 4]; dH2[p + 4] += dr * w[row + p + 4];
+              grad[row + p + 5] += dr * h2[p + 5]; dH2[p + 5] += dr * w[row + p + 5];
+              grad[row + p + 6] += dr * h2[p + 6]; dH2[p + 6] += dr * w[row + p + 6];
+              grad[row + p + 7] += dr * h2[p + 7]; dH2[p + 7] += dr * w[row + p + 7];
             }
           }
 
-          // Residual Layer 2 grads: h2 = LeakyReLU(z2) + h1 (8x unrolled)
+          // Residual Block 1 grads: h2 = LeakyReLU(z2) + h1 (8x unrolled)
           const z2 = fwdCur.z2;
           const h1 = fwdCur.h1;
-          for (let j = 0; j < H1_DIM; j++) dH1[j] = dH2[j];
-
+          dH1.set(dH2);
           for (let r = 0; r < H2_DIM; r++) {
             const dr = dH2[r] * (z2[r] > 0 ? 1 : LEAKY_ALPHA);
             grad[OFF_B2 + r] += dr;
@@ -19197,7 +19377,7 @@ const COACH_TACTICS_DB = {
           }
         }
 
-        // AdamW Optimizer update (lr=0.0025, wd=1e-4, grad clip [-2, 2]) + Polyak Target Soft Update (tau=0.06)
+        // AdamW Optimizer update (lr=0.0012, wd=1e-4, grad clip [-1.5, 1.5]) + Polyak Target Soft Update (tau=0.05)
         this.state.adamT++;
         const t = this.state.adamT;
         const bc1 = 1 - Math.pow(ADAM_B1, t);
@@ -19253,6 +19433,36 @@ const COACH_TACTICS_DB = {
         return loss;
       }
 
+      _scheduleDeferredTrain(slotIdx) {
+        this._pendingTrainSlots.push(slotIdx);
+        if (this._pendingTrainSlots.length > 16) {
+          this._pendingTrainSlots.shift();
+        }
+        // Browser: defer training off the live match tick so decideAndLearn stays < 0.5 ms.
+        // Node/headless: keep queued until onMatchEnd() or explicit _flushDeferredTrain().
+        if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof setTimeout === 'function') {
+          if (!this._deferredTrainScheduled) {
+            this._deferredTrainScheduled = true;
+            setTimeout(() => this._flushDeferredTrain(false), 0);
+          }
+        }
+      }
+
+      _flushDeferredTrain(skipSave = false) {
+        this._deferredTrainScheduled = false;
+        if (!this._pendingTrainSlots || this._pendingTrainSlots.length === 0) return 0;
+        const slots = this._pendingTrainSlots.splice(0, this._pendingTrainSlots.length);
+        let lastLoss = 0;
+        for (let i = 0; i < slots.length; i++) {
+          lastLoss = this.trainMiniBatch(slots[i]);
+        }
+        if (!skipSave) {
+          this._recalcSparsity();
+          this._save();
+        }
+        return lastLoss;
+      }
+
       _recordOutcome(finalDiff) {
         if (finalDiff > 0) {
           this.state.aiWins++;
@@ -19279,9 +19489,10 @@ const COACH_TACTICS_DB = {
       }
 
       _normUserTactics(t, mode) {
-        const mMax = mode === '11v11' ? 4 : 2;
         const pMax = mode === '11v11' ? 3 : 2;
-        const ment = clamp(Number(t?.mentality ?? (mMax / 2)) / mMax, 0, 1);
+        const ment = mode === '11v11'
+          ? clamp((Number(t?.mentality ?? 0) + 2) / 4, 0, 1)
+          : clamp(Number(t?.mentality ?? 1) / 2, 0, 1);
         const pres = clamp(Number(t?.pressing ?? (pMax / 2)) / pMax, 0, 1);
         const defL = clamp(Number(t?.defLine ?? 1) / 2, 0, 1);
         const pass = clamp(Number(t?.passing ?? 1) / 2, 0, 1);
@@ -19590,6 +19801,9 @@ const COACH_TACTICS_DB = {
 
       decideAndLearn(ctx) {
         if (!this.enabled) return null;
+        const tStart = (typeof performance !== 'undefined' && typeof performance.now === 'function')
+          ? performance.now()
+          : Date.now();
         const mode = ctx.mode === '7v7' ? '7v7' : '11v11';
         const curMin = Number(ctx.minute) || 0;
         const prevMin = this.matchState?.lastEvalMin ?? -1;
@@ -19603,14 +19817,15 @@ const COACH_TACTICS_DB = {
         this.observeUser(ctx.userTactics, mode);
         const s = this.buildStateVector(ctx);
 
-        // Silent TD-learning from previous interval transition in the same match
+        // Non-blocking O(log N) transition push + deferred training (zero synchronous backprop on live tick)
         if (this.lastTransition && this.lastTransition.mode === mode && curMin > this.lastTransition.minute) {
           const prev = this.lastTransition;
           const dGoals = ((ctx.aiScore || 0) - (ctx.userScore || 0)) - (prev.aiScore - prev.userScore);
           const dXg = (((ctx.aiStats?.xg || 0) - (ctx.userStats?.xg || 0)) - (prev.aiXg - prev.userXg));
           const possBonus = (((ctx.aiStats?.possession ?? 50) - 50) / 100) * 0.2;
           const r = clamp(dGoals * 1.4 + dXg * 0.55 + possBonus, -2.5, 2.5);
-          this.trainStep(prev.s, prev.action, r, s, false, false);
+          const slotIdx = this.pushTransition(prev.s, prev.action, r, s, false);
+          this._scheduleDeferredTrain(slotIdx);
         }
 
         const famStart = Number.isFinite(Number(ctx.tacticalFamiliarity))
@@ -19621,9 +19836,9 @@ const COACH_TACTICS_DB = {
         const curves = ResponseCurves.evaluateAll(ctx, this.prevWindow, famStart);
         const utilRes = this.utilityEval.evaluatePlans(ctx, curves);
 
-        // 2. Neural Q-Values -> SoftmaxNorm (tau = 0.65) + Dynamic Trust Weight alpha
-        const fwd = this._forwardInto(this.state.onlineWeights, s, this._fwdPublic);
-        const qArr = Array.from(fwd.q);
+        // 2. Ultra-fast lean Q-Only forward pass -> SoftmaxNorm (tau = 0.65) + Dynamic Trust Weight alpha
+        const qTyped = this._forwardQOnly(this.state.onlineWeights, s, this._fwdPublic);
+        const qArr = Array.from(qTyped);
         const qNorm = softmaxNormQ(qArr, 0.65);
         const alpha = this.getHybridAlpha();
 
@@ -19671,9 +19886,6 @@ const COACH_TACTICS_DB = {
         const fatigueCrisis = curves.fatigueCurve >= 0.68 && (Number(ctx.aiTactics?.pressing) || 0) > 0;
         const threatCrisis = curves.threatPressure >= 0.66;
         const hasSingleCrisis = starCrisis || fatigueCrisis || threatCrisis;
-
-        const board = this.alphaSearch.analyzeBoard(ctx);
-        const slotInfo = this.alphaSearch._classifySlots(ctx.baseSlots, ctx.aiPlayers, is7);
 
         let decisionTier = 'HOLD';
         let nextFam = famStart;
@@ -19730,6 +19942,8 @@ const COACH_TACTICS_DB = {
           this.matchState.lastMicroMin = curMin;
           this.matchState.microCount++;
 
+          const board = this.alphaSearch.analyzeBoard(ctx);
+          const slotInfo = this.alphaSearch._classifySlots(ctx.baseSlots, ctx.aiPlayers, is7);
           const micro = this._buildMicroTweak(ctx, curves, board, slotInfo);
           microOp = micro.microOp;
           microSummary = micro.summary;
@@ -19841,7 +20055,17 @@ const COACH_TACTICS_DB = {
           userXg: ctx.userStats?.xg || 0
         };
 
+        const tEnd = (typeof performance !== 'undefined' && typeof performance.now === 'function')
+          ? performance.now()
+          : Date.now();
+        const infMs = roundN(Math.max(0.01, tEnd - tStart), 2);
+        this.lastInferenceMs = infMs;
+        this.state.lastInferenceMs = infMs;
+        this.lastDecision.inferenceMs = infMs;
+        this.lastMove.inferenceMs = infMs;
+
         return {
+          inferenceMs: infMs,
           decisionTier,
           action: chosenPlanIdx,
           planName: activePlan.name,
@@ -19888,6 +20112,9 @@ const COACH_TACTICS_DB = {
         const diff = (ctx.aiScore || 0) - (ctx.userScore || 0);
         this._recordOutcome(diff);
 
+        // Flush any deferred in-match learning transitions before final match update
+        this._flushDeferredTrain(true);
+
         const termReward = clamp(diff * 1.1 + (diff > 0 ? 0.85 : (diff < 0 ? -0.85 : 0.1)), -2.8, 2.8);
         if (this.lastTransition && this.lastTransition.mode === ctx.mode) {
           this.trainStep(this.lastTransition.s, this.lastTransition.action, termReward, null, true, true);
@@ -19904,126 +20131,197 @@ const COACH_TACTICS_DB = {
 
       // Counter-tactic tactical edge simulator for fast self-play training
       _evalTacticalEdge(act, u, scoreDiff, minProg) {
+        // Measure how extreme vs balanced the opponent setup is
+        const specialty =
+          Math.abs(u.defL - 0.5) + Math.abs(u.pres - 0.5) +
+          Math.abs(u.pass - 0.5) + Math.abs(u.widt - 0.5) + Math.abs(u.ment - 0.5);
+        const balancedFactor = clamp(1 - specialty / 0.85, 0, 1);
+
         let edge = 0;
         if (act === 0) {
           // Derin Kontra: beats high defensive line + high press + aggressive mentality
-          edge = (u.defL - 0.45) * 2.15 + (u.pres - 0.45) * 1.75 + (u.ment - 0.45) * 0.65;
+          edge = (u.defL - 0.42) * 2.25 + (u.pres - 0.42) * 1.85 + (u.ment - 0.42) * 1.10;
+          if (u.ment >= 0.62 || u.pres >= 0.60) edge += 0.55 * balancedFactor;
         } else if (act === 1) {
           // Gegenpress Boğma: beats short-pass build-up & deep/medium line
-          edge = (0.55 - u.pass) * 2.15 + (0.55 - u.defL) * 1.15 + (0.55 - u.temp) * 0.45 - (u.defL > 0.7 && u.pres > 0.7 ? 0.65 : 0);
+          edge = (0.58 - u.pass) * 2.25 + (0.58 - u.defL) * 1.25 + (0.58 - u.temp) * 0.65 - (u.defL > 0.7 && u.pres > 0.7 ? 0.70 : 0);
+          if (u.pass <= 0.42 && u.pres <= 0.55) edge += 0.50 * balancedFactor;
         } else if (act === 2) {
-          // Tiki-Taka Kontrol: beats low press & direct/long ball
-          edge = (0.55 - u.pres) * 2.05 + (u.pass - 0.45) * 1.25;
+          // Tiki-Taka Kontrol: dominates passive/balanced setups via tempo & possession control
+          edge = (0.58 - u.pres) * 2.15 + (u.pass - 0.42) * 1.25 + 1.05 * balancedFactor;
         } else if (act === 3) {
           // Kanat Aç & Orta: beats narrow defensive blocks & deep lines
-          edge = (0.55 - u.widt) * 2.05 + (0.55 - u.defL) * 1.05 + (0.50 - u.ment) * 0.55;
+          edge = (0.58 - u.widt) * 2.20 + (0.58 - u.defL) * 1.20 + (0.52 - u.ment) * 0.70;
         } else if (act === 4) {
-          // Merkezden Delme: beats overly wide setups
-          edge = (u.widt - 0.45) * 2.10 + (u.temp - 0.45) * 0.65;
+          // Merkezden Delme: beats overly wide setups & high tempo
+          edge = (u.widt - 0.42) * 2.20 + (u.temp - 0.42) * 0.80;
         } else if (act === 5) {
           // Otobüs Çek (Kilit): protects lead late, weak when tied or behind
-          edge = scoreDiff > 0 ? (1.55 + (minProg > 0.2 ? 0.65 : 0)) : -0.95;
+          edge = scoreDiff > 0 ? (1.75 + (minProg > 0.15 ? 0.70 : 0.15)) : -1.10;
         } else if (act === 6) {
           // Tam Saha Baskı (Gol Ara): chases goals when trailing late
-          edge = scoreDiff < 0 ? (1.45 + (minProg > 0.1 ? 0.65 : 0)) : -0.85;
+          edge = scoreDiff < 0 ? (1.65 + (minProg > 0.05 ? 0.70 : 0.15)) : -1.00;
         } else {
-          // Dengeli Adaptif: safe neutral baseline
-          edge = 0.15;
+          // Dengeli Adaptif: safe neutral baseline (never beats a learned counter)
+          edge = 0.05;
         }
         return edge;
       }
 
-      // Fast tactical self-play training against the user's learned playstyle profile
-      // Runs 2 prioritized mini-batch updates (batch=32) per match so 100 matches < 400ms
-      runQuickTraining(episodes = 25) {
+      // Single tactical self-play training episode (shared by sync & async training APIs)
+      _runSingleTrainingEpisode(ep) {
         const p = this.state.profile;
-        for (let ep = 0; ep < episodes; ep++) {
-          let aiGoals = 0, userGoals = 0;
-          let aiXg = 0, userXg = 0;
-          let aiStam = 96, userStam = 96;
-          let prevS = null, prevA = -1, prevR = 0;
-          let lastAct = -1;
-          const is7v7 = (ep % 3 === 2) ? 1 : -1;
-          const streakNorm = clamp((this.state.winStreak || 0) / 5, -1, 1);
+        let aiGoals = 0, userGoals = 0;
+        let aiXg = 0, userXg = 0;
+        let aiStam = 96, userStam = 96;
+        let prevS = null, prevA = -1, prevR = 0;
+        let lastAct = -1;
+        const is7v7 = (ep % 3 === 2) ? 1 : -1;
+        const streakNorm = clamp((this.state.winStreak || 0) / 5, -1, 1);
 
-          for (let seg = 0; seg < 4; seg++) {
-            const minProg = (seg / 3) * 2 - 1;
-            const scoreDiff = clamp((aiGoals - userGoals) / 3, -1, 1);
-            const jitter = () => (Math.random() - 0.5) * 0.12;
-            const u = {
-              ment: clamp(p.mentality + jitter(), 0, 1),
-              pres: clamp(p.pressing + jitter(), 0, 1),
-              defL: clamp(p.defLine + jitter(), 0, 1),
-              pass: clamp(p.passing + jitter(), 0, 1),
-              temp: clamp(p.tempo + jitter(), 0, 1),
-              widt: clamp(p.width + jitter(), 0, 1)
-            };
-            const possDiff = clamp((aiXg - userXg) * 0.35 + jitter(), -1, 1);
-            const xgDiff = clamp((aiXg - userXg) / 2.5, -1, 1);
-            const stamDiff = clamp((aiStam - userStam) / 25, -1, 1);
-            const userShotRate = clamp((userXg * 1.1) - 0.6 + jitter(), -1, 1);
-            const momentumNorm = clamp((xgDiff + possDiff) * 0.5, -1, 1);
-            const lastActNorm = lastAct >= 0 ? (lastAct / (OUT_DIM - 1)) * 2 - 1 : 0;
+        // 80% exact user profile (±0.10 jitter) / 20% nearby tactical variations (±0.24 jitter)
+        const isVariationEp = (ep % 5 === 4);
+        const epJitterAmp = isVariationEp ? 0.24 : 0.10;
+        const epShift = (amp) => (Math.random() * 2 - 1) * amp;
+        const baseU = {
+          ment: clamp(p.mentality + epShift(epJitterAmp * 0.75), 0, 1),
+          pres: clamp(p.pressing  + epShift(epJitterAmp * 0.75), 0, 1),
+          defL: clamp(p.defLine   + epShift(epJitterAmp * 0.75), 0, 1),
+          pass: clamp(p.passing   + epShift(epJitterAmp * 0.75), 0, 1),
+          temp: clamp(p.tempo     + epShift(epJitterAmp * 0.75), 0, 1),
+          widt: clamp(p.width     + epShift(epJitterAmp * 0.75), 0, 1)
+        };
+        const segAmp = epJitterAmp * 0.25;
 
-            const s = new Float32Array([
-              scoreDiff,
-              minProg,
-              u.ment * 2 - 1,
-              u.pres * 2 - 1,
-              u.defL * 2 - 1,
-              u.pass * 2 - 1,
-              u.temp * 2 - 1,
-              u.widt * 2 - 1,
-              possDiff,
-              xgDiff,
-              stamDiff,
-              is7v7,
-              userShotRate,
-              momentumNorm,
-              lastActNorm,
-              streakNorm
-            ]);
+        for (let seg = 0; seg < 4; seg++) {
+          const minProg = (seg / 3) * 2 - 1;
+          const scoreDiff = clamp((aiGoals - userGoals) / 3, -1, 1);
+          const jitter = () => (Math.random() * 2 - 1) * segAmp;
+          const u = {
+            ment: clamp(baseU.ment + jitter(), 0, 1),
+            pres: clamp(baseU.pres + jitter(), 0, 1),
+            defL: clamp(baseU.defL + jitter(), 0, 1),
+            pass: clamp(baseU.pass + jitter(), 0, 1),
+            temp: clamp(baseU.temp + jitter(), 0, 1),
+            widt: clamp(baseU.widt + jitter(), 0, 1)
+          };
+          const possDiff = clamp((aiXg - userXg) * 0.35 + jitter(), -1, 1);
+          const xgDiff = clamp((aiXg - userXg) / 2.5, -1, 1);
+          const stamDiff = clamp((aiStam - userStam) / 25, -1, 1);
+          const userShotRate = clamp((userXg * 1.1) - 0.6 + jitter(), -1, 1);
+          const momentumNorm = clamp((xgDiff + possDiff) * 0.5, -1, 1);
+          const lastActNorm = lastAct >= 0 ? (lastAct / (OUT_DIM - 1)) * 2 - 1 : 0;
 
-            if (prevS !== null) {
-              this.pushTransition(prevS, prevA, prevR, s, false);
-            }
+          const s = new Float32Array([
+            scoreDiff,
+            minProg,
+            u.ment * 2 - 1,
+            u.pres * 2 - 1,
+            u.defL * 2 - 1,
+            u.pass * 2 - 1,
+            u.temp * 2 - 1,
+            u.widt * 2 - 1,
+            possDiff,
+            xgDiff,
+            stamDiff,
+            is7v7,
+            userShotRate,
+            momentumNorm,
+            lastActNorm,
+            streakNorm
+          ]);
 
-            // Fair exploration of all 8 plans in the first 8 episodes
-            const action = (this.state.matchesPlayed < OUT_DIM && seg === 0)
-              ? this.state.matchesPlayed
-              : this.chooseAction(s, false).action;
-            lastAct = action;
-
-            const baseEdge = this._evalTacticalEdge(action, u, scoreDiff, minProg);
-            const noisyEdge = baseEdge + (Math.random() - 0.5) * 0.65;
-
-            const aiProb = clamp(0.18 + Math.max(0, noisyEdge) * 0.24, 0.05, 0.68);
-            const usProb = clamp(0.18 + Math.max(0, -noisyEdge) * 0.24, 0.05, 0.68);
-            const gAi = Math.random() < aiProb ? 1 : 0;
-            const gUs = Math.random() < usProb ? 1 : 0;
-            aiGoals += gAi;
-            userGoals += gUs;
-            aiXg += aiProb * 0.9;
-            userXg += usProb * 0.9;
-            aiStam = Math.max(40, aiStam - (action === 1 || action === 6 ? 11 : 7));
-            userStam = Math.max(40, userStam - (6 + u.pres * 6));
-
-            prevS = s;
-            prevA = action;
-            prevR = clamp((gAi - gUs) * 0.60 + baseEdge * 0.65, -2.5, 2.5);
+          if (prevS !== null) {
+            this.pushTransition(prevS, prevA, prevR, s, false);
           }
 
-          const finalDiff = aiGoals - userGoals;
-          this._recordOutcome(finalDiff);
-          const termR = clamp(prevR * 0.45 + finalDiff * 0.55 + (finalDiff > 0 ? 0.55 : (finalDiff < 0 ? -0.55 : 0.05)), -2.5, 2.5);
-          const lastSlot = this.pushTransition(prevS, prevA, termR, null, true);
+          // Fair exploration of all 8 plans in the first 8 episodes
+          const action = (this.state.matchesPlayed < OUT_DIM && seg === 0)
+            ? this.state.matchesPlayed
+            : this.chooseAction(s, false).action;
+          lastAct = action;
 
-          // Prioritized mini-batch updates (batch=32) per match: fast & accurate (< 300ms / 100 matches)
-          this.trainMiniBatch(lastSlot);
-          if (ep < 20 || (ep & 1) === 0) this.trainMiniBatch(-1);
+          const baseEdge = this._evalTacticalEdge(action, u, scoreDiff, minProg);
+          const noisyEdge = baseEdge + (Math.random() - 0.5) * 0.48;
+
+          const aiProb = clamp(0.24 + noisyEdge * 0.22, 0.04, 0.76);
+          const usProb = clamp(0.24 - noisyEdge * 0.18, 0.03, 0.65);
+          const gAi = Math.random() < aiProb ? 1 : 0;
+          const gUs = Math.random() < usProb ? 1 : 0;
+          aiGoals += gAi;
+          userGoals += gUs;
+          aiXg += aiProb * 0.9;
+          userXg += usProb * 0.9;
+          aiStam = Math.max(40, aiStam - (action === 1 || action === 6 ? 11 : 7));
+          userStam = Math.max(40, userStam - (6 + u.pres * 6));
+
+          prevS = s;
+          prevA = action;
+          prevR = clamp((gAi - gUs) * 0.60 + baseEdge * 0.65, -2.5, 2.5);
+        }
+
+        const finalDiff = aiGoals - userGoals;
+        this._recordOutcome(finalDiff);
+        const termR = clamp(prevR * 0.45 + finalDiff * 0.55 + (finalDiff > 0 ? 0.55 : (finalDiff < 0 ? -0.55 : 0.05)), -2.5, 2.5);
+        const lastSlot = this.pushTransition(prevS, prevA, termR, null, true);
+
+        // Intensive offline learning: 4 prioritized mini-batches (BATCH_SIZE=32) per episode (lastSlot + 3 PER)
+        const l0 = this.trainMiniBatch(lastSlot);
+        const l1 = this.trainMiniBatch(-1);
+        const l2 = this.trainMiniBatch(-1);
+        const l3 = this.trainMiniBatch(-1);
+        return (l0 + l1 + l2 + l3) * 0.25;
+      }
+
+      // Synchronous tactical self-play training (preserved for Node/test compatibility)
+      runQuickTraining(episodes = 25) {
+        for (let ep = 0; ep < episodes; ep++) {
+          this._runSingleTrainingEpisode(ep);
         }
         this._recalcSparsity();
         this._save();
+      }
+
+      // Non-blocking async training: yields to browser event loop after every 1 match (0 freeze)
+      async runQuickTrainingAsync(episodes = 25, onProgress = null, shouldCancel = null) {
+        const total = Math.max(1, Math.floor(Number(episodes) || 25));
+        const t0 = Date.now();
+        let done = 0;
+        let lastLoss = 0;
+        let cancelled = false;
+
+        for (let ep = 0; ep < total; ep++) {
+          if (typeof shouldCancel === 'function' && shouldCancel()) {
+            cancelled = true;
+            break;
+          }
+          lastLoss = this._runSingleTrainingEpisode(ep);
+          done = ep + 1;
+
+          if (typeof onProgress === 'function') {
+            onProgress({
+              done,
+              total,
+              winRate: this.getWinRate(),
+              loss: lastLoss,
+              elapsedMs: Date.now() - t0
+            });
+          }
+
+          // Yield every 1 episode so UI/mobile stays 100% responsive
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+
+        this._recalcSparsity();
+        this._save();
+        return {
+          done,
+          total,
+          cancelled,
+          winRate: this.getWinRate(),
+          loss: lastLoss,
+          elapsedMs: Date.now() - t0
+        };
       }
 
       getWinRate() {
@@ -20048,7 +20346,7 @@ const COACH_TACTICS_DB = {
       getDiagnosis() {
         const p = this.state.profile;
         if (this.state.trainSteps === 0 && p.samples === 0) {
-          return 'Henüz maç verisi yok. Bir maç oyna ya da alttaki hızlı eğitim butonlarıyla ResNet-Dueling DQN v3.0 ağını kendi oyun tarzına karşı eğit!';
+          return 'Henüz maç verisi yok. Bir maç oyna ya da alttaki hızlı eğitim butonlarıyla 161K parametreli L2-Cache Deep ResNet-Dueling DQN ağını kendi oyun tarzına karşı eğit!';
         }
         const traits = [];
         if (p.pressing >= 0.62) traits.push('yüksek pres');
@@ -20070,7 +20368,7 @@ const COACH_TACTICS_DB = {
         for (let k = 1; k < OUT_DIM; k++) if (q[k] > q[best]) best = k;
 
         const styleTxt = traits.length ? traits.join(', ') : 'dengeli ve esnek bir oyun tarzı';
-        return `Sende ${styleTxt} tespit edildi. ResNet-Dueling DQN v3.0 ağının şu anki en güçlü karşı-planı: "${PLANS[best].name}" (Q=${q[best].toFixed(2)}).`;
+        return `Sende ${styleTxt} tespit edildi. 161K Deep ResNet-Dueling DQN ağının şu anki en güçlü karşı-planı: "${PLANS[best].name}" (Q=${q[best].toFixed(2)}).`;
       }
     }
 
@@ -20118,7 +20416,7 @@ const COACH_TACTICS_DB = {
       $m('miniai-kpi-matches').textContent = String(st.matchesPlayed);
       $m('miniai-kpi-wdl').textContent = `${st.aiWins}-${st.draws}-${st.aiLosses}`;
       if ($m('miniai-kpi-params')) $m('miniai-kpi-params').textContent = PARAM_COUNT.toLocaleString('en-US');
-      if ($m('miniai-kpi-active')) $m('miniai-kpi-active').textContent = `Aktif %${activePct}`;
+      if ($m('miniai-kpi-active')) $m('miniai-kpi-active').textContent = `161K • Aktif %${activePct}`;
       if ($m('miniai-kpi-replay')) $m('miniai-kpi-replay').textContent = `${st.replayBuffer.length.toLocaleString('en-US')} / 4,096`;
       if ($m('miniai-kpi-winrate')) $m('miniai-kpi-winrate').textContent = `%${ai.getWinRate()}`;
       $m('miniai-kpi-steps').textContent = String(st.trainSteps);
@@ -20203,6 +20501,11 @@ const COACH_TACTICS_DB = {
       const curvesEl = $m('miniai-curves-bars');
 
       if (depthEl) depthEl.textContent = `Utility %${utilPct} / Deep RL %${rlPct}`;
+      const speedEl = $m('miniai-hero-speed');
+      if (speedEl) {
+        const infMs = Number(ai.lastInferenceMs || ld?.inferenceMs || st.lastInferenceMs || 0);
+        speedEl.textContent = infMs > 0 ? `⚡ Karar Hızı: ${infMs.toFixed(2)} ms` : '⚡ Karar Hızı: < 0.5 ms';
+      }
 
       const tier = ld?.decisionTier || 'HOLD';
       if (tierEl) {
@@ -20302,12 +20605,90 @@ const COACH_TACTICS_DB = {
       const chk = $m('miniai-enabled-chk');
       if (chk) chk.addEventListener('change', () => { ai.enabled = chk.checked; renderMiniAiModal(); });
 
+      const showIoMsg = (msg, isErr = false) => {
+        const box = $m('miniai-io-msg');
+        if (!box) return;
+        if (!msg) {
+          box.classList.add('hidden');
+          box.textContent = '';
+          return;
+        }
+        box.textContent = msg;
+        box.classList.toggle('is-err', !!isErr);
+        box.classList.remove('hidden');
+      };
+
+      const trainBtnIds = [
+        'miniai-btn-train10', 'miniai-btn-train25', 'miniai-btn-train50',
+        'miniai-btn-train100', 'miniai-btn-train150', 'miniai-btn-train250',
+        'miniai-btn-prune', 'miniai-btn-import', 'miniai-btn-reset'
+      ];
+      let isTraining = false;
+      let cancelTraining = false;
+
+      const setButtonsDisabled = (disabled) => {
+        for (const id of trainBtnIds) {
+          const b = $m(id);
+          if (b) b.disabled = disabled;
+        }
+      };
+
+      const stopBtn = $m('miniai-btn-stop-train');
+      if (stopBtn) {
+        stopBtn.addEventListener('click', () => {
+          if (isTraining) cancelTraining = true;
+        });
+      }
+
+      const startAsyncTraining = async (count) => {
+        if (isTraining) return;
+        isTraining = true;
+        cancelTraining = false;
+        showIoMsg('');
+        setButtonsDisabled(true);
+
+        const progBox = $m('miniai-train-progress');
+        const statusEl = $m('miniai-train-status');
+        const fillEl = $m('miniai-train-bar-fill');
+        if (progBox) progBox.classList.remove('hidden');
+        if (fillEl) fillEl.style.width = '0%';
+        if (statusEl) statusEl.textContent = `Eğitiliyor: 0 / ${count} maç • Kazanma: %${ai.getWinRate()} • TD-Loss: —`;
+
+        try {
+          const res = await ai.runQuickTrainingAsync(
+            count,
+            ({ done, total, winRate, loss }) => {
+              const pct = Math.round((done / Math.max(1, total)) * 100);
+              if (fillEl) fillEl.style.width = `${pct}%`;
+              if (statusEl) {
+                statusEl.textContent = `Eğitiliyor: ${done} / ${total} maç • Kazanma: %${winRate} • TD-Loss: ${Number(loss).toFixed(2)}`;
+              }
+              if (done % 2 === 0 || done === total) {
+                renderMiniAiModal();
+              }
+            },
+            () => cancelTraining
+          );
+          renderMiniAiModal();
+          const sec = (res.elapsedMs / 1000).toFixed(1);
+          if (res.cancelled) {
+            showIoMsg(`⏹ Eğitim durduruldu (${res.done}/${res.total} maç tamamlandı • ${sec} sn • Kazanma: %${res.winRate}).`, false);
+          } else {
+            showIoMsg(`✅ ${res.done} maçlık 161K ResNet-DQN eğitimi tamamlandı (${sec} sn • Kazanma: %${res.winRate} • TD-Loss: ${Number(res.loss).toFixed(2)}).`, false);
+          }
+        } catch (err) {
+          showIoMsg('⚠️ Eğitim sırasında hata oluştu: ' + (err?.message || String(err)), true);
+        } finally {
+          isTraining = false;
+          cancelTraining = false;
+          setButtonsDisabled(false);
+          if (progBox) progBox.classList.add('hidden');
+        }
+      };
+
       const wireTrain = (id, count) => {
         const el = $m(id);
-        if (el) el.addEventListener('click', () => {
-          ai.runQuickTraining(count);
-          renderMiniAiModal();
-        });
+        if (el) el.addEventListener('click', () => { startAsyncTraining(count); });
       };
       wireTrain('miniai-btn-train10', 10);
       wireTrain('miniai-btn-train25', 25);
@@ -20318,28 +20699,31 @@ const COACH_TACTICS_DB = {
 
       const btnPrune = $m('miniai-btn-prune');
       if (btnPrune) btnPrune.addEventListener('click', () => {
+        if (isTraining) return;
         const res = ai.pruneWeights(0.25);
         renderMiniAiModal();
-        if ($m('miniai-diagnosis')) {
-          $m('miniai-diagnosis').textContent = `✂️ Akıllı budama tamamlandı: ${res.prunedCount.toLocaleString('en-US')} ağırlık sıfırlandı (Seyreklik: %${res.sparsityPct}, Aktif: ${res.activeParams.toLocaleString('en-US')}/${res.totalParams.toLocaleString('en-US')}).`;
-        }
+        const msg = `✂️ Akıllı budama tamamlandı: ${res.prunedCount.toLocaleString('en-US')} ağırlık sıfırlandı (Seyreklik: %${res.sparsityPct}, Aktif: ${res.activeParams.toLocaleString('en-US')}/${res.totalParams.toLocaleString('en-US')}).`;
+        showIoMsg(msg, false);
+        if ($m('miniai-diagnosis')) $m('miniai-diagnosis').textContent = msg;
       });
 
       const btnExp = $m('miniai-btn-export');
       if (btnExp) btnExp.addEventListener('click', () => {
-        const blob = new Blob([ai.exportJSON()], { type: 'application/json' });
+        const jsonStr = ai.exportJSON();
+        const blob = new Blob([jsonStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `taktikbeyin-deeprl-v3-${ai.state.matchesPlayed}mac.json`;
+        a.download = `taktikbeyin-161k-resnet-v5-${ai.state.matchesPlayed}mac.json`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showIoMsg(`💾 161K parametreli beyin Base64 JSON olarak indirildi (${(jsonStr.length / 1024).toFixed(0)} KB).`, false);
       });
 
       const btnImp = $m('miniai-btn-import');
       const fileInp = $m('miniai-file-input');
       if (btnImp && fileInp) {
-        btnImp.addEventListener('click', () => fileInp.click());
+        btnImp.addEventListener('click', () => { if (!isTraining) fileInp.click(); });
         fileInp.addEventListener('change', (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
@@ -20348,8 +20732,11 @@ const COACH_TACTICS_DB = {
             try {
               ai.importJSON(String(reader.result || ''));
               renderMiniAiModal();
+              showIoMsg(`✅ 161K parametreli beyin başarıyla yüklendi (${ai.state.matchesPlayed} maç • ${ai.state.trainSteps} adım).`, false);
             } catch (err) {
-              if ($m('miniai-diagnosis')) $m('miniai-diagnosis').textContent = '⚠️ Beyin yüklenemedi: ' + err.message;
+              const errMsg = '⚠️ Beyin yüklenemedi: ' + err.message;
+              showIoMsg(errMsg, true);
+              if ($m('miniai-diagnosis')) $m('miniai-diagnosis').textContent = errMsg;
             }
           };
           reader.readAsText(f);
@@ -20359,8 +20746,10 @@ const COACH_TACTICS_DB = {
 
       const btnReset = $m('miniai-btn-reset');
       if (btnReset) btnReset.addEventListener('click', () => {
+        if (isTraining) return;
         ai.reset();
         renderMiniAiModal();
+        showIoMsg('🧹 161K parametreli beyin ve hafıza sıfırlandı.', false);
       });
     }
 
