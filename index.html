@@ -359,10 +359,77 @@
       background: var(--bg-elevated);
       color: var(--text-secondary);
     }
-    .pos-GK { color: #fde68a; background: rgba(245,158,11,0.16); }
-    .pos-DEF { color: #7dd3fc; background: rgba(56,189,248,0.16); }
-    .pos-MID { color: #6ee7b7; background: rgba(16,185,129,0.16); }
-    .pos-FWD { color: #fca5a5; background: rgba(239,68,68,0.16); }
+    .pos-GK, .pos-gk { color: #fde68a; background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.4); }
+    .pos-DEF, .pos-def { color: #7dd3fc; background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.4); }
+    .pos-MID, .pos-mid { color: #6ee7b7; background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.4); }
+    .pos-FWD, .pos-fwd { color: #fca5a5; background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.4); }
+    .pos-select {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 4px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      outline: none;
+      min-width: 52px;
+      text-align: center;
+      appearance: auto;
+    }
+    .pos-select option { background: #0f172a; color: #f8fafc; font-weight: 600; }
+    .pos-editor-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pos-editor-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 10px;
+    }
+    @media (max-width: 820px) { .pos-editor-grid { grid-template-columns: 1fr; } }
+    .pos-editor-list {
+      max-height: 350px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 4px;
+    }
+    .pos-editor-row {
+      display: grid;
+      grid-template-columns: 30px 1fr 34px 58px 30px;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .pos-editor-row.swap-active {
+      border-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.14);
+    }
+    .pos-swap-btn {
+      padding: 3px 6px;
+      font-size: 12px;
+      line-height: 1;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .pos-swap-btn.active {
+      background: var(--accent-amber);
+      color: #0f172a;
+      border-color: var(--accent-amber);
+      font-weight: 700;
+    }
 
     .lobby-footer {
       display: flex;
@@ -1602,6 +1669,19 @@
     #screen-halisaha .hs-pos-tag.mid { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
     #screen-halisaha .hs-pos-tag.wng { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
     #screen-halisaha .hs-pos-tag.fwd { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
+    #screen-halisaha .hs-pos-inline {
+      font-size: 10.5px; font-weight: 800; text-align: center;
+      padding: 3px 4px; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(56, 189, 248, 0.16); color: #7dd3fc;
+      cursor: pointer; outline: none; min-width: 52px;
+    }
+    #screen-halisaha .hs-pos-inline option { background: #0f172a; color: #f8fafc; font-weight: 700; }
+    #screen-halisaha .hs-pos-inline.gk { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+    #screen-halisaha .hs-pos-inline.def { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); }
+    #screen-halisaha .hs-pos-inline.mid { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+    #screen-halisaha .hs-pos-inline.wng { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.45); }
+    #screen-halisaha .hs-pos-inline.fwd { background: rgba(244, 63, 94, 0.22); color: #fda4af; border-color: rgba(244, 63, 94, 0.45); }
 
     #screen-halisaha .hs-p-name { font-weight: 700; font-size: 13px; }
     #screen-halisaha .hs-p-sub { font-size: 11px; color: var(--hs-muted); }
@@ -2291,6 +2371,7 @@
         <div class="tab-bar" role="tablist">
           <button type="button" class="tab-btn active" data-lobby-tab="teams">2. Hazır Kulüpler (7)</button>
           <button type="button" class="tab-btn" data-lobby-tab="draft">100M € PvP Draft Kadrosu</button>
+          <button type="button" class="tab-btn" data-lobby-tab="positions">🧩 Kadro &amp; Mevki Ata</button>
         </div>
 
         <!-- Sekme 1: Hazır Kulüpler -->
@@ -2329,6 +2410,33 @@
             <div>
               <span class="field-label">Seçilen Kadron (11 İlk On Bir + 5 Yedek)</span>
               <div id="draft-selected-list" class="draft-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sekme 3: Kadro & Mevki Ata -->
+        <div id="tab-lobby-positions" class="panel-body hidden">
+          <div class="pos-editor-bar">
+            <div class="inline-row" style="gap:8px; align-items:center;">
+              <select id="pos-editor-team-toggle" style="min-width:190px;">
+                <option value="home">Ev Sahibi (Senin Takımın)</option>
+                <option value="away">Deplasman (Rakip Takım)</option>
+              </select>
+              <span id="pos-editor-club-badge" class="badge badge-sky">Fenerbahçe</span>
+            </div>
+            <button type="button" id="btn-pos-editor-reset" class="btn-danger">♻️ Varsayılana Sıfırla</button>
+          </div>
+          <div id="pos-editor-hint" style="font-size:11.5px; color:var(--text-secondary); margin-bottom:8px;">
+            Her oyuncunun mevkisini listeden seçebilir veya <strong>⇄</strong> butonuna tıklayarak İlk 11 / Yedek arası yer değiştirebilirsin.
+          </div>
+          <div class="pos-editor-grid">
+            <div>
+              <span class="field-label">İlk 11 (Sahada Başlayacaklar)</span>
+              <div id="pos-editor-starters" class="pos-editor-list"></div>
+            </div>
+            <div>
+              <span class="field-label">Yedekler</span>
+              <div id="pos-editor-bench" class="pos-editor-list"></div>
             </div>
           </div>
         </div>
@@ -7167,10 +7275,38 @@ const COACH_TACTICS_DB = {
         const customAtt = team.tactics.custom?.slotCoords;
         const customDef = team.tactics.custom?.defSlotCoords;
         const baseSlots = FORMATIONS[team.tactics.formation].positions;
+        const POS_COORDS = {
+          GK:  { x: 6,  y: 34, flank: true },
+          LB:  { x: 24, y: 10, flank: true },
+          CB:  { x: 20, y: 34, flank: false },
+          RB:  { x: 24, y: 58, flank: true },
+          CDM: { x: 38, y: 34, flank: false },
+          CM:  { x: 50, y: 34, flank: false },
+          CAM: { x: 63, y: 34, flank: false },
+          LW:  { x: 72, y: 12, flank: true },
+          RW:  { x: 72, y: 56, flank: true },
+          ST:  { x: 80, y: 34, flank: false }
+        };
 
         team.players.forEach((p, i) => {
-          const attSrc = (customAtt && customAtt[i]) ? customAtt[i] : baseSlots[i % baseSlots.length];
-          const defSrc = (customDef && customDef[i]) ? customDef[i] : attSrc;
+          const baseSlot = baseSlots[i % baseSlots.length];
+          const hasCustomAtt = Boolean(customAtt && customAtt[i]);
+          const hasCustomDef = Boolean(customDef && customDef[i]);
+          let attSrc = hasCustomAtt ? { ...customAtt[i] } : { ...baseSlot };
+          let defSrc = hasCustomDef ? { ...customDef[i] } : { ...attSrc };
+
+          const posTarget = POS_COORDS[p.pos];
+          if (posTarget && (p.customPosAssigned || (!hasCustomAtt && p.pos !== baseSlot.pos))) {
+            const blendY = posTarget.flank
+              ? (p.pos === 'GK' ? posTarget.y : posTarget.y * 0.85 + baseSlot.y * 0.15)
+              : (posTarget.y * 0.55 + baseSlot.y * 0.45);
+            const targetX = p.pos === 'GK' ? posTarget.x : (posTarget.x * 0.88 + baseSlot.x * 0.12);
+            attSrc = { x: targetX, y: blendY };
+            if (!hasCustomDef || p.customPosAssigned) {
+              const defShift = p.pos === 'GK' ? 0 : (p.pos === 'ST' ? -8 : -4);
+              defSrc = { x: clamp(targetX + defShift, 6, PITCH_W - 8), y: blendY };
+            }
+          }
 
           const ax = clamp(attSrc.x, 4, PITCH_W - 4);
           const ay = clamp(attSrc.y, 4, PITCH_H - 4);
@@ -7181,6 +7317,29 @@ const COACH_TACTICS_DB = {
           p.defCoords = teamIdx === 0 ? { x: dx, y: dy } : { x: PITCH_W - dx, y: PITCH_H - dy };
           p.roleCoords = { ...p.attCoords };
         });
+      }
+
+      setPlayerPosition(teamIdx, playerId, newPos) {
+        const VALID_POS = ['GK', 'CB', 'LB', 'RB', 'CDM', 'CM', 'CAM', 'LW', 'RW', 'ST'];
+        const team = this.teams[teamIdx];
+        if (!team || !VALID_POS.includes(newPos)) return { ok: false, reason: 'Geçersiz mevki.' };
+        const p = team.players.find((pl) => pl.id === playerId) || team.bench.find((pl) => pl.id === playerId);
+        if (!p) return { ok: false, reason: 'Oyuncu bulunamadı.' };
+        if (p.pos === newPos && p.customPosAssigned) return { ok: true, pos: newPos, roleCoords: { ...p.roleCoords } };
+
+        p.pos = newPos;
+        p.customPosAssigned = true;
+        if (p.onPitch && p.slotIndex >= 0 && team.tactics.custom) {
+          if (team.tactics.custom.slotCoords && team.tactics.custom.slotCoords[p.slotIndex]) {
+            delete team.tactics.custom.slotCoords[p.slotIndex];
+          }
+          if (team.tactics.custom.defSlotCoords && team.tactics.custom.defSlotCoords[p.slotIndex]) {
+            delete team.tactics.custom.defSlotCoords[p.slotIndex];
+          }
+        }
+        this._recomputeRoleCoords(teamIdx);
+        this._emitEvent('tactic', teamIdx, `🧩 Mevki Değişikliği: #${p.num} ${p.name} artık ${newPos} mevkisinde!`);
+        return { ok: true, pos: p.pos, roleCoords: { ...p.roleCoords } };
       }
 
       _allOnPitch() {
@@ -10637,8 +10796,88 @@ const COACH_TACTICS_DB = {
       replaySpeed: 1,
       subModalOutId: null,
       subModalInId: null,
-      subWasPausedBefore: false
+      subWasPausedBefore: false,
+      customLineups: (() => {
+        try {
+          const raw = localStorage.getItem('taktikpro_custom_lineups_v1');
+          return raw ? JSON.parse(raw) : {};
+        } catch (_) { return {}; }
+      })(),
+      posEditorSide: 'home',
+      posEditorSwapIdx: null
     };
+
+    const VALID_POSITIONS_11V11 = ['GK', 'CB', 'LB', 'RB', 'CDM', 'CM', 'CAM', 'LW', 'RW', 'ST'];
+
+    function saveCustomLineups() {
+      try {
+        localStorage.setItem('taktikpro_custom_lineups_v1', JSON.stringify(appState.customLineups || {}));
+      } catch (_) {}
+    }
+
+    function applyCustomLineupToClub(club) {
+      if (!club || !Array.isArray(club.players)) return club;
+      const clonedPlayers = club.players.map((p) => ({ ...p, stats: p.stats ? { ...p.stats } : undefined }));
+      const saved = appState.customLineups && appState.customLineups[club.id];
+      if (!Array.isArray(saved) || saved.length === 0) {
+        return { ...club, players: clonedPlayers };
+      }
+      const byId = new Map(clonedPlayers.map((p) => [p.id, p]));
+      const ordered = [];
+      saved.forEach((entry) => {
+        const pl = byId.get(entry.id);
+        if (pl) {
+          if (entry.pos && VALID_POSITIONS_11V11.includes(entry.pos)) pl.pos = entry.pos;
+          ordered.push(pl);
+          byId.delete(entry.id);
+        }
+      });
+      byId.forEach((pl) => ordered.push(pl));
+      return { ...club, players: ordered };
+    }
+
+    function getPosEditorClubRaw() {
+      if (appState.posEditorSide === 'away') {
+        if (appState.mode !== 'ai' && appState.remoteClub) return appState.remoteClub;
+        return CLUBS.find((c) => c.id === appState.opponentClubId) || CLUBS[1];
+      }
+      return getMyClub();
+    }
+
+    function ensureCustomLineupEntry(club) {
+      const applied = applyCustomLineupToClub(club);
+      appState.customLineups[club.id] = applied.players.map((p) => ({ id: p.id, pos: p.pos }));
+      return appState.customLineups[club.id];
+    }
+
+    function renderLobbyPositionsEditor() {
+      const startersEl = $('pos-editor-starters');
+      const benchEl = $('pos-editor-bench');
+      if (!startersEl || !benchEl) return;
+      const rawClub = getPosEditorClubRaw();
+      const club = applyCustomLineupToClub(rawClub);
+      const badge = $('pos-editor-club-badge');
+      if (badge) badge.textContent = `${club.name} (${club.short})`;
+      const toggle = $('pos-editor-team-toggle');
+      if (toggle && toggle.value !== appState.posEditorSide) toggle.value = appState.posEditorSide;
+
+      const buildRow = (p, idx) => {
+        const cat = posCategory(p.pos).toLowerCase();
+        const ovr = p.rating || p.ovr || (p.stats ? Math.round((p.stats.pac + p.stats.sho + p.stats.pas + p.stats.dri + p.stats.def + p.stats.phy) / 6) : 75);
+        const isSwapSel = appState.posEditorSwapIdx === idx;
+        const opts = VALID_POSITIONS_11V11.map((pos) => `<option value="${pos}"${p.pos === pos ? ' selected' : ''}>${pos}</option>`).join('');
+        return `<div class="pos-editor-row${isSwapSel ? ' swap-active' : ''}" data-editor-idx="${idx}">
+          <span class="tabular" style="font-weight:700; color:var(--text-secondary);">#${p.num}</span>
+          <span style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</span>
+          <span class="tabular" style="font-weight:700; color:var(--accent-emerald); text-align:right;">${ovr}</span>
+          <select class="pos-select pos-${cat}" data-editor-pos-idx="${idx}" aria-label="Mevki">${opts}</select>
+          <button type="button" class="pos-swap-btn${isSwapSel ? ' active' : ''}" data-editor-swap-idx="${idx}" title="Yer Değiştir">⇄</button>
+        </div>`;
+      };
+
+      startersEl.innerHTML = club.players.slice(0, 11).map((p, idx) => buildRow(p, idx)).join('');
+      benchEl.innerHTML = club.players.slice(11).map((p, i) => buildRow(p, i + 11)).join('');
+    }
 
     const $ = (id) => document.getElementById(id);
 
@@ -10722,6 +10961,8 @@ const COACH_TACTICS_DB = {
           appState.selectedClubId = club.id;
           renderLobbyClubs();
           updateLobbySummary();
+          appState.posEditorSwapIdx = null;
+          renderLobbyPositionsEditor();
           syncLobbyOverNet();
         });
         container.appendChild(btn);
@@ -10880,6 +11121,7 @@ const COACH_TACTICS_DB = {
     net.onMessage((type, payload) => {
       if (type === 'LOBBY_SYNC' && payload.club) {
         appState.remoteClub = payload.club;
+        renderLobbyPositionsEditor();
         showToast(`Rakip takım seçti: ${payload.club.name}`);
       } else if (type === 'MATCH_START' && appState.mode === 'join') {
         startMatchAsGuest(payload.homeClub, payload.awayClub);
@@ -10889,6 +11131,11 @@ const COACH_TACTICS_DB = {
         handleMatchEvent(payload);
       } else if (type === 'TACTIC_UPDATE' && appState.mode === 'host' && engine) {
         engine.setTactics(1, payload);
+      } else if (type === 'POS_UPDATE' && engine && payload && payload.playerId && payload.newPos) {
+        const targetTeamIdx = appState.mode === 'host' ? 1 : (Number.isInteger(payload.teamIdx) ? payload.teamIdx : 0);
+        engine.setPlayerPosition(targetTeamIdx, payload.playerId, payload.newPos);
+        _lastSquadSig = '';
+        renderSquadPanel(true);
       } else if (type === 'SUB_REQUEST' && appState.mode === 'host' && engine) {
         engine.makeSubstitution(1, payload.outId, payload.inId);
       } else if (type === 'SHOUT' && appState.mode === 'host' && engine) {
@@ -10908,14 +11155,14 @@ const COACH_TACTICS_DB = {
           showToast('Önce rakibinizle WebRTC bağlantısı kurun!', 'warn');
           return;
         }
-        const homeClub = getMyClub();
-        const awayClub = appState.remoteClub || CLUBS[1];
+        const homeClub = applyCustomLineupToClub(getMyClub());
+        const awayClub = applyCustomLineupToClub(appState.remoteClub || CLUBS[1]);
         appState.myTeamIdx = 0;
         net.send('MATCH_START', { homeClub, awayClub });
         launchMatchScreen(homeClub, awayClub, false);
       } else if (appState.mode === 'ai') {
-        const homeClub = getMyClub();
-        const awayClub = CLUBS.find((c) => c.id === appState.opponentClubId) || CLUBS[1];
+        const homeClub = applyCustomLineupToClub(getMyClub());
+        const awayClub = applyCustomLineupToClub(CLUBS.find((c) => c.id === appState.opponentClubId) || CLUBS[1]);
         appState.myTeamIdx = 0;
         launchMatchScreen(homeClub, awayClub, false);
       }
@@ -11217,6 +11464,10 @@ const COACH_TACTICS_DB = {
       if (_squadDelegationBound) return;
       _squadDelegationBound = true;
       $('squad-starters-list').addEventListener('click', (e) => {
+        if (e.target.closest('.pos-select')) {
+          e.stopPropagation();
+          return;
+        }
         const row = e.target.closest('.player-row[data-pid]');
         if (!row || !engine) return;
         const pid = row.dataset.pid;
@@ -11227,6 +11478,20 @@ const COACH_TACTICS_DB = {
         appState.selectedOutPlayerId = appState.selectedOutPlayerId === p.id ? null : p.id;
         _lastSquadSig = '';
         renderSquadPanel();
+      });
+      $('squad-starters-list').addEventListener('change', (e) => {
+        const sel = e.target.closest('.pos-select[data-pos-pid]');
+        if (!sel || !engine) return;
+        e.stopPropagation();
+        const pid = sel.dataset.posPid;
+        const newPos = sel.value;
+        sound.uiClick();
+        engine.setPlayerPosition(appState.myTeamIdx, pid, newPos);
+        if (net.isConnected()) {
+          net.send('POS_UPDATE', { teamIdx: appState.myTeamIdx, playerId: pid, newPos });
+        }
+        _lastSquadSig = '';
+        renderSquadPanel(true);
       });
       $('squad-bench-list').addEventListener('click', (e) => {
         const row = e.target.closest('.player-row[data-pid]');
@@ -11261,8 +11526,8 @@ const COACH_TACTICS_DB = {
       const team = engine.teams[appState.myTeamIdx];
       $('subs-remaining-badge').textContent = `Değişiklik: ${team.subsUsed}/5`;
 
-      const sig = team.players.map((p) => `${p.id}:${p.goals}:${p.yellowCards}:${p.redCard ? 1 : 0}`).join('|')
-        + '||' + team.bench.map((p) => `${p.id}:${p.subbedOut ? 1 : 0}`).join('|')
+      const sig = team.players.map((p) => `${p.id}:${p.pos}:${p.goals}:${p.yellowCards}:${p.redCard ? 1 : 0}`).join('|')
+        + '||' + team.bench.map((p) => `${p.id}:${p.pos}:${p.subbedOut ? 1 : 0}`).join('|')
         + '||' + (appState.selectedOutPlayerId || '');
 
       const startersEl = $('squad-starters-list');
@@ -11288,10 +11553,11 @@ const COACH_TACTICS_DB = {
       _lastSquadSig = sig;
 
       startersEl.innerHTML = team.players.map((p) => {
-        const cat = posCategory(p.pos);
+        const cat = posCategory(p.pos).toLowerCase();
         const stCls = p.stamina > 60 ? '' : (p.stamina > 35 ? ' mid' : ' low');
+        const posOpts = VALID_POSITIONS_11V11.map((pos) => `<option value="${pos}"${p.pos === pos ? ' selected' : ''}>${pos}</option>`).join('');
         return `<div class="player-row${appState.selectedOutPlayerId === p.id ? ' selected' : ''}" data-pid="${p.id}">
-          <span class="pos-tag pos-${cat}">${p.pos}</span>
+          <select class="pos-select pos-${cat}" data-pos-pid="${p.id}" aria-label="Mevki">${posOpts}</select>
           <div>
             <div style="font-weight:600; font-size:12px;">${p.num}. ${p.name} ${p.goals > 0 ? '⚽'.repeat(p.goals) : ''} ${p.yellowCards > 0 ? '🟨' : ''} ${p.redCard ? '🟥' : ''}</div>
             <div class="stamina-bar"><div class="stamina-fill${stCls}" style="width:${Math.round(p.stamina)}%"></div></div>
@@ -14085,6 +14351,8 @@ const COACH_TACTICS_DB = {
 
       $('solo-opponent-select').addEventListener('change', (e) => {
         appState.opponentClubId = e.target.value;
+        appState.posEditorSwapIdx = null;
+        renderLobbyPositionsEditor();
       });
 
       // WebRTC sekmeleri
@@ -14108,8 +14376,79 @@ const COACH_TACTICS_DB = {
           const t = btn.dataset.lobbyTab;
           $('tab-lobby-teams').classList.toggle('hidden', t !== 'teams');
           $('tab-lobby-draft').classList.toggle('hidden', t !== 'draft');
+          if ($('tab-lobby-positions')) $('tab-lobby-positions').classList.toggle('hidden', t !== 'positions');
+          if (t === 'positions') renderLobbyPositionsEditor();
         });
       });
+
+      // Kadro & Mevki Ata sekmesi kontrolleri
+      if ($('pos-editor-team-toggle')) {
+        $('pos-editor-team-toggle').addEventListener('change', (e) => {
+          sound.uiClick();
+          appState.posEditorSide = e.target.value === 'away' ? 'away' : 'home';
+          appState.posEditorSwapIdx = null;
+          renderLobbyPositionsEditor();
+        });
+      }
+      if ($('btn-pos-editor-reset')) {
+        $('btn-pos-editor-reset').addEventListener('click', () => {
+          sound.uiClick();
+          const rawClub = getPosEditorClubRaw();
+          if (appState.customLineups && appState.customLineups[rawClub.id]) {
+            delete appState.customLineups[rawClub.id];
+            saveCustomLineups();
+          }
+          appState.posEditorSwapIdx = null;
+          renderLobbyPositionsEditor();
+          showToast(`${rawClub.name} kadro ve mevkileri varsayılana sıfırlandı.`);
+        });
+      }
+      if ($('tab-lobby-positions')) {
+        $('tab-lobby-positions').addEventListener('change', (e) => {
+          const sel = e.target.closest('select[data-editor-pos-idx]');
+          if (!sel) return;
+          const idx = Number(sel.dataset.editorPosIdx);
+          const newPos = sel.value;
+          if (!VALID_POSITIONS_11V11.includes(newPos)) return;
+          sound.uiClick();
+          const rawClub = getPosEditorClubRaw();
+          const entry = ensureCustomLineupEntry(rawClub);
+          if (entry[idx]) {
+            entry[idx].pos = newPos;
+            saveCustomLineups();
+            renderLobbyPositionsEditor();
+            if (appState.posEditorSide === 'home') syncLobbyOverNet();
+          }
+        });
+        $('tab-lobby-positions').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-editor-swap-idx]');
+          if (!btn) return;
+          sound.uiClick();
+          const idx = Number(btn.dataset.editorSwapIdx);
+          if (appState.posEditorSwapIdx === null) {
+            appState.posEditorSwapIdx = idx;
+            renderLobbyPositionsEditor();
+          } else if (appState.posEditorSwapIdx === idx) {
+            appState.posEditorSwapIdx = null;
+            renderLobbyPositionsEditor();
+          } else {
+            const rawClub = getPosEditorClubRaw();
+            const entry = ensureCustomLineupEntry(rawClub);
+            const firstIdx = appState.posEditorSwapIdx;
+            if (entry[firstIdx] && entry[idx]) {
+              const tmp = entry[firstIdx];
+              entry[firstIdx] = entry[idx];
+              entry[idx] = tmp;
+              saveCustomLineups();
+              showToast('Oyuncuların kadro yeri değiştirildi!');
+            }
+            appState.posEditorSwapIdx = null;
+            renderLobbyPositionsEditor();
+            if (appState.posEditorSide === 'home') syncLobbyOverNet();
+          }
+        });
+      }
+      renderLobbyPositionsEditor();
 
       // Draft filtreleri & aksiyonları
       document.querySelectorAll('[data-draft-filter]').forEach((btn) => {
@@ -14873,9 +15212,9 @@ const COACH_TACTICS_DB = {
 
       swapPlayerSlots(teamIdx, idxA, idxB) {
         const tm = this.teams[teamIdx];
-        if (!tm || idxA === idxB || idxA <= 0 || idxB <= 0 || idxA >= 7 || idxB >= 7) return false;
+        if (!tm || idxA === idxB || idxA < 0 || idxB < 0 || idxA >= 7 || idxB >= 7) return false;
         const pA = tm.players[idxA], pB = tm.players[idxB];
-        if (!pA || !pB) return false;
+        if (!pA || !pB || pA.pos === 'GK' || pB.pos === 'GK') return false;
         const tmpSlot = pA.slotIndex;
         pA.slotIndex = pB.slotIndex;
         pB.slotIndex = tmpSlot;
@@ -14885,6 +15224,50 @@ const COACH_TACTICS_DB = {
         tm.players[idxA] = pB;
         tm.players[idxB] = pA;
         this._emit('shout', teamIdx, `${tm.short} mevki takası: ${pA.name} ↔ ${pB.name}`);
+        return true;
+      }
+
+      setPlayerPosition(teamIdx, playerIdx, newPos) {
+        const VALID_7V7 = ['GK', 'DEF', 'MID', 'WNG', 'FWD'];
+        const tm = this.teams[teamIdx];
+        if (!tm || !VALID_7V7.includes(newPos)) return false;
+        const p = tm.players[playerIdx];
+        if (!p) return false;
+        const oldPos = p.pos;
+        if (oldPos === newPos) return true;
+
+        if (newPos === 'GK') {
+          const prevGk = tm.players.find((pl, i) => i !== playerIdx && pl.pos === 'GK');
+          if (prevGk) {
+            prevGk.pos = (oldPos && oldPos !== 'GK') ? oldPos : 'DEF';
+            prevGk.customPosAssigned = true;
+            const tmpSlot = prevGk.slotIndex;
+            prevGk.slotIndex = p.slotIndex;
+            p.slotIndex = tmpSlot;
+          }
+          p.pos = 'GK';
+          p.customPosAssigned = true;
+        } else if (oldPos === 'GK') {
+          const replacement = tm.players.find((pl, i) => i !== playerIdx && pl.pos === 'DEF')
+            || tm.players.find((pl, i) => i !== playerIdx);
+          if (replacement) {
+            replacement.pos = 'GK';
+            replacement.customPosAssigned = true;
+            const tmpSlot = replacement.slotIndex;
+            replacement.slotIndex = p.slotIndex;
+            p.slotIndex = tmpSlot;
+          }
+          p.pos = newPos;
+          p.customPosAssigned = true;
+        } else {
+          p.pos = newPos;
+          p.customPosAssigned = true;
+        }
+
+        const homePos = this._slotHome(p, true);
+        p.targetX = homePos.x;
+        p.targetY = homePos.y;
+        this._emit('shout', teamIdx, `🧩 Mevki Değişikliği: #${p.num} ${p.name} artık ${p.pos} mevkisinde!`);
         return true;
       }
 
@@ -14919,11 +15302,20 @@ const COACH_TACTICS_DB = {
         const form = FORMATIONS_7V7[tm.formation] || FORMATIONS_7V7['2-3-1'];
         const c = tm.tactics.custom || {};
         const customArr = hasBall ? (c.slotCoords || c.posIn) : (c.defSlotCoords || c.posOut);
-        const s = (customArr && customArr[p.slotIndex]) || form.slots[p.slotIndex] || form.slots[6];
+        const rawSlot = (customArr && customArr[p.slotIndex]) || form.slots[p.slotIndex] || form.slots[6];
+        let sx = rawSlot.x;
+        let rawY = rawSlot.y;
+        if (p.pos === 'GK') {
+          sx = 3.2;
+          rawY = HALF_H;
+        } else if (p.customPosAssigned || (rawSlot.pos && rawSlot.pos !== p.pos)) {
+          const posXMap = { DEF: 13.0, MID: 24.0, WNG: 24.5, FWD: 35.5 };
+          if (posXMap[p.pos] !== undefined) sx = posXMap[p.pos];
+        }
         const wScale = tm.tactics.width === 0 ? 0.78 : (tm.tactics.width === 2 ? 1.18 : 1.0);
-        const sy = clamp(HALF_H + (s.y - HALF_H) * wScale, 2.2, PITCH_H - 2.2);
+        const sy = p.pos === 'GK' ? HALF_H : clamp(HALF_H + (rawY - HALF_H) * wScale, 2.2, PITCH_H - 2.2);
         return {
-          x: p.team === 0 ? s.x : PITCH_W - s.x,
+          x: p.team === 0 ? sx : PITCH_W - sx,
           y: p.team === 0 ? sy : PITCH_H - sy
         };
       }
@@ -14950,7 +15342,7 @@ const COACH_TACTICS_DB = {
             p.facing = dir === 1 ? 0 : Math.PI;
           });
         }
-        const kicker = this.teams[teamIdx].players[6];
+        const kicker = [...this.teams[teamIdx].players].reverse().find((pl) => pl.pos !== 'GK') || this.teams[teamIdx].players[6];
         kicker.x = HALF_W - (teamIdx === 0 ? 0.6 : -0.6);
         kicker.y = HALF_H;
       }
@@ -16143,12 +16535,14 @@ const COACH_TACTICS_DB = {
         const wrap = $h(`roster-${t}`);
         wrap.innerHTML = tm.players.map((p, idx) => {
           const ovr = calcOvr(p);
-          const posCls = String(p.pos || 'MID').toLowerCase();
+          const selPos = (p.pos === 'WNG') ? 'MID' : (['GK', 'DEF', 'MID', 'FWD'].includes(p.pos) ? p.pos : 'MID');
+          const posCls = selPos.toLowerCase();
           const stLabel = STYLE_PRESETS[p.style]?.label || 'Özel';
+          const posOpts = ['GK', 'DEF', 'MID', 'FWD'].map((pos) => `<option value="${pos}"${selPos === pos ? ' selected' : ''}>${pos}</option>`).join('');
           return `
             <div class="hs-player-card" data-hs-edit-team="${t}" data-hs-edit-idx="${idx}">
               <div class="hs-kit-num tabular" style="background:${p.pos === 'GK' ? '#0284c7' : escHtml(tm.color)}">${Number(p.num) || idx + 1}</div>
-              <span class="hs-pos-tag ${posCls}">${escHtml(p.pos)}</span>
+              <select class="hs-pos-inline ${posCls}" data-hs-pos-team="${t}" data-hs-pos-idx="${idx}" aria-label="Mevki">${posOpts}</select>
               <div>
                 <div class="hs-p-name">${escHtml(p.name)}</div>
                 <div class="hs-p-sub">${escHtml(stLabel)} • HIZ ${p.pac} | ŞUT ${p.sho} | PAS ${p.pas} | DRİ ${p.dri}</div>
@@ -16230,16 +16624,20 @@ const COACH_TACTICS_DB = {
         const stColor = p.stamina > 55 ? '#22c55e' : (p.stamina > 32 ? '#f59e0b' : '#ef4444');
         const selCls = (swapFirstIdx === idx) ? ' swap-selected' : '';
         const gaTxt = (p.goals ? ` ⚽${p.goals}` : '') + (p.assists ? ` 👟${p.assists}` : '');
+        const selPos = (p.pos === 'WNG') ? 'MID' : (['GK', 'DEF', 'MID', 'FWD'].includes(p.pos) ? p.pos : 'MID');
+        const posCls = selPos.toLowerCase();
+        const posOpts = ['GK', 'DEF', 'MID', 'FWD'].map((pos) => `<option value="${pos}"${selPos === pos ? ' selected' : ''}>${pos}</option>`).join('');
+        const isGk = p.pos === 'GK';
         return `
-          <div class="hs-player-card${selCls}" data-hs-swap-idx="${idx}" style="cursor:${idx === 0 ? 'default' : 'pointer'};">
-            <div class="hs-kit-num tabular" style="background:${p.pos === 'GK' ? '#0284c7' : escHtml(tm.color)}">${p.num}</div>
-            <span class="hs-pos-tag ${String(p.pos).toLowerCase()}">${escHtml(p.pos)}</span>
+          <div class="hs-player-card${selCls}" data-hs-swap-idx="${idx}" style="cursor:${isGk ? 'default' : 'pointer'};">
+            <div class="hs-kit-num tabular" style="background:${isGk ? '#0284c7' : escHtml(tm.color)}">${p.num}</div>
+            <select class="hs-pos-inline ${posCls}" data-hs-pos-team="${tIdx}" data-hs-pos-idx="${idx}" aria-label="Mevki">${posOpts}</select>
             <div>
               <div class="hs-p-name">${escHtml(p.name)}${gaTxt}</div>
               <div class="hs-p-sub">Kondisyon: <strong style="color:${stColor}">${Math.round(p.stamina)}%</strong></div>
             </div>
             <span class="hs-p-ovr tabular">${p.rating.toFixed(1)}</span>
-            <span style="font-size:11px; color:var(--hs-muted);">${idx === 0 ? '🧤' : '⇄'}</span>
+            <span style="font-size:11px; color:var(--hs-muted);">${isGk ? '🧤' : '⇄'}</span>
           </div>`;
       }).join('');
     }
@@ -16559,12 +16957,41 @@ const COACH_TACTICS_DB = {
         });
       }
 
-      // Oyuncu kartına tıklama
+      // Oyuncu kartına tıklama ve inline mevki seçimi
       ['roster-0', 'roster-1'].forEach((rid) => {
         $h(rid).addEventListener('click', (e) => {
+          if (e.target.closest('.hs-pos-inline')) {
+            e.stopPropagation();
+            return;
+          }
           const card = e.target.closest('.hs-player-card');
           if (!card) return;
           openPlayerModal(Number(card.dataset.hsEditTeam), Number(card.dataset.hsEditIdx));
+        });
+        $h(rid).addEventListener('change', (e) => {
+          const sel = e.target.closest('.hs-pos-inline');
+          if (!sel) return;
+          e.stopPropagation();
+          const tIdx = Number(sel.dataset.hsPosTeam);
+          const idx = Number(sel.dataset.hsPosIdx);
+          const newPos = sel.value;
+          const tm = teams[tIdx];
+          if (!tm || !tm.players[idx]) return;
+          const p = tm.players[idx];
+          const oldPos = p.pos;
+          if (newPos === 'GK') {
+            const prevGk = tm.players.find((pl, i) => i !== idx && pl.pos === 'GK');
+            if (prevGk) prevGk.pos = (oldPos && oldPos !== 'GK') ? oldPos : 'DEF';
+            p.pos = 'GK';
+          } else if (oldPos === 'GK') {
+            const rep = tm.players.find((pl, i) => i !== idx && pl.pos === 'DEF') || tm.players.find((pl, i) => i !== idx);
+            if (rep) rep.pos = 'GK';
+            p.pos = newPos;
+          } else {
+            p.pos = newPos;
+          }
+          saveState();
+          renderLobby();
         });
       });
 
@@ -16720,12 +17147,17 @@ const COACH_TACTICS_DB = {
         renderLiveSquadPanel();
       });
       $h('live-squad-list').addEventListener('click', (e) => {
+        if (e.target.closest('.hs-pos-inline')) {
+          e.stopPropagation();
+          return;
+        }
         if (!engine) return;
         const card = e.target.closest('[data-hs-swap-idx]');
         if (!card) return;
         const idx = Number(card.dataset.hsSwapIdx);
-        if (idx === 0) { showToast('Kaleci (GK) mevki takasına dahil değildir.'); return; }
         const tIdx = Number($h('squad-team-select').value) || 0;
+        const targetPl = engine.teams[tIdx]?.players[idx];
+        if (targetPl && targetPl.pos === 'GK') { showToast('Kaleci (GK) mevki takasına dahil değildir.'); return; }
         if (swapFirstIdx === null) {
           swapFirstIdx = idx;
           renderLiveSquadPanel();
@@ -16738,6 +17170,21 @@ const COACH_TACTICS_DB = {
           renderLiveSquadPanel();
           showToast('Oyuncuların mevkileri takas edildi!');
         }
+      });
+      $h('live-squad-list').addEventListener('change', (e) => {
+        const sel = e.target.closest('.hs-pos-inline');
+        if (!sel || !engine) return;
+        e.stopPropagation();
+        const tIdx = Number(sel.dataset.hsPosTeam);
+        const idx = Number(sel.dataset.hsPosIdx);
+        const newPos = sel.value;
+        hsSound.click();
+        engine.setPlayerPosition(tIdx, idx, newPos);
+        if (hsNet.isConnected()) {
+          hsNet.send('POS_UPDATE', { teamIdx: tIdx, playerIdx: idx, newPos });
+        }
+        swapFirstIdx = null;
+        renderLiveSquadPanel();
       });
 
       // Canlı taktik değişiklikleri
@@ -17185,6 +17632,10 @@ const COACH_TACTICS_DB = {
           engine.triggerShout(1, payload.shoutType);
         } else if (type === 'SWAP' && hsPvpRole === 'host' && engine) {
           engine.swapPlayerSlots(1, payload.idxA, payload.idxB);
+        } else if (type === 'POS_UPDATE' && engine && payload && payload.newPos) {
+          const tIdx = hsPvpRole === 'host' ? 1 : (Number.isInteger(payload.teamIdx) ? payload.teamIdx : 0);
+          engine.setPlayerPosition(tIdx, Number(payload.playerIdx), payload.newPos);
+          renderLiveSquadPanel();
         } else if (type === 'CHAT' && payload?.text) {
           const log = $h('feed-log');
           if (log) {
