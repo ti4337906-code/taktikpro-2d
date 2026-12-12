@@ -2261,6 +2261,89 @@
     /* === TAKTIKBEYIN MINI-AI v5.0 CSS END === */
 /* === HALISAHA 7V7 v7.2 CSS END === */
 
+
+    /* === GEMINI KOÇ & MAÇ TELEMETRİSİ PANELİ (v9.2) === */
+    .miniai-coach-panel {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.09), rgba(14,165,233,0.07));
+      border: 1px solid rgba(16,185,129,0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .miniai-coach-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .miniai-coach-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ecfdf5;
+      letter-spacing: 0.2px;
+    }
+    .miniai-coach-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .miniai-coach-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.75);
+      border: 1px solid rgba(148,163,184,0.32);
+      color: #cbd5e1;
+    }
+    .miniai-coach-pill.active {
+      background: rgba(16,185,129,0.22);
+      border-color: rgba(16,185,129,0.55);
+      color: #a7f3d0;
+    }
+    .miniai-coach-notes {
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: #d1fae5;
+      background: rgba(6,78,59,0.38);
+      border: 1px solid rgba(16,185,129,0.38);
+      border-left: 3px solid #10b981;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .miniai-coach-notes-tuning {
+      margin-top: 4px;
+      font-size: 10.5px;
+      color: #a7f3d0;
+      opacity: 0.9;
+    }
+    .miniai-coach-autodl {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #d1fae5;
+      cursor: pointer;
+      user-select: none;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(15,23,42,0.52);
+      border: 1px solid rgba(16,185,129,0.28);
+      width: fit-content;
+    }
+    .miniai-coach-autodl input[type="checkbox"] {
+      accent-color: #10b981;
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      cursor: pointer;
+    }
 </style>
 </head>
 <body>
@@ -3003,6 +3086,7 @@
       </div>
       <div class="modal-actions" style="flex-wrap:wrap;">
         <button type="button" id="btn-ft-export-replay" style="border-color:rgba(56,189,248,0.55); color:#bae6fd;">🎬 Maç Kaydını İndir (.json)</button>
+        <button type="button" id="btn-ft-export-telemetry" style="border-color:rgba(16,185,129,0.55); color:#a7f3d0;">📊 Telemetri İndir (.json)</button>
         <button type="button" id="btn-ft-lobby">Lobiye Dön</button>
         <button type="button" id="btn-ft-rematch" class="btn-primary">Rövanş Oyna</button>
       </div>
@@ -3523,7 +3607,8 @@
           <div id="hs-ft-mvp" class="hs-ovr-pill" style="margin:4px auto; font-size:13px; color:#fde68a; border-color:rgba(245,158,11,0.5);"></div>
           <div id="hs-ft-summary" style="text-align:left; background:rgba(6,11,22,0.65); border:1px solid var(--hs-border); border-radius:10px; padding:12px; font-size:12.5px; line-height:1.6;"></div>
         </div>
-        <div class="hs-modal-foot">
+        <div class="hs-modal-foot" style="flex-wrap:wrap;">
+          <button type="button" id="hs-ft-export-telemetry" class="hs-btn" style="border-color:rgba(16,185,129,0.55); color:#a7f3d0;">📊 Telemetri İndir (.json)</button>
           <button type="button" id="hs-ft-main-lobby" class="hs-btn hs-btn-back">← Ana Lobi (11v11)</button>
           <button type="button" id="hs-ft-lobby" class="hs-btn">← 7v7 Kadroya Dön</button>
           <button type="button" id="hs-ft-rematch" class="hs-btn hs-btn-primary">🔄 Rövanş Oyna</button>
@@ -3795,6 +3880,28 @@
         </div>
       </div>
       <div id="miniai-io-msg" class="miniai-io-msg hidden" role="status" aria-live="polite"></div>
+      <div id="miniai-coach-panel" class="miniai-coach-panel">
+        <div class="miniai-coach-head">
+          <span class="miniai-coach-title">🤖 Gemini Koç & Maç Telemetrisi</span>
+          <div class="miniai-coach-meta">
+            <span id="miniai-telemetry-count" class="miniai-coach-pill tabular">Kayıtlı Maç: 0/50 • Toplam 0.0 MB • Son Maç: 0 Frame</span>
+            <span id="miniai-coach-badge" class="miniai-coach-pill">Koç Yaması: Yok</span>
+          </div>
+        </div>
+        <div id="miniai-coach-notes" class="miniai-coach-notes hidden" role="status" aria-live="polite"></div>
+        <label class="miniai-coach-autodl" for="miniai-chk-autodl">
+          <input id="miniai-chk-autodl" type="checkbox" checked />
+          <span>📥 Maç Sonu Otomatik İndir (15 FPS)</span>
+        </label>
+        <div class="miniai-btn-group">
+          <button id="miniai-btn-export-last" type="button" class="miniai-btn" style="border-color:rgba(129,140,248,0.55); color:#c7d2fe;">📊 Son Maçı İndir (.json)</button>
+          <button id="miniai-btn-export-bundle" type="button" class="miniai-btn" style="border-color:rgba(56,189,248,0.5); color:#bae6fd;">📦 Tüm Maçları İndir (.json)</button>
+          <button id="miniai-btn-import-coach" type="button" class="miniai-btn" style="border-color:rgba(16,185,129,0.55); color:#a7f3d0;">⚡ Koç Yaması Yükle (.json)</button>
+          <input id="miniai-coach-file" type="file" accept=".json,application/json" style="display:none;" />
+          <button id="miniai-btn-reset-coach" type="button" class="miniai-btn miniai-btn-danger hidden">🧹 Yamayı Sıfırla</button>
+          <button id="miniai-btn-clear-telemetry" type="button" class="miniai-btn" style="opacity:0.82;">🗑️ Arşivi Temizle</button>
+        </div>
+      </div>
       <details class="miniai-more-train">
         <summary>⚙️ Ek Hızlı Eğitim Paketleri (+10 / +50 / +150)</summary>
         <div class="miniai-btn-group">
@@ -3811,6 +3918,898 @@
 <div id="toast-container"></div>
 
   <script>
+    // --- KARUN SINGH 12x8 EXPECTED THREAT (xT) MODEL ---
+    window.XT_GRID_12x8 = [
+      [0.00638303, 0.00779616, 0.00844854, 0.00977659, 0.01126267, 0.01248344, 0.01473596, 0.01745060, 0.02122129, 0.02756312, 0.03485072, 0.03792590],
+      [0.00750072, 0.00878589, 0.00942382, 0.01059490, 0.01214719, 0.01384540, 0.01611813, 0.01870347, 0.02401521, 0.02953272, 0.04066992, 0.04647721],
+      [0.00887990, 0.00977745, 0.01001304, 0.01110462, 0.01269174, 0.01429128, 0.01685596, 0.01935132, 0.02412240, 0.02855202, 0.05491138, 0.06442595],
+      [0.00941056, 0.01082722, 0.01016549, 0.01132376, 0.01262646, 0.01484598, 0.01689528, 0.01997070, 0.02385149, 0.03511326, 0.10805102, 0.25745362],
+      [0.00941056, 0.01082722, 0.01016549, 0.01132376, 0.01262646, 0.01484598, 0.01689528, 0.01997070, 0.02385149, 0.03511326, 0.10805102, 0.25745362],
+      [0.00887990, 0.00977745, 0.01001304, 0.01110462, 0.01269174, 0.01429128, 0.01685596, 0.01935132, 0.02412240, 0.02855202, 0.05491138, 0.06442595],
+      [0.00750072, 0.00878589, 0.00942382, 0.01059490, 0.01214719, 0.01384540, 0.01611813, 0.01870347, 0.02401521, 0.02953272, 0.04066992, 0.04647721],
+      [0.00638303, 0.00779616, 0.00844854, 0.00977659, 0.01126267, 0.01248344, 0.01473596, 0.01745060, 0.02122129, 0.02756312, 0.03485072, 0.03792590]
+    ];
+    window.getXTValue = function (nx, ny, team) {
+      let x = team === 1 ? (1 - nx) : nx;
+      let y = team === 1 ? (1 - ny) : ny;
+      if (x < 0) x = 0; else if (x > 0.9999) x = 0.9999;
+      if (y < 0) y = 0; else if (y > 0.9999) y = 0.9999;
+      return window.XT_GRID_12x8[(y * 8) | 0][(x * 12) | 0];
+    };
+    // =========================================================================
+    // LLM-IN-THE-LOOP MATCH TELEMETRY RECORDER & GEMINI COACH PATCH (v9.2)
+    // =========================================================================
+    (function initTelemetryAndCoachPatch() {
+      const MAX_ARCHIVE = 50;
+      const FRAME_FIELDS = [
+        'min', 'bx', 'by', 'bz', 'bvx', 'bvy', 'ownerTeam', 'ownerSlot',
+        'p0... (x,y,stam)', 'p1... (x,y,stam)'
+      ];
+      const IDB_NAME = 'taktikpro_telemetry_db';
+      const IDB_STORE = 'matches';
+      const COACH_LS_KEY = 'taktikpro_coach_patch_v1';
+      const AUTODL_LS_KEY = 'taktikpro_telemetry_autodl';
+
+      function loadAutoDownloadPref() {
+        try {
+          if (typeof localStorage !== 'undefined') {
+            const v = localStorage.getItem(AUTODL_LS_KEY);
+            if (v === 'false' || v === '0') return false;
+          }
+        } catch (_) {}
+        return true;
+      }
+
+      const r1 = (v) => Math.round((Number(v) || 0) * 10) / 10;
+      const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
+      const r3 = (v) => Math.round((Number(v) || 0) * 1000) / 1000;
+      const cl = (v, lo, hi) => (v < lo ? lo : (v > hi ? hi : v));
+
+      function fmtBytes(bytes) {
+        if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        return (bytes / 1024).toFixed(1) + ' KB';
+      }
+
+      function notifyToast(msg, type) {
+        try {
+          if (typeof window.showToast === 'function') {
+            window.showToast(msg, type || 'ok');
+            return;
+          }
+          const box = typeof document !== 'undefined' ? document.getElementById('toast-container') : null;
+          if (box) {
+            const el = document.createElement('div');
+            el.className = 'toast' + (type === 'warn' ? ' warn' : (type === 'error' ? ' error' : ''));
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => { el.remove(); }, 3200);
+          }
+        } catch (_) {}
+      }
+
+      function snapshotTactics(tac, formationFallback) {
+        if (!tac) return null;
+        return {
+          formation: tac.formation || formationFallback || null,
+          mentality: Number(tac.mentality ?? 0),
+          pressing: Number(tac.pressing ?? 1),
+          tempo: Number(tac.tempo ?? 1),
+          passing: Number(tac.passing ?? 1),
+          width: Number(tac.width ?? 1),
+          defLine: Number(tac.defLine ?? 1)
+        };
+      }
+
+      function buildRoster(players) {
+        if (!Array.isArray(players)) return [];
+        const out = new Array(players.length);
+        for (let i = 0; i < players.length; i++) {
+          const p = players[i] || {};
+          out[i] = {
+            slot: i,
+            name: p.name || '',
+            pos: p.pos || '',
+            num: p.num ?? (i + 1),
+            rating: r1(p.rating ?? 6.5),
+            goals: p.goals || 0,
+            assists: p.assists || 0,
+            shots: p.shots || 0,
+            passes: p.passes || 0,
+            tackles: p.tackles || 0,
+            stamina: r1(p.stamina ?? 0)
+          };
+        }
+        return out;
+      }
+
+      function estimateRecordBytes(rec) {
+        if (!rec) return 0;
+        if (typeof rec.byteSize === 'number' && rec.byteSize > 0) return rec.byteSize;
+        const fLen = Array.isArray(rec.frames) ? rec.frames.length : 0;
+        const eLen = Array.isArray(rec.events) ? rec.events.length : 0;
+        const aLen = Array.isArray(rec.aiDecisions) ? rec.aiDecisions.length : 0;
+        const perFrame = rec.mode === '7v7' ? 245 : 370;
+        return fLen * perFrame + eLen * 100 + aLen * 240 + 2800;
+      }
+
+      function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+      function fmtDateTag(withTime) {
+        const d = new Date();
+        const ymd = '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+        return withTime ? (ymd + '-' + pad2(d.getHours()) + pad2(d.getMinutes())) : ymd;
+      }
+
+      function triggerDownload(filename, jsonStr) {
+        if (typeof document === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+          return false;
+        }
+        try {
+          const blob = new Blob([jsonStr], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.click();
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      // --- IndexedDB helper (failsafe in Node / private browsing) ---
+      let _idbPromise = null;
+      function openIDB() {
+        if (_idbPromise) return _idbPromise;
+        if (typeof indexedDB === 'undefined' || !indexedDB || typeof indexedDB.open !== 'function') {
+          return Promise.resolve(null);
+        }
+        _idbPromise = new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = () => {
+              try {
+                const db = req.result;
+                if (!db.objectStoreNames.contains(IDB_STORE)) {
+                  const store = db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+                  store.createIndex('ts', 'ts', { unique: false });
+                }
+              } catch (_) {}
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+        return _idbPromise;
+      }
+
+      function idbPutAndPrune(record) {
+        return openIDB().then((db) => {
+          if (!db) return;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(IDB_STORE, 'readwrite');
+              const store = tx.objectStore(IDB_STORE);
+              store.put(record);
+              const allReq = store.getAll();
+              allReq.onsuccess = () => {
+                try {
+                  const rows = Array.isArray(allReq.result) ? allReq.result : [];
+                  if (rows.length > MAX_ARCHIVE) {
+                    rows.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                    for (let i = MAX_ARCHIVE; i < rows.length; i++) {
+                      if (rows[i] && rows[i].id) store.delete(rows[i].id);
+                    }
+                  }
+                } catch (_) {}
+              };
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+            } catch (_) {
+              resolve();
+            }
+          });
+        }).catch(() => {});
+      }
+
+      function idbGetAll() {
+        return openIDB().then((db) => {
+          if (!db) return null;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(IDB_STORE, 'readonly');
+              const req = tx.objectStore(IDB_STORE).getAll();
+              req.onsuccess = () => {
+                const rows = Array.isArray(req.result) ? req.result : [];
+                rows.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                resolve(rows.slice(0, MAX_ARCHIVE));
+              };
+              req.onerror = () => resolve(null);
+            } catch (_) {
+              resolve(null);
+            }
+          });
+        }).catch(() => null);
+      }
+
+      function idbClearAll() {
+        return openIDB().then((db) => {
+          if (!db) return;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(IDB_STORE, 'readwrite');
+              tx.objectStore(IDB_STORE).clear();
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+            } catch (_) {
+              resolve();
+            }
+          });
+        }).catch(() => {});
+      }
+
+      const _telemetryListeners = [];
+      function emitTelemetryChange() {
+        for (let i = 0; i < _telemetryListeners.length; i++) {
+          try { _telemetryListeners[i](); } catch (_) {}
+        }
+      }
+
+      const MatchTelemetry = {
+        recordHeadless: false,
+        frameStride: 4,
+        autoDownload: loadAutoDownloadPref(),
+        maxArchive: MAX_ARCHIVE,
+        _memArchive: [],
+        _lastMatch: null,
+
+        setAutoDownload(enabled) {
+          this.autoDownload = !!enabled;
+          try {
+            if (typeof localStorage !== 'undefined') {
+              localStorage.setItem(AUTODL_LS_KEY, this.autoDownload ? 'true' : 'false');
+            }
+          } catch (_) {}
+          emitTelemetryChange();
+          return this.autoDownload;
+        },
+
+        onChange(fn) {
+          if (typeof fn === 'function') _telemetryListeners.push(fn);
+        },
+
+        _shouldRecord(eng) {
+          if (!eng) return false;
+          if (eng._recordTelemetry === true) return true;
+          if (eng._recordTelemetry === false) return false;
+          if (eng._headless && !this.recordHeadless) return false;
+          return true;
+        },
+
+        _ensureSession(eng, mode) {
+          if (!this._shouldRecord(eng)) return null;
+          if (eng._telemetry) return eng._telemetry;
+          const mStr = mode === '7v7' ? '7v7' : '11v11';
+          const t0 = eng.teams && eng.teams[0];
+          const stride = Math.max(1, Math.floor(Number(eng._frameStride ?? this.frameStride) || 1));
+          const session = {
+            mode: mStr,
+            startedAt: Date.now(),
+            frameStride: stride,
+            tickCounter: 0,
+            lastRecordedTick: -1,
+            finished: false,
+            userTacticsStart: snapshotTactics(t0 && t0.tactics, t0 && t0.formation),
+            frames: [],
+            events: [],
+            aiDecisions: []
+          };
+          eng._telemetry = session;
+          return session;
+        },
+
+        sampleFrame(eng, mode, evType) {
+          if (!this._shouldRecord(eng)) return;
+          const ses = this._ensureSession(eng, mode);
+          if (!ses || ses.finished) return;
+
+          const tick = eng.tickCount | 0;
+          const isKey = evType === 'shot' || evType === 'goal';
+          if (ses.frames.length > 0 && tick === ses.lastRecordedTick) return;
+          if (!isKey) {
+            const idx = ses.tickCounter++;
+            if (ses.frameStride > 1 && (idx % ses.frameStride) !== 0) return;
+          }
+          ses.lastRecordedTick = tick;
+
+          const b = eng.ball;
+          const t0Players = eng.teams[0].players;
+          const t1Players = eng.teams[1].players;
+          const n0 = t0Players.length;
+          const n1 = t1Players.length;
+          const f = new Array(8 + (n0 + n1) * 3);
+          const ownerId = b ? b.ownerId : null;
+          let ownerTeam = -1;
+          let ownerSlot = -1;
+          let k = 8;
+
+          for (let i = 0; i < n0; i++) {
+            const pl = t0Players[i];
+            if (ownerId != null && pl.id === ownerId) {
+              ownerTeam = 0;
+              ownerSlot = i;
+            }
+            f[k++] = Math.round(pl.x * 10) / 10;
+            f[k++] = Math.round(pl.y * 10) / 10;
+            f[k++] = Math.round(pl.stamina * 10) / 10;
+          }
+          for (let i = 0; i < n1; i++) {
+            const pl = t1Players[i];
+            if (ownerId != null && pl.id === ownerId) {
+              ownerTeam = 1;
+              ownerSlot = i;
+            }
+            f[k++] = Math.round(pl.x * 10) / 10;
+            f[k++] = Math.round(pl.y * 10) / 10;
+            f[k++] = Math.round(pl.stamina * 10) / 10;
+          }
+
+          f[0] = Math.round((eng.minute || 0) * 10) / 10;
+          f[1] = b ? Math.round((b.x || 0) * 10) / 10 : 0;
+          f[2] = b ? Math.round((b.y || 0) * 10) / 10 : 0;
+          f[3] = b ? Math.round((b.z || 0) * 10) / 10 : 0;
+          f[4] = b ? Math.round((b.vx || 0) * 10) / 10 : 0;
+          f[5] = b ? Math.round((b.vy || 0) * 10) / 10 : 0;
+          f[6] = ownerTeam;
+          f[7] = ownerSlot;
+
+          ses.frames.push(f);
+        },
+
+        recordPass(eng, mode, info) {
+          if (!this._shouldRecord(eng)) return;
+          const ses = this._ensureSession(eng, mode);
+          if (!ses || ses.finished || !info) return;
+          ses.events.push({
+            t: 'pass',
+            m: r1(eng.minute),
+            team: info.team,
+            ok: !!info.ok,
+            from: info.from || '',
+            to: info.to || '',
+            x1: r1(info.x1),
+            y1: r1(info.y1),
+            x2: r1(info.x2),
+            y2: r1(info.y2),
+            dXT: r3(info.dXT || 0)
+          });
+        },
+
+        recordCarry(eng, mode, info) {
+          if (!this._shouldRecord(eng)) return;
+          const ses = this._ensureSession(eng, mode);
+          if (!ses || ses.finished || !info) return;
+          ses.events.push({
+            t: 'carry',
+            m: r1(eng.minute),
+            team: info.team,
+            player: info.player || '',
+            x1: r1(info.x1),
+            y1: r1(info.y1),
+            x2: r1(info.x2),
+            y2: r1(info.y2),
+            dXT: r3(info.dXT || 0)
+          });
+        },
+
+        recordShot(eng, mode, info) {
+          if (!this._shouldRecord(eng)) return;
+          const ses = this._ensureSession(eng, mode);
+          if (!ses || ses.finished || !info) return;
+          ses.events.push({
+            t: 'shot',
+            m: r1(eng.minute),
+            x: r1(info.x),
+            y: r1(info.y),
+            xg: r2(info.xg),
+            team: info.team,
+            player: info.player || '',
+            onTarget: !!info.onTarget
+          });
+          this.sampleFrame(eng, mode, 'shot');
+        },
+
+        recordGoal(eng, mode, info) {
+          if (!this._shouldRecord(eng)) return;
+          const ses = this._ensureSession(eng, mode);
+          if (!ses || ses.finished || !info) return;
+          ses.events.push({
+            t: 'goal',
+            m: r1(eng.minute),
+            team: info.team,
+            scorer: info.scorer || '',
+            assist: info.assist || null,
+            og: !!info.og,
+            score: [eng.score[0], eng.score[1]]
+          });
+          this.sampleFrame(eng, mode, 'goal');
+        },
+
+        recordHighXT(eng, mode, team, sx, sy, ex, ey, dXT) {
+          if (!(dXT >= 0.025) || !this._shouldRecord(eng)) return;
+          const ses = this._ensureSession(eng, mode);
+          if (!ses || ses.finished) return;
+          ses.events.push({
+            t: 'highXT',
+            m: r1(eng.minute),
+            team,
+            sx: r1(sx),
+            sy: r1(sy),
+            ex: r1(ex),
+            ey: r1(ey),
+            dXT: r3(dXT)
+          });
+        },
+
+        recordEvent(eng, mode, type, info) {
+          if (!this._shouldRecord(eng)) return;
+          const ses = this._ensureSession(eng, mode);
+          if (!ses || ses.finished) return;
+          const ev = { t: type, m: r1(eng.minute) };
+          if (info && typeof info === 'object') {
+            if (info.team !== undefined) ev.team = info.team;
+            if (info.player !== undefined) ev.player = info.player;
+            if (info.victim !== undefined) ev.victim = info.victim;
+            if (info.out !== undefined) ev.out = info.out;
+            if (info.in !== undefined) ev.in = info.in;
+            if (info.pos !== undefined) ev.pos = info.pos;
+            if (info.card !== undefined) ev.card = info.card;
+            if (info.penalty !== undefined) ev.penalty = !!info.penalty;
+            if (info.x !== undefined) ev.x = r1(info.x);
+            if (info.y !== undefined) ev.y = r1(info.y);
+          }
+          ses.events.push(ev);
+        },
+
+        recordTacticChange(eng, mode, team, changes) {
+          if (!this._shouldRecord(eng)) return;
+          const ses = this._ensureSession(eng, mode);
+          if (!ses || ses.finished) return;
+          ses.events.push({
+            t: 'tactic',
+            m: r1(eng.minute),
+            team,
+            changes
+          });
+        },
+
+        recordAiDecision(eng, mode, res) {
+          if (!this._shouldRecord(eng)) return;
+          const ses = this._ensureSession(eng, mode);
+          if (!ses || ses.finished || !res) return;
+          const tier = res.decisionTier === 'MAJOR_SHIFT' ? 'MAJOR'
+            : (res.decisionTier === 'MICRO_TWEAK' ? 'MICRO' : 'HOLD');
+          const ai = window.TaktikBeyinAI;
+          const sig = ai && ai.lastRewardSignal ? ai.lastRewardSignal : null;
+          const dXT = r3((eng.stats[1].xt || 0) - (eng.stats[0].xt || 0));
+          const reward = sig ? r3(sig.rMacro || 0) : 0;
+          const qMacroSrc = Array.isArray(res.qMacro) ? res.qMacro : (Array.isArray(res.hybridScores) ? res.hybridScores : null);
+          const qMicroSrc = Array.isArray(res.qMicro) ? res.qMicro : null;
+          const qMacro = qMacroSrc ? qMacroSrc.map(r3) : null;
+          const qMicro = qMicroSrc ? qMicroSrc.map(r3) : null;
+          let breakdown = null;
+          if (sig && sig.breakdown && typeof sig.breakdown === 'object') {
+            breakdown = {};
+            const keys = Object.keys(sig.breakdown);
+            for (let i = 0; i < keys.length; i++) {
+              const k = keys[i];
+              breakdown[k] = r3(sig.breakdown[k]);
+            }
+          }
+          ses.aiDecisions.push({
+            m: r1(eng.minute),
+            mode: tier,
+            macroPlan: res.action ?? 0,
+            microAction: res.microAction ?? 0,
+            qMacro,
+            qMicro,
+            dXT,
+            reward,
+            breakdown
+          });
+        },
+
+        finishMatch(eng, mode) {
+          if (!this._shouldRecord(eng)) return null;
+          const ses = this._ensureSession(eng, mode);
+          if (!ses || ses.finished) return null;
+          ses.finished = true;
+
+          const s0 = eng.stats[0] || {};
+          const s1 = eng.stats[1] || {};
+          const pComp0 = s0.passesCompleted ?? s0.passesComp ?? 0;
+          const pComp1 = s1.passesCompleted ?? s1.passesComp ?? 0;
+          const pa0 = (s0.passes || 0) > 0 ? Math.round((pComp0 / s0.passes) * 100) : 0;
+          const pa1 = (s1.passes || 0) > 0 ? Math.round((pComp1 / s1.passes) * 100) : 0;
+          const sot0 = s0.shotsOnTarget ?? s0.onTarget ?? 0;
+          const sot1 = s1.shotsOnTarget ?? s1.onTarget ?? 0;
+          const ai = window.TaktikBeyinAI;
+          const ts = Date.now();
+
+          const summary = {
+            schema: 'taktikpro_telemetry_v2',
+            id: 'tp_' + ts + '_' + Math.floor(Math.random() * 100000),
+            ts,
+            mode: ses.mode,
+            frameFormat: 'flat_v2',
+            fps: Math.round(60 / ses.frameStride),
+            frameStride: ses.frameStride,
+            frameFields: FRAME_FIELDS.slice(),
+            homeName: eng.teams[0].name || eng.teams[0].short || 'EV',
+            awayName: eng.teams[1].name || eng.teams[1].short || 'DEP',
+            score: [eng.score[0], eng.score[1]],
+            stats: {
+              poss: [Math.round(s0.possession ?? 50), Math.round(s1.possession ?? 50)],
+              shots: [s0.shots || 0, s1.shots || 0],
+              sot: [sot0, sot1],
+              xg: [r2(s0.xg || 0), r2(s1.xg || 0)],
+              xt: [r3(s0.xt || 0), r3(s1.xt || 0)],
+              passAcc: [pa0, pa1],
+              tackles: [s0.tackles || 0, s1.tackles || 0],
+              saves: [s0.saves || 0, s1.saves || 0],
+              fouls: [s0.fouls || 0, s1.fouls || 0]
+            },
+            rosters: [
+              buildRoster(eng.teams[0] && eng.teams[0].players),
+              buildRoster(eng.teams[1] && eng.teams[1].players)
+            ],
+            userTacticsStart: ses.userTacticsStart,
+            userTacticsEnd: snapshotTactics(eng.teams[0].tactics, eng.teams[0].formation),
+            aiFinalPlan: ai && ai.matchState ? (ai.matchState.activePlanIdx ?? null) : null,
+            frames: ses.frames,
+            events: ses.events,
+            aiDecisions: ses.aiDecisions
+          };
+
+          summary.byteSize = estimateRecordBytes(summary);
+
+          this._lastMatch = summary;
+          this._memArchive.unshift(summary);
+          if (this._memArchive.length > MAX_ARCHIVE) {
+            this._memArchive.length = MAX_ARCHIVE;
+          }
+          idbPutAndPrune(summary);
+          emitTelemetryChange();
+          const isHeadless = !!(eng && eng._headless) || !!(ai && ai._selfPlayMode);
+          if (!isHeadless && this.autoDownload) {
+            try {
+              this.exportMatchObject(summary, { auto: true });
+            } catch (_) {}
+          }
+          return summary;
+        },
+
+        getArchiveCount() {
+          return this._memArchive.length;
+        },
+
+        getArchiveStats() {
+          const count = this._memArchive.length;
+          let totalBytes = 0;
+          for (let i = 0; i < count; i++) {
+            totalBytes += estimateRecordBytes(this._memArchive[i]);
+          }
+          const last = this.getLastMatch();
+          const lastFrames = last && Array.isArray(last.frames) ? last.frames.length : 0;
+          return {
+            count,
+            maxArchive: MAX_ARCHIVE,
+            totalBytes,
+            totalMB: totalBytes / (1024 * 1024),
+            lastFrames
+          };
+        },
+
+        getLastMatch() {
+          return this._lastMatch || (this._memArchive.length > 0 ? this._memArchive[0] : null);
+        },
+
+        getArchive() {
+          return idbGetAll().then((rows) => {
+            if (rows && rows.length > 0) {
+              this._memArchive = rows.slice(0, MAX_ARCHIVE);
+              if (!this._lastMatch && this._memArchive.length > 0) {
+                this._lastMatch = this._memArchive[0];
+              }
+              emitTelemetryChange();
+            }
+            return this._memArchive.slice();
+          });
+        },
+
+        buildBundle(matches) {
+          const list = Array.isArray(matches) ? matches : this._memArchive.slice();
+          const ai = window.TaktikBeyinAI;
+          const aiMeta = ai && ai.state ? {
+            version: ai.state.version || 'v6.0',
+            matchesPlayed: ai.state.matchesPlayed || 0,
+            trainSteps: ai.state.trainSteps || 0,
+            wins: ai.state.wins || 0,
+            draws: ai.state.draws || 0,
+            losses: ai.state.losses || 0
+          } : null;
+          return {
+            schema: 'taktikpro_telemetry_bundle_v2',
+            exportedAt: new Date().toISOString(),
+            matchCount: list.length,
+            coachPatchActive: !!(window.CoachPatch && window.CoachPatch.isActive()),
+            aiMeta,
+            matches: list
+          };
+        },
+
+        exportMatchObject(record, opts) {
+          if (!record) return null;
+          const jsonStr = JSON.stringify(record);
+          record.byteSize = jsonStr.length;
+          const modeTag = record.mode || '11v11';
+          const fname = `taktikpro-match-${modeTag}-${fmtDateTag(true)}.json`;
+          const ok = triggerDownload(fname, jsonStr);
+          const isAuto = !!(opts && opts.auto);
+          const silent = !!(opts && opts.silent);
+          if (!silent) {
+            const fpsVal = record.fps || Math.round(60 / (record.frameStride || 4));
+            const fCount = Array.isArray(record.frames) ? record.frames.length : 0;
+            if (isAuto) {
+              if (ok) notifyToast(`📥 Maç telemetrisi otomatik indirildi (${fpsVal} FPS • ${fCount} frame)`, 'ok');
+            } else {
+              notifyToast(`📊 Maç telemetrisi indirildi (${fCount} kare, ${fmtBytes(jsonStr.length)}).`, 'ok');
+            }
+          }
+          return { record, filename: fname, byteSize: jsonStr.length, triggered: ok };
+        },
+
+        exportLastMatch() {
+          const rec = this.getLastMatch();
+          if (!rec) {
+            notifyToast('Henüz kaydedilmiş bir maç telemetrisi bulunmuyor.', 'warn');
+            return null;
+          }
+          this.exportMatchObject(rec, { auto: false });
+          return rec;
+        },
+
+        exportAllMatches() {
+          const list = this._memArchive.slice();
+          if (list.length === 0) {
+            notifyToast('Arşivde henüz kayıtlı maç yok — önce en az 1 maç tamamlayın.', 'warn');
+            return null;
+          }
+          const bundle = this.buildBundle(list);
+          const jsonStr = JSON.stringify(bundle);
+          const fname = `taktikpro-telemetry-bundle-${bundle.matchCount}mac-${fmtDateTag(false)}.json`;
+          triggerDownload(fname, jsonStr);
+          notifyToast(`📦 ${bundle.matchCount} maçlık telemetri paketi indirildi (${fmtBytes(jsonStr.length)}).`, 'ok');
+          return bundle;
+        },
+
+        clearArchive() {
+          this._memArchive = [];
+          this._lastMatch = null;
+          idbClearAll();
+          emitTelemetryChange();
+          notifyToast('🗑️ Telemetri arşivi temizlendi.', 'ok');
+        }
+      };
+
+      // Hydrate memory archive from IndexedDB on startup (non-blocking)
+      idbGetAll().then((rows) => {
+        if (rows && rows.length > 0) {
+          MatchTelemetry._memArchive = rows.slice(0, MAX_ARCHIVE);
+          MatchTelemetry._lastMatch = MatchTelemetry._memArchive[0];
+          emitTelemetryChange();
+        }
+      });
+
+      // --- window.CoachPatch (schema: taktikpro_coach_patch_v1) ---
+      const DEFAULT_TUNING = Object.freeze({
+        pressIntensity: 1.0,
+        passRisk: 1.0,
+        shotRange: 1.0,
+        defCompactness: 1.0
+      });
+
+      const _coachListeners = [];
+      function emitCoachChange() {
+        for (let i = 0; i < _coachListeners.length; i++) {
+          try { _coachListeners[i](); } catch (_) {}
+        }
+      }
+
+      function normalizeCoachPatch(raw) {
+        const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (!obj || typeof obj !== 'object' || obj.schema !== 'taktikpro_coach_patch_v1') {
+          throw new Error('Geçersiz şema: "schema": "taktikpro_coach_patch_v1" bekleniyor.');
+        }
+        const macroBias = new Array(8).fill(0);
+        if (Array.isArray(obj.macroBias)) {
+          for (let i = 0; i < 8; i++) {
+            const v = Number(obj.macroBias[i]);
+            macroBias[i] = Number.isFinite(v) ? r3(cl(v, -1.5, 1.5)) : 0;
+          }
+        }
+        const microBias = new Array(6).fill(0);
+        if (Array.isArray(obj.microBias)) {
+          for (let i = 0; i < 6; i++) {
+            const v = Number(obj.microBias[i]);
+            microBias[i] = Number.isFinite(v) ? r3(cl(v, -1.5, 1.5)) : 0;
+          }
+        }
+        const situationalRules = [];
+        if (Array.isArray(obj.situationalRules)) {
+          const lim = Math.min(20, obj.situationalRules.length);
+          for (let i = 0; i < lim; i++) {
+            const rule = obj.situationalRules[i];
+            if (!rule || typeof rule !== 'object') continue;
+            const cleanRule = {
+              bonus: Number.isFinite(Number(rule.bonus)) ? r3(cl(Number(rule.bonus), -1.5, 1.5)) : 0,
+              reason: typeof rule.reason === 'string' ? rule.reason.slice(0, 140) : ''
+            };
+            if (Number.isInteger(rule.boostMacro) && rule.boostMacro >= 0 && rule.boostMacro < 8) {
+              cleanRule.boostMacro = rule.boostMacro;
+            }
+            if (Number.isInteger(rule.boostMicro) && rule.boostMicro >= 0 && rule.boostMicro < 6) {
+              cleanRule.boostMicro = rule.boostMicro;
+            }
+            const numKeys = [
+              'ifUserPressGte', 'ifUserPressLte',
+              'ifUserDefLineGte', 'ifUserDefLineLte',
+              'ifUserMentalityGte', 'ifUserMentalityLte',
+              'ifScoreDiffLte', 'ifScoreDiffGte',
+              'ifMinuteGte', 'ifMinuteLte'
+            ];
+            for (let k = 0; k < numKeys.length; k++) {
+              const nk = numKeys[k];
+              if (rule[nk] !== undefined && Number.isFinite(Number(rule[nk]))) {
+                cleanRule[nk] = Number(rule[nk]);
+              }
+            }
+            if (rule.ifMode === '11v11' || rule.ifMode === '7v7') {
+              cleanRule.ifMode = rule.ifMode;
+            }
+            if (cleanRule.boostMacro !== undefined || cleanRule.boostMicro !== undefined) {
+              situationalRules.push(cleanRule);
+            }
+          }
+        }
+        const et = (obj.engineTuning && typeof obj.engineTuning === 'object') ? obj.engineTuning : {};
+        const clampTune = (v) => (Number.isFinite(Number(v)) ? r3(cl(Number(v), 0.75, 1.25)) : 1.0);
+        const engineTuning = {
+          pressIntensity: clampTune(et.pressIntensity),
+          passRisk: clampTune(et.passRisk),
+          shotRange: clampTune(et.shotRange),
+          defCompactness: clampTune(et.defCompactness)
+        };
+        return {
+          schema: 'taktikpro_coach_patch_v1',
+          version: typeof obj.version === 'string' ? obj.version.slice(0, 24) : '1.0',
+          createdAt: typeof obj.createdAt === 'string' ? obj.createdAt.slice(0, 40) : new Date().toISOString(),
+          coachNotes: typeof obj.coachNotes === 'string' ? obj.coachNotes.trim().slice(0, 1200) : '',
+          macroBias,
+          microBias,
+          situationalRules,
+          engineTuning
+        };
+      }
+
+      let _activePatch = null;
+      try {
+        if (typeof localStorage !== 'undefined' && localStorage) {
+          const saved = localStorage.getItem(COACH_LS_KEY);
+          if (saved) _activePatch = normalizeCoachPatch(saved);
+        }
+      } catch (_) {
+        _activePatch = null;
+      }
+
+      const CoachPatch = {
+        onChange(fn) {
+          if (typeof fn === 'function') _coachListeners.push(fn);
+        },
+
+        isActive() {
+          return _activePatch !== null;
+        },
+
+        getActive() {
+          return _activePatch;
+        },
+
+        getTuning() {
+          return _activePatch ? _activePatch.engineTuning : DEFAULT_TUNING;
+        },
+
+        applyToScores(ctx, qArr, qMicroArr, macroOut) {
+          const p = _activePatch;
+          if (!p) return false;
+          const mb = p.macroBias;
+          const mib = p.microBias;
+          for (let k = 0; k < 8; k++) {
+            const b = mb[k] || 0;
+            if (macroOut) macroOut[k] = b;
+            if (qArr) qArr[k] += b;
+          }
+          for (let m = 0; m < 6; m++) {
+            if (qMicroArr) qMicroArr[m] += (mib[m] || 0);
+          }
+          const rules = p.situationalRules;
+          if (rules && rules.length > 0 && ctx) {
+            const ut = ctx.userTactics || {};
+            const uPress = Number(ut.pressing ?? 1);
+            const uDef = Number(ut.defLine ?? 1);
+            const uMent = Number(ut.mentality ?? 0);
+            const sDiff = (Number(ctx.aiScore) || 0) - (Number(ctx.userScore) || 0);
+            const curMin = Number(ctx.minute) || 0;
+            const mode = ctx.mode === '7v7' ? '7v7' : '11v11';
+            for (let i = 0; i < rules.length; i++) {
+              const r = rules[i];
+              if (r.ifMode !== undefined && r.ifMode !== mode) continue;
+              if (r.ifUserPressGte !== undefined && uPress < r.ifUserPressGte) continue;
+              if (r.ifUserPressLte !== undefined && uPress > r.ifUserPressLte) continue;
+              if (r.ifUserDefLineGte !== undefined && uDef < r.ifUserDefLineGte) continue;
+              if (r.ifUserDefLineLte !== undefined && uDef > r.ifUserDefLineLte) continue;
+              if (r.ifUserMentalityGte !== undefined && uMent < r.ifUserMentalityGte) continue;
+              if (r.ifUserMentalityLte !== undefined && uMent > r.ifUserMentalityLte) continue;
+              if (r.ifScoreDiffLte !== undefined && sDiff > r.ifScoreDiffLte) continue;
+              if (r.ifScoreDiffGte !== undefined && sDiff < r.ifScoreDiffGte) continue;
+              if (r.ifMinuteGte !== undefined && curMin < r.ifMinuteGte) continue;
+              if (r.ifMinuteLte !== undefined && curMin > r.ifMinuteLte) continue;
+              if (r.boostMacro !== undefined) {
+                if (macroOut) macroOut[r.boostMacro] = cl(macroOut[r.boostMacro] + r.bonus, -1.5, 1.5);
+                if (qArr) qArr[r.boostMacro] += r.bonus;
+              }
+              if (r.boostMicro !== undefined && qMicroArr) {
+                qMicroArr[r.boostMicro] += r.bonus;
+              }
+            }
+          }
+          return true;
+        },
+
+        importPatch(raw) {
+          const norm = normalizeCoachPatch(raw);
+          _activePatch = norm;
+          try {
+            if (typeof localStorage !== 'undefined' && localStorage) {
+              localStorage.setItem(COACH_LS_KEY, JSON.stringify(norm));
+            }
+          } catch (_) {}
+          emitCoachChange();
+          notifyToast(`⚡ Gemini Koç Yaması v${norm.version} uygulandı!`, 'ok');
+          return norm;
+        },
+
+        resetPatch() {
+          _activePatch = null;
+          try {
+            if (typeof localStorage !== 'undefined' && localStorage) {
+              localStorage.removeItem(COACH_LS_KEY);
+            }
+          } catch (_) {}
+          emitCoachChange();
+          notifyToast('🧹 Gemini Koç Yaması sıfırlandı.', 'ok');
+        }
+      };
+
+      CoachPatch.importCoachPatch = CoachPatch.importPatch.bind(CoachPatch);
+      CoachPatch.resetCoachPatch = CoachPatch.resetPatch.bind(CoachPatch);
+
+      window.MatchTelemetry = MatchTelemetry;
+      window.CoachPatch = CoachPatch;
+    })();
+
   (() => {
     'use strict';
 
@@ -7189,6 +8188,9 @@ const COACH_TACTICS_DB = {
               redCard: false,
               goals: 0,
               assists: 0,
+              shots: 0,
+              passes: 0,
+              tackles: 0,
               touches: 0,
               passesReceived: 0,
               dribblesWon: 0,
@@ -7244,11 +8246,36 @@ const COACH_TACTICS_DB = {
       _emptyStats() {
         return {
           possTicks: 0, possession: 50,
-          shots: 0, shotsOnTarget: 0, xg: 0,
+          shots: 0, shotsOnTarget: 0, xg: 0, xt: 0, xtNet: 0,
           passes: 0, passesCompleted: 0,
           dribblesAttempted: 0, dribblesWon: 0,
           tackles: 0, corners: 0, throwIns: 0, fouls: 0, saves: 0, offsides: 0
         };
+      }
+
+      _addXT(team, sx, sy, ex, ey) {
+        if (typeof window.getXTValue !== 'function') return 0;
+        const dXT = window.getXTValue(ex / PITCH_W, ey / PITCH_H, team) - window.getXTValue(sx / PITCH_W, sy / PITCH_H, team);
+        if (dXT > 0) this.stats[team].xt += dXT;
+        this.stats[team].xtNet += clamp(dXT, -0.08, 0.25);
+        if (dXT >= 0.025 && window.MatchTelemetry) {
+          window.MatchTelemetry.recordHighXT(this, '11v11', team, sx, sy, ex, ey, dXT);
+        }
+        return dXT;
+      }
+
+      _recordCarryXT(p, minDist = 5.0) {
+        if (!p || this.ball.carryStartX === undefined) return;
+        const dist = Math.hypot(p.x - this.ball.carryStartX, p.y - this.ball.carryStartY);
+        if (dist >= minDist) {
+          const sx = this.ball.carryStartX, sy = this.ball.carryStartY;
+          const dXT = this._addXT(p.team, sx, sy, p.x, p.y) || 0;
+          if (window.MatchTelemetry) {
+            window.MatchTelemetry.recordCarry(this, '11v11', { team: p.team, player: p.name, x1: sx, y1: sy, x2: p.x, y2: p.y, dXT });
+          }
+          this.ball.carryStartX = p.x;
+          this.ball.carryStartY = p.y;
+        }
       }
 
       _emitEvent(type, team, text, extra = {}) {
@@ -7338,6 +8365,9 @@ const COACH_TACTICS_DB = {
           }
         }
         this._recomputeRoleCoords(teamIdx);
+        if (window.MatchTelemetry) {
+          window.MatchTelemetry.recordTacticChange(this, '11v11', teamIdx, { posChange: { player: p.name, pos: newPos } });
+        }
         this._emitEvent('tactic', teamIdx, `🧩 Mevki Değişikliği: #${p.num} ${p.name} artık ${newPos} mevkisinde!`);
         return { ok: true, pos: p.pos, roleCoords: { ...p.roleCoords } };
       }
@@ -7774,6 +8804,15 @@ const COACH_TACTICS_DB = {
           }
         }
         if (needCoords) this._recomputeRoleCoords(teamIdx);
+        if (teamIdx === 0 && this.minute > 0 && window.MatchTelemetry) {
+          const nextSliders = `${tac.mentality}|${tac.pressing}|${tac.tempo}|${tac.passing}|${tac.width}|${tac.defLine}`;
+          if (tac.formation !== prevFormation || nextSliders !== prevSliders) {
+            window.MatchTelemetry.recordTacticChange(this, '11v11', 0, {
+              formation: tac.formation, mentality: tac.mentality, pressing: tac.pressing,
+              tempo: tac.tempo, passing: tac.passing, width: tac.width, defLine: tac.defLine
+            });
+          }
+        }
       }
 
       triggerShout(teamIdx, shoutType) {
@@ -7784,6 +8823,9 @@ const COACH_TACTICS_DB = {
           press: 'Baskıyı Artır!', attack: 'Hücuma Çık!', calm: 'Sakin Ol!',
           wings: 'Kanatları Kullan!', waste: 'Skoru Koru!'
         };
+        if (teamIdx === 0 && window.MatchTelemetry) {
+          window.MatchTelemetry.recordTacticChange(this, '11v11', 0, { shout: shoutType });
+        }
         this._emitEvent('shout', teamIdx, `${team.name} kenardan talimat verdi: "${names[shoutType] || shoutType}"`);
       }
 
@@ -7842,6 +8884,9 @@ const COACH_TACTICS_DB = {
         team.bench.push(outP);
         team.subsUsed += 1;
 
+        if (window.MatchTelemetry) {
+          window.MatchTelemetry.recordEvent(this, '11v11', 'sub', { team: teamIdx, out: outP.name, in: inP.name, pos: inP.pos });
+        }
         this._emitEvent('sub', teamIdx, `Değişiklik (${team.short}): ${outP.name} çıktı, ${inP.name} oyunda.`);
         return { ok: true };
       }
@@ -7890,6 +8935,7 @@ const COACH_TACTICS_DB = {
           this.minute = 90;
           this.ball.ownerId = null;
           this.ball.targetPlayerId = null;
+          if (window.MatchTelemetry) window.MatchTelemetry.finishMatch(this, '11v11');
           this._emitEvent('fulltime', -1, `Maç sona erdi! ${this.teams[0].name} ${this.score[0]} - ${this.score[1]} ${this.teams[1].name}`, { score: [...this.score], stats: JSON.parse(JSON.stringify(this.stats)) });
           return;
         }
@@ -7903,6 +8949,7 @@ const COACH_TACTICS_DB = {
         }
         this._onPitchCache = activeOnPitch;
         this._recordReplayFrame(false);
+        if (window.MatchTelemetry) window.MatchTelemetry.sampleFrame(this, '11v11', null);
         this._allOnPitch().forEach((p) => {
           if (p.pickupLock > 0) p.pickupLock -= DT;
           if (p.decisionCd > 0) p.decisionCd -= DT;
@@ -8001,6 +9048,7 @@ const COACH_TACTICS_DB = {
               baseSlots: formObj.positions
             });
             if (res) {
+              if (window.MatchTelemetry) window.MatchTelemetry.recordAiDecision(this, '11v11', res);
               if (Number.isFinite(res.tacticalFamiliarity)) {
                 this.teams[1].tacticalFamiliarity = clamp(res.tacticalFamiliarity, 35, 100);
               }
@@ -8830,7 +9878,8 @@ const COACH_TACTICS_DB = {
                 this.ball.x - dir * (isLowBlock ? 14 : 7) + defLineBase * dir + effMentality * 2.0 * dir,
                 20, PITCH_W - 20
               );
-              const depthCompact = (dirs.parkBus || isLowBlock) ? 0.52 : 0.60;
+              const _ctDef = (t === 1 && window.CoachPatch) ? window.CoachPatch.getTuning() : null;
+              const depthCompact = ((dirs.parkBus || isLowBlock) ? 0.52 : 0.60) / (_ctDef ? _ctDef.defCompactness : 1);
               tx = defBlockCenterX + (baseCoord.x - formCentX) * depthCompact;
 
               const compactWidth = (dirs.parkBus || isLowBlock) ? 0.50 : (tac.width === 0 ? 0.48 : (tac.width === 2 ? 0.76 : 0.60));
@@ -9031,6 +10080,7 @@ const COACH_TACTICS_DB = {
               p.dribbleDir = bestDrib.angle;
             }
             this._stepDribbleMovement(p, arch);
+            this._recordCarryXT(p, 7.5);
             return;
           }
         }
@@ -9048,10 +10098,11 @@ const COACH_TACTICS_DB = {
 
           const liveDirs = this._evalCustomDirectives(p.team, true, ballProg, nearestOppDist);
 
+          const _ctAtt = (p.team === 1 && window.CoachPatch) ? window.CoachPatch.getTuning() : null;
           // 1. ŞUT UTILITY
           let shootUtil = -1;
           let xg = 0;
-          const maxShotDist = arch.isShooter ? 31 : 25.5;
+          const maxShotDist = (arch.isShooter ? 31 : 25.5) * (_ctAtt ? _ctAtt.shotRange : 1);
           if (distToGoal < maxShotDist && p.pos !== 'CB') {
             const angle = Math.abs(Math.atan2(HALF_H - p.y, oppGoalX - p.x) - (dir === 1 ? 0 : Math.PI));
             const anglePenalty = Math.min(angle, Math.abs(angle - Math.PI * 2));
@@ -9087,7 +10138,7 @@ const COACH_TACTICS_DB = {
 
           // 3. PAS / ARA PAS / MAESTRO / ÇİZİLİ PAS BAĞLANTISI UTILITY
           const bestPass = this._pickBestPass(p, team, dir, liveDirs, arch);
-          let passUtil = bestPass ? bestPass.score : -1;
+          let passUtil = bestPass ? bestPass.score * (_ctAtt ? (0.85 + 0.15 * _ctAtt.passRisk) : 1) : -1;
 
           if (arch.isDribbler) {
             // Driblingciler 1v1'de panikleyip hemen geri pas atmaz! Sadece 2+ kişi sıkıştırırsa pas önceliği artar
@@ -9428,6 +10479,11 @@ const COACH_TACTICS_DB = {
         const speed = clamp(12.2 + d * 0.34 + tac.tempo * 0.85, 13.0, maxPassSpd);
         const ang = Math.atan2(fy - p.y, fx - p.x);
 
+        this._recordCarryXT(p, 5.0);
+        this.ball.passStartX = p.x;
+        this.ball.passStartY = p.y;
+        this.ball.passFromName = p.name;
+        this.ball.passTargetName = target ? target.name : '';
         this.ball.ownerId = null;
         this.ball.targetPlayerId = target.id;
         this.ball.targetTimer = clamp(d / speed + 0.72, 0.95, 2.4);
@@ -9455,6 +10511,7 @@ const COACH_TACTICS_DB = {
           if (this.rng() < giveAndGoProb) p.giveAndGoTimer = passMech.attackPattern === 'third_man' ? 2.5 : 2.2;
         }
         this.stats[p.team].passes++;
+        p.passes = (p.passes || 0) + 1;
         this._emitEvent('kick', p.team, '', { silent: true, power: 0.5 });
       }
 
@@ -9463,6 +10520,11 @@ const COACH_TACTICS_DB = {
         const ang = Math.atan2(target.y - p.y, target.x - p.x);
         const speed = clamp(14.5 + d * 0.40, 15.5, 24.5);
 
+        this._recordCarryXT(p, 5.0);
+        this.ball.passStartX = p.x;
+        this.ball.passStartY = p.y;
+        this.ball.passFromName = p.name;
+        this.ball.passTargetName = target ? target.name : '';
         this.ball.ownerId = null;
         this.ball.targetPlayerId = target.id;
         this.ball.targetTimer = clamp(d / speed + 0.75, 1.0, 2.3);
@@ -9484,6 +10546,7 @@ const COACH_TACTICS_DB = {
         p.pickupLock = 0.48;
         p.decisionCd = 0.52;
         this.stats[p.team].passes++;
+        p.passes = (p.passes || 0) + 1;
         this._emitEvent('cross', p.team, `${p.name} ceza sahasına havadan orta kesti!`, { power: 0.75 });
       }
 
@@ -9537,6 +10600,7 @@ const COACH_TACTICS_DB = {
 
         const st = this.stats[p.team];
         st.shots++;
+        p.shots = (p.shots || 0) + 1;
         st.xg = Math.round((st.xg + xg) * 100) / 100;
         const onTgt = targetY >= GOAL_Y_MIN && targetY <= GOAL_Y_MAX;
         if (onTgt) st.shotsOnTarget++;
@@ -9550,6 +10614,9 @@ const COACH_TACTICS_DB = {
         this.shotMap.push(shotRec);
         this.ball.lastShotRec = shotRec;
         this.momentum = clamp(this.momentum + (p.team === 0 ? 9 : -9), -100, 100);
+        if (window.MatchTelemetry) {
+          window.MatchTelemetry.recordShot(this, '11v11', { x: p.x, y: p.y, xg, team: p.team, player: p.name, onTarget: onTgt });
+        }
 
         this._emitEvent('shot', p.team, `${p.name} ${isPenalty ? 'penaltı noktasından vurdu' : 'kaleyi yokladı'}! (xG: ${xg.toFixed(2)})`, { power: 0.95 });
       }
@@ -9652,6 +10719,9 @@ const COACH_TACTICS_DB = {
                 if (this.rng() < diveProb) {
                   this.stats[defTeamIdx].saves++;
                   defGK.rating = clamp(defGK.rating + 0.35, 5.0, 9.9);
+                  if (window.MatchTelemetry) {
+                    window.MatchTelemetry.recordEvent(this, '11v11', 'save', { team: defTeamIdx, player: defGK.name, x: defGK.x, y: defGK.y });
+                  }
                   this.ball.isShot = false;
                   this.ball.isPass = false;
                   this.ball.targetPlayerId = null;
@@ -9695,6 +10765,14 @@ const COACH_TACTICS_DB = {
             this.kickoffTeam = 1 - scoringTeam;
             this.ball.vx *= 0.18; this.ball.vy *= 0.18;
             this.ball.targetPlayerId = null;
+            if (window.MatchTelemetry) {
+              window.MatchTelemetry.recordGoal(this, '11v11', {
+                team: scoringTeam,
+                scorer: scorer ? scorer.name : '',
+                assist: (assister && assister.team === scoringTeam) ? assister.name : null,
+                og: !!(scorer && scorer.team !== scoringTeam)
+              });
+            }
             this._emitEvent(
               'goal', scoringTeam,
               scorer && scorer.team !== scoringTeam ? `KENDİ KALESİNE! ${scorer.name} (KK) şanssız dokunuş! (${this.score[0]} - ${this.score[1]})` : `GOOOOL! ${scorer ? scorer.name : this.teams[scoringTeam].name} ağları sarstı! (${this.score[0]} - ${this.score[1]})`,
@@ -9703,6 +10781,16 @@ const COACH_TACTICS_DB = {
             return;
           }
 
+          if (this.ball.isPass) {
+            if (window.MatchTelemetry && this.ball.passStartX !== undefined) {
+              window.MatchTelemetry.recordPass(this, '11v11', {
+                team: this.ball.lastTeam, ok: false,
+                from: this.ball.passFromName || '', to: this.ball.passTargetName || '',
+                x1: this.ball.passStartX, y1: this.ball.passStartY, x2: this.ball.x, y2: this.ball.y, dXT: 0
+              });
+            }
+            this.ball.isPass = false;
+          }
           const defendingTeam = this.ball.x <= 0 ? 0 : 1;
           if (this.ball.lastTeam === defendingTeam) {
             const attTeam = 1 - defendingTeam;
@@ -9718,6 +10806,16 @@ const COACH_TACTICS_DB = {
         }
 
         if (this.ball.y <= 0 || this.ball.y >= PITCH_H) {
+          if (this.ball.isPass) {
+            if (window.MatchTelemetry && this.ball.passStartX !== undefined) {
+              window.MatchTelemetry.recordPass(this, '11v11', {
+                team: this.ball.lastTeam, ok: false,
+                from: this.ball.passFromName || '', to: this.ball.passTargetName || '',
+                x1: this.ball.passStartX, y1: this.ball.passStartY, x2: this.ball.x, y2: this.ball.y, dXT: 0
+              });
+            }
+            this.ball.isPass = false;
+          }
           const throwTeam = 1 - this.ball.lastTeam;
           this.stats[throwTeam].throwIns++;
           const ty = this.ball.y <= 0 ? 1.0 : PITCH_H - 1.0;
@@ -9752,6 +10850,9 @@ const COACH_TACTICS_DB = {
                 if (this.rng() < saveProb) {
                   this.stats[p.team].saves++;
                   p.rating = clamp(p.rating + 0.35, 5.0, 9.9);
+                  if (window.MatchTelemetry) {
+                    window.MatchTelemetry.recordEvent(this, '11v11', 'save', { team: p.team, player: p.name, x: p.x, y: p.y });
+                  }
                   this.ball.isShot = false;
                   this.ball.isPass = false;
                   this.ball.targetPlayerId = null;
@@ -9795,7 +10896,17 @@ const COACH_TACTICS_DB = {
               if (this.ball.isCross && this.ball.lastTeam === p.team && p.pos !== 'GK') {
                 const oppGoalX = p.team === 0 ? PITCH_W : 0;
                 if (Math.hypot(oppGoalX - p.x, HALF_H - p.y) < 17) {
-                  if (this.ball.isPass) { this.stats[p.team].passesCompleted++; p.passesReceived++; this.ball.isPass = false; }
+                  if (this.ball.isPass) {
+                    this.stats[p.team].passesCompleted++; p.passesReceived++;
+                    const dXTc = this.ball.passStartX !== undefined ? (this._addXT(p.team, this.ball.passStartX, this.ball.passStartY, p.x, p.y) || 0) : 0;
+                    if (window.MatchTelemetry && this.ball.passStartX !== undefined) {
+                      window.MatchTelemetry.recordPass(this, '11v11', {
+                        team: p.team, ok: true, from: this.ball.passFromName || '', to: p.name,
+                        x1: this.ball.passStartX, y1: this.ball.passStartY, x2: p.x, y2: p.y, dXT: dXTc
+                      });
+                    }
+                    this.ball.isPass = false;
+                  }
                   p.touches++;
                   const targetManBonus = (p.pos === 'ST' && p.stats.phy >= 83) ? 0.08 : 0;
                   this._executeShot(p, oppGoalX, clamp(0.28 + (p.stats.phy - 75) * 0.005 + targetManBonus, 0.14, 0.52), false);
@@ -9806,10 +10917,29 @@ const COACH_TACTICS_DB = {
               if (this.ball.isPass && this.ball.lastTeam === p.team && this.ball.lastTouchId !== p.id) {
                 this.stats[p.team].passesCompleted++;
                 p.passesReceived++;
+                const dXTp = this.ball.passStartX !== undefined ? (this._addXT(p.team, this.ball.passStartX, this.ball.passStartY, p.x, p.y) || 0) : 0;
+                if (window.MatchTelemetry && this.ball.passStartX !== undefined) {
+                  window.MatchTelemetry.recordPass(this, '11v11', {
+                    team: p.team, ok: true, from: this.ball.passFromName || '', to: p.name,
+                    x1: this.ball.passStartX, y1: this.ball.passStartY, x2: p.x, y2: p.y, dXT: dXTp
+                  });
+                }
+              } else if (this.ball.isPass && this.ball.lastTeam !== p.team) {
+                if (window.MatchTelemetry) {
+                  if (this.ball.passStartX !== undefined) {
+                    window.MatchTelemetry.recordPass(this, '11v11', {
+                      team: this.ball.lastTeam, ok: false, from: this.ball.passFromName || '', to: p.name,
+                      x1: this.ball.passStartX, y1: this.ball.passStartY, x2: p.x, y2: p.y, dXT: 0
+                    });
+                  }
+                  window.MatchTelemetry.recordEvent(this, '11v11', 'interception', { team: p.team, player: p.name, x: p.x, y: p.y });
+                }
               }
               const prevBallTeam = this.ball.lastTeam;
               p.touches++;
               this.ball.ownerId = p.id;
+              this.ball.carryStartX = p.x;
+              this.ball.carryStartY = p.y;
               this.ball.targetPlayerId = null;
               this.ball.targetTimer = 0;
               this.ball.isShot = false;
@@ -9896,6 +11026,10 @@ const COACH_TACTICS_DB = {
             const r = this.rng();
             if (r < winProb) {
               this.stats[def.team].tackles++;
+              def.tackles = (def.tackles || 0) + 1;
+              if (window.MatchTelemetry) {
+                window.MatchTelemetry.recordEvent(this, '11v11', 'tackle', { team: def.team, player: def.name, victim: owner.name, x: def.x, y: def.y });
+              }
               this.ball.isPass = false;
               this.ball.isShot = false;
               this.ball.lastTeam = def.team;
@@ -9923,16 +11057,25 @@ const COACH_TACTICS_DB = {
             } else if (r > (isDestroyer ? 0.955 : 0.935)) {
               this.stats[def.team].fouls++;
               def.tackleCd = 2.0;
+              const inOppBox = (owner.team === 0 ? owner.x > PITCH_W - 16.5 : owner.x < 16.5) && Math.abs(owner.y - HALF_H) < 20.16;
+              if (window.MatchTelemetry) {
+                window.MatchTelemetry.recordEvent(this, '11v11', 'foul', { team: def.team, player: def.name, victim: owner.name, x: owner.x, y: owner.y, penalty: inOppBox });
+              }
               if (this.rng() < 0.26) {
                 def.yellowCards++;
                 if (def.yellowCards >= 2) {
                   def.redCard = true;
+                  if (window.MatchTelemetry) {
+                    window.MatchTelemetry.recordEvent(this, '11v11', 'card', { team: def.team, player: def.name, card: 'red' });
+                  }
                   this._emitEvent('card', def.team, `KIRMIZI KART! ${def.name} ikinci sarıdan oyun dışı!`);
                 } else {
+                  if (window.MatchTelemetry) {
+                    window.MatchTelemetry.recordEvent(this, '11v11', 'card', { team: def.team, player: def.name, card: 'yellow' });
+                  }
                   this._emitEvent('card', def.team, `Sarı kart: ${def.name} sert müdahale sonrası uyarıldı.`);
                 }
               }
-              const inOppBox = (owner.team === 0 ? owner.x > PITCH_W - 16.5 : owner.x < 16.5) && Math.abs(owner.y - HALF_H) < 20.16;
               if (inOppBox) {
                 this._setupSetPiece('PENALTY', owner.team, owner.team === 0 ? PITCH_W - 11 : 11, HALF_H, 1.05);
                 this._emitEvent('card', owner.team, `PENALTI! ${this.teams[owner.team].name} penaltı kazandı!`);
@@ -13808,6 +14951,7 @@ const COACH_TACTICS_DB = {
       // Maç Kaydı İndirme & Tekrar İzleme
       if ($('btn-export-replay')) $('btn-export-replay').addEventListener('click', () => { sound.uiClick(); downloadMatchReplayJSON(); });
       if ($('btn-ft-export-replay')) $('btn-ft-export-replay').addEventListener('click', () => { sound.uiClick(); downloadMatchReplayJSON(); });
+      if ($('btn-ft-export-telemetry')) $('btn-ft-export-telemetry').addEventListener('click', () => { sound.uiClick(); if (window.MatchTelemetry) window.MatchTelemetry.exportLastMatch(); });
       if ($('btn-replay-import-lobby') && $('replay-json-file-input')) {
         $('btn-replay-import-lobby').addEventListener('click', () => {
           sound.uiClick();
@@ -14640,7 +15784,7 @@ const COACH_TACTICS_DB = {
     }
 
     // --- TAKTIKBEYIN v6.0 HEADLESS 11v11 SELF-PLAY FACTORY ---
-    window._runHeadless11v11Match = function (userTactics = null, seed = null) {
+    window._runHeadless11v11Match = function (userTactics = null, seed = null, opts = null) {
       const t0 = (typeof performance !== 'undefined' && typeof performance.now === 'function')
         ? performance.now() : Date.now();
       const sVal = (seed !== null && seed !== undefined) ? (Number(seed) >>> 0) : ((Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0);
@@ -14656,6 +15800,7 @@ const COACH_TACTICS_DB = {
       const eng = new MatchEngine(homeClub, awayClub, sVal, () => {});
       eng._headless = true;
       eng._isPvpMatch = false;
+      if (opts && opts.recordTelemetry) eng._recordTelemetry = true;
 
       if (userTactics && typeof userTactics === 'object') {
         const dst = eng.teams[0].tactics;
@@ -14707,6 +15852,8 @@ const COACH_TACTICS_DB = {
         userScore: eng.score[0],
         aiXg: Math.round((eng.stats[1].xg || 0) * 100) / 100,
         userXg: Math.round((eng.stats[0].xg || 0) * 100) / 100,
+        aiXt: Math.round((eng.stats[1].xt || 0) * 1000) / 1000,
+        userXt: Math.round((eng.stats[0].xt || 0) * 1000) / 1000,
         aiShots: eng.stats[1].shots || 0,
         userShots: eng.stats[0].shots || 0,
         holdCount,
@@ -15090,7 +16237,32 @@ const COACH_TACTICS_DB = {
       }
 
       _emptyStats() {
-        return { possTicks: 0, possession: 50, shots: 0, onTarget: 0, xg: 0, passes: 0, passesComp: 0, dribblesWon: 0, saves: 0 };
+        return { possTicks: 0, possession: 50, shots: 0, onTarget: 0, xg: 0, xt: 0, xtNet: 0, passes: 0, passesComp: 0, dribblesWon: 0, saves: 0, tackles: 0 };
+      }
+
+      _addXT(team, sx, sy, ex, ey) {
+        if (typeof window.getXTValue !== 'function') return 0;
+        const dXT = window.getXTValue(ex / PITCH_W, ey / PITCH_H, team) - window.getXTValue(sx / PITCH_W, sy / PITCH_H, team);
+        if (dXT > 0) this.stats[team].xt += dXT;
+        this.stats[team].xtNet += clamp(dXT, -0.08, 0.25);
+        if (dXT >= 0.025 && window.MatchTelemetry) {
+          window.MatchTelemetry.recordHighXT(this, '7v7', team, sx, sy, ex, ey, dXT);
+        }
+        return dXT;
+      }
+
+      _recordCarryXT(p, minDist = 3.2) {
+        if (!p || this.ball.carryStartX === undefined) return;
+        const dist = Math.hypot(p.x - this.ball.carryStartX, p.y - this.ball.carryStartY);
+        if (dist >= minDist) {
+          const sx = this.ball.carryStartX, sy = this.ball.carryStartY;
+          const dXT = this._addXT(p.team, sx, sy, p.x, p.y) || 0;
+          if (window.MatchTelemetry) {
+            window.MatchTelemetry.recordCarry(this, '7v7', { team: p.team, player: p.name, x1: sx, y1: sy, x2: p.x, y2: p.y, dXT });
+          }
+          this.ball.carryStartX = p.x;
+          this.ball.carryStartY = p.y;
+        }
       }
 
       _buildTeam(cfg, tIdx) {
@@ -15111,7 +16283,7 @@ const COACH_TACTICS_DB = {
             carryTimer: 0,
             dribbleDir: tIdx === 0 ? 0 : Math.PI,
             burstTimer: 0,
-            goals: 0, assists: 0, saves: 0, dribblesWon: 0,
+            goals: 0, assists: 0, shots: 0, passes: 0, tackles: 0, saves: 0, dribblesWon: 0,
             rating: 6.5
           };
         });
@@ -15148,6 +16320,15 @@ const COACH_TACTICS_DB = {
         if (patch.width !== undefined) tm.tactics.width = clamp(Number(patch.width), 0, 2);
         if (patch.defLine !== undefined) tm.tactics.defLine = clamp(Number(patch.defLine), 0, 2);
         if (patch.custom) tm.tactics.custom = JSON.parse(JSON.stringify(patch.custom));
+        if (teamIdx === 0 && !patch._fromHybridAI && this.minute > 0 && window.MatchTelemetry) {
+          const nextSlid7Check = `${tm.tactics.mentality}|${tm.tactics.pressing}|${tm.tactics.tempo}|${tm.tactics.passing}|${tm.tactics.width}|${tm.tactics.defLine}`;
+          if (tm.formation !== prevForm7 || nextSlid7Check !== prevSlid7) {
+            window.MatchTelemetry.recordTacticChange(this, '7v7', 0, {
+              formation: tm.formation, mentality: tm.tactics.mentality, pressing: tm.tactics.pressing,
+              tempo: tm.tactics.tempo, passing: tm.tactics.passing, width: tm.tactics.width, defLine: tm.tactics.defLine
+            });
+          }
+        }
         if (!patch._fromHybridAI && this.minute > 0) {
           if (tm.formation !== prevForm7) {
             tm.tacticalFamiliarity = clamp((tm.tacticalFamiliarity ?? 85) - 6, 35, 100);
@@ -15223,6 +16404,9 @@ const COACH_TACTICS_DB = {
         pB.pos = tmpPos;
         tm.players[idxA] = pB;
         tm.players[idxB] = pA;
+        if (window.MatchTelemetry) {
+          window.MatchTelemetry.recordTacticChange(this, '7v7', teamIdx, { posSwap: { a: pA.name, b: pB.name } });
+        }
         this._emit('shout', teamIdx, `${tm.short} mevki takası: ${pA.name} ↔ ${pB.name}`);
         return true;
       }
@@ -15267,6 +16451,9 @@ const COACH_TACTICS_DB = {
         const homePos = this._slotHome(p, true);
         p.targetX = homePos.x;
         p.targetY = homePos.y;
+        if (window.MatchTelemetry) {
+          window.MatchTelemetry.recordTacticChange(this, '7v7', teamIdx, { posChange: { player: p.name, pos: p.pos } });
+        }
         this._emit('shout', teamIdx, `🧩 Mevki Değişikliği: #${p.num} ${p.name} artık ${p.pos} mevkisinde!`);
         return true;
       }
@@ -15282,6 +16469,9 @@ const COACH_TACTICS_DB = {
           shoot: 'Boşluğu bulan kaleyi yoklasın!',
           lock: 'Defansı toplayın, gol yemeyelim!'
         };
+        if (teamIdx === 0 && window.MatchTelemetry) {
+          window.MatchTelemetry.recordTacticChange(this, '7v7', 0, { shout: shoutType });
+        }
         this._emit('shout', teamIdx, `${tm.short} kenardan bağırdı: "${labels[shoutType] || shoutType}"`);
       }
 
@@ -15375,9 +16565,11 @@ const COACH_TACTICS_DB = {
         if (this.phase === 'SECOND_HALF' && this.minute >= this.totalMinutes) {
           this.minute = this.totalMinutes;
           this.phase = 'FULL_TIME';
+          if (window.MatchTelemetry) window.MatchTelemetry.finishMatch(this, '7v7');
           this._emit('fulltime', -1, `Maç bitti! ${this.teams[0].name} ${this.score[0]} - ${this.score[1]} ${this.teams[1].name}`);
           return;
         }
+        if (window.MatchTelemetry) window.MatchTelemetry.sampleFrame(this, '7v7', null);
 
         for (const p of this._allPlayers()) {
           if (p.pickupLock > 0) p.pickupLock = Math.max(0, p.pickupLock - DT);
@@ -15490,6 +16682,7 @@ const COACH_TACTICS_DB = {
             baseSlots: baseSlots7
           });
           if (res) {
+            if (window.MatchTelemetry) window.MatchTelemetry.recordAiDecision(this, '7v7', res);
             if (Number.isFinite(res.tacticalFamiliarity)) {
               this.teams[1].tacticalFamiliarity = clamp(res.tacticalFamiliarity, 35, 100);
             }
@@ -15648,6 +16841,7 @@ const COACH_TACTICS_DB = {
           for (const p of team.players) {
             if (p.id === this.ball.ownerId) {
               this._updateCarrierAI(p, team, opp, dir, oppGoalX, shout);
+              this._recordCarryXT(p, 5.0);
               continue;
             }
 
@@ -15677,7 +16871,8 @@ const COACH_TACTICS_DB = {
 
             if (pressMap.has(p.id)) {
               const rank = pressMap.get(p.id);
-              const pressEff = Math.min(1.12, (tac.pressing === 2 || shout === 'press' ? 0.92 : (tac.pressing === 0 ? 0.72 : 0.82)) * tempoMult + (inPressZone ? 0.12 : 0));
+              const _ct7P = (t === 1 && window.CoachPatch) ? window.CoachPatch.getTuning() : null;
+              const pressEff = Math.min(1.14, (tac.pressing === 2 || shout === 'press' ? 0.92 : (tac.pressing === 0 ? 0.72 : 0.82)) * tempoMult * (_ct7P ? _ct7P.pressIntensity : 1) + (inPressZone ? 0.12 : 0));
               if (rank === 0) {
                 this._moveTowards(p, clamp(this.ball.x - dir * 0.4, 2.2, PITCH_W - 2.2), this.ball.y, pressEff);
               } else {
@@ -15794,8 +16989,9 @@ const COACH_TACTICS_DB = {
         if (p.decisionCd <= 0 && p.carryTimer <= 0) {
           p.decisionCd = isMaestro ? 0.34 : 0.44;
 
+          const _ct7A = (p.team === 1 && window.CoachPatch) ? window.CoachPatch.getTuning() : null;
           let shootScore = -1, xg = 0.08;
-          const maxShot = (isShooter || shout === 'shoot') ? 21.5 : 17.5;
+          const maxShot = ((isShooter || shout === 'shoot') ? 21.5 : 17.5) * (_ct7A ? _ct7A.shotRange : 1);
           if (distGoal < maxShot) {
             const ang = Math.abs(Math.atan2(HALF_H - p.y, oppGoalX - p.x) - (dir === 1 ? 0 : Math.PI));
             const angPen = Math.min(ang, Math.abs(ang - Math.PI * 2));
@@ -15804,7 +17000,7 @@ const COACH_TACTICS_DB = {
           }
 
           const bestPass = this._findBestPass(p, team, opp, dir, oppGoalX);
-          const passScore = bestPass ? bestPass.score + (isMaestro ? 14 : 0) + (shout === 'calm' ? 14 : 0) : -1;
+          const passScore = bestPass ? (bestPass.score * (_ct7A ? (0.85 + 0.15 * _ct7A.passRisk) : 1)) + (isMaestro ? 14 : 0) + (shout === 'calm' ? 14 : 0) : -1;
           const carryScore = (nearestDist > 3.2 ? 68 : 42) + (isDribbler ? 24 : 0) - (distGoal < 9 ? 25 : 0);
 
           if (shootScore >= passScore && shootScore >= carryScore && shootScore > 58) {
@@ -15868,6 +17064,11 @@ const COACH_TACTICS_DB = {
         const spd = clamp(11.5 + d * 0.42, 12.5, 20.5);
         const ang = Math.atan2(ty - p.y, tx - p.x);
 
+        this._recordCarryXT(p, 3.2);
+        this.ball.passStartX = p.x;
+        this.ball.passStartY = p.y;
+        this.ball.passFromName = p.name;
+        this.ball.passTargetName = target ? target.name : '';
         this.ball.ownerId = null;
         this.ball.targetId = target.id;
         this.ball.targetTimer = clamp(d / spd + 0.55, 0.8, 2.0);
@@ -15882,6 +17083,7 @@ const COACH_TACTICS_DB = {
 
         p.facing = ang; p.pickupLock = 0.38; p.decisionCd = 0.35; p.carryTimer = 0;
         this.stats[p.team].passes++;
+        p.passes = (p.passes || 0) + 1;
         hsSound.kick(0.45);
       }
 
@@ -15893,6 +17095,7 @@ const COACH_TACTICS_DB = {
         const ang = Math.atan2(targetY - p.y, oppGoalX - p.x);
         const spd = 21.0 + (p.sho / 100) * 8.5;
 
+        this._recordCarryXT(p, 3.2);
         this.ball.ownerId = null;
         this.ball.targetId = null;
         this.ball.prevTouchId = this.ball.lastTouchId;
@@ -15909,6 +17112,7 @@ const COACH_TACTICS_DB = {
 
         const st = this.stats[p.team];
         st.shots++;
+        p.shots = (p.shots || 0) + 1;
         st.xg = Math.round((st.xg + xg) * 100) / 100;
         const onTgt = targetY >= GOAL_Y_MIN && targetY <= GOAL_Y_MAX;
         if (onTgt) st.onTarget++;
@@ -15921,6 +17125,9 @@ const COACH_TACTICS_DB = {
         this.shotMap.push(rec);
         this.ball.lastShotRec = rec;
         this.momentum = clamp(this.momentum + (p.team === 0 ? 10 : -10), -100, 100);
+        if (window.MatchTelemetry) {
+          window.MatchTelemetry.recordShot(this, '7v7', { x: p.x, y: p.y, xg, team: p.team, player: p.name, onTarget: onTgt });
+        }
         hsSound.kick(0.92);
         this._emit('shot', p.team, `${p.name} kaleyi sert yokladı! (xG: ${xg.toFixed(2)})`);
       }
@@ -15991,6 +17198,16 @@ const COACH_TACTICS_DB = {
             this.ball.targetId = null;
             hsSound.kick(0.3);
           } else {
+            if (this.ball.isPass) {
+              if (window.MatchTelemetry && this.ball.passStartX !== undefined) {
+                window.MatchTelemetry.recordPass(this, '7v7', {
+                  team: this.ball.lastTeam, ok: false,
+                  from: this.ball.passFromName || '', to: this.ball.passTargetName || '',
+                  x1: this.ball.passStartX, y1: this.ball.passStartY, x2: this.ball.x, y2: this.ball.y, dXT: 0
+                });
+              }
+              this.ball.isPass = false;
+            }
             this.ball.y = clamp(this.ball.y, 0.8, PITCH_H - 0.8);
             this.ball.vx = 0; this.ball.vy = 0;
             this.playState = 'SET_PIECE';
@@ -16032,6 +17249,9 @@ const COACH_TACTICS_DB = {
               if (this.rng() < saveProb) {
                 this.stats[defT].saves++;
                 gk.saves++;
+                if (window.MatchTelemetry) {
+                  window.MatchTelemetry.recordEvent(this, '7v7', 'save', { team: defT, player: gk.name, x: gk.x, y: gk.y });
+                }
                 gk.rating = clamp(gk.rating + 0.35, 5.0, 9.9);
                 this.ball.isShot = false; this.ball.isPass = false;
                 this.ball.x = defT === 0 ? 1.6 : PITCH_W - 1.6;
@@ -16079,6 +17299,14 @@ const COACH_TACTICS_DB = {
             this.ball.y = clamp(crossY, GOAL_Y_MIN + 0.3, GOAL_Y_MAX - 0.3);
             this.ball.vx *= 0.12; this.ball.vy *= 0.12;
             hsSound.goalCheer();
+            if (window.MatchTelemetry) {
+              window.MatchTelemetry.recordGoal(this, '7v7', {
+                team: scoringTeam,
+                scorer: scorer ? scorer.name : '',
+                assist: (assister && assister.team === scoringTeam) ? assister.name : null,
+                og: isOwnGoal
+              });
+            }
 
             if (isOwnGoal) {
               this._emit('owngoal', scoringTeam, `KENDİ KALESİNE GOL! ${scorer.name} (KK) ters dokunuşla kendi ağlarını sarstı! (${this.score[0]} - ${this.score[1]})`);
@@ -16090,6 +17318,16 @@ const COACH_TACTICS_DB = {
           }
 
           // Kale dışı: Tel örgüden sekme veya kaleci vuruşu
+          if (this.ball.isPass) {
+            if (window.MatchTelemetry && this.ball.passStartX !== undefined) {
+              window.MatchTelemetry.recordPass(this, '7v7', {
+                team: this.ball.lastTeam, ok: false,
+                from: this.ball.passFromName || '', to: this.ball.passTargetName || '',
+                x1: this.ball.passStartX, y1: this.ball.passStartY, x2: this.ball.x, y2: this.ball.y, dXT: 0
+              });
+            }
+            this.ball.isPass = false;
+          }
           if (this.wallsEnabled && this.rng() < 0.45) {
             this.ball.x = clamp(this.ball.x, 0.6, PITCH_W - 0.6);
             this.ball.vx = -this.ball.vx * 0.72;
@@ -16128,8 +17366,27 @@ const COACH_TACTICS_DB = {
             if (Math.hypot(p.x - this.ball.x, p.y - this.ball.y) <= reach) {
               if (this.ball.isPass && this.ball.lastTeam === p.team && this.ball.lastTouchId !== p.id) {
                 this.stats[p.team].passesComp++;
+                const dXT7 = this.ball.passStartX !== undefined ? (this._addXT(p.team, this.ball.passStartX, this.ball.passStartY, p.x, p.y) || 0) : 0;
+                if (window.MatchTelemetry && this.ball.passStartX !== undefined) {
+                  window.MatchTelemetry.recordPass(this, '7v7', {
+                    team: p.team, ok: true, from: this.ball.passFromName || '', to: p.name,
+                    x1: this.ball.passStartX, y1: this.ball.passStartY, x2: p.x, y2: p.y, dXT: dXT7
+                  });
+                }
+              } else if (this.ball.isPass && this.ball.lastTeam !== p.team) {
+                if (window.MatchTelemetry) {
+                  if (this.ball.passStartX !== undefined) {
+                    window.MatchTelemetry.recordPass(this, '7v7', {
+                      team: this.ball.lastTeam, ok: false, from: this.ball.passFromName || '', to: p.name,
+                      x1: this.ball.passStartX, y1: this.ball.passStartY, x2: p.x, y2: p.y, dXT: 0
+                    });
+                  }
+                  window.MatchTelemetry.recordEvent(this, '7v7', 'interception', { team: p.team, player: p.name, x: p.x, y: p.y });
+                }
               }
               this.ball.ownerId = p.id;
+              this.ball.carryStartX = p.x;
+              this.ball.carryStartY = p.y;
               this.ball.targetId = null;
               this.ball.isPass = false;
               this.ball.isShot = false;
@@ -16148,6 +17405,11 @@ const COACH_TACTICS_DB = {
             if (Math.hypot(o.x - owner.x, o.y - owner.y) < 1.22) {
               const winP = clamp(0.18 + ((o.def + o.phy) - (owner.dri + owner.pac)) * 0.004, 0.07, 0.34);
               if (this.rng() < winP * 0.35) {
+                this.stats[o.team].tackles = (this.stats[o.team].tackles || 0) + 1;
+                o.tackles = (o.tackles || 0) + 1;
+                if (window.MatchTelemetry) {
+                  window.MatchTelemetry.recordEvent(this, '7v7', 'tackle', { team: o.team, player: o.name, victim: owner.name, x: o.x, y: o.y });
+                }
                 owner.pickupLock = 0.72;
                 this.ball.ownerId = o.id;
                 this.ball.lastTeam = o.team;
@@ -17219,6 +18481,7 @@ const COACH_TACTICS_DB = {
       };
       $h('btn-back-lobby').addEventListener('click', goHalisahaLobby);
       $h('ft-lobby').addEventListener('click', goHalisahaLobby);
+      if ($h('ft-export-telemetry')) $h('ft-export-telemetry').addEventListener('click', () => { hsSound.click(); if (window.MatchTelemetry) window.MatchTelemetry.exportLastMatch(); });
       $h('ft-close').addEventListener('click', () => $h('modal-fulltime').classList.add('hidden'));
       $h('ft-rematch').addEventListener('click', startMatch);
 
@@ -17842,7 +19105,7 @@ const COACH_TACTICS_DB = {
     }
 
     // --- TAKTIKBEYIN v6.0 HEADLESS 7v7 HALISAHA SELF-PLAY FACTORY ---
-    window._runHeadless7v7Match = function (userTactics = null, seed = null) {
+    window._runHeadless7v7Match = function (userTactics = null, seed = null, opts = null) {
       const t0 = (typeof performance !== 'undefined' && typeof performance.now === 'function')
         ? performance.now() : Date.now();
       const sVal = (seed !== null && seed !== undefined) ? (Number(seed) >>> 0) : ((Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0);
@@ -17863,6 +19126,7 @@ const COACH_TACTICS_DB = {
         seed: sVal
       });
       eng._headless = true;
+      if (opts && opts.recordTelemetry) eng._recordTelemetry = true;
 
       const ai = window.TaktikBeyinAI;
       if (ai && typeof ai.resetMatchState === 'function') ai.resetMatchState();
@@ -17904,6 +19168,8 @@ const COACH_TACTICS_DB = {
         userScore: eng.score[0],
         aiXg: Math.round((eng.stats[1].xg || 0) * 100) / 100,
         userXg: Math.round((eng.stats[0].xg || 0) * 100) / 100,
+        aiXt: Math.round((eng.stats[1].xt || 0) * 1000) / 1000,
+        userXt: Math.round((eng.stats[0].xt || 0) * 1000) / 1000,
         aiShots: eng.stats[1].shots || 0,
         userShots: eng.stats[0].shots || 0,
         holdCount,
@@ -18226,6 +19492,8 @@ const COACH_TACTICS_DB = {
         winStreak: 0,
         tdLossHistory: [],
         winRateHistory: [],
+        emaWinRate: null,
+        emaWinRateHistory: [],
         recentOutcomes: [],
         replayBuffer: [],
         replayPtr: 0,
@@ -19336,7 +20604,10 @@ const COACH_TACTICS_DB = {
           winStreak: st.winStreak || 0,
           tdLossHistory: st.tdLossHistory.slice(-120).map((v) => roundN(v, 4)),
           winRateHistory: st.winRateHistory.slice(-120).map((v) => roundN(v, 1)),
+          emaWinRate: Number.isFinite(st.emaWinRate) ? roundN(st.emaWinRate, 1) : null,
+          emaWinRateHistory: (st.emaWinRateHistory || []).slice(-120).map((v) => roundN(v, 1)),
           recentOutcomes: st.recentOutcomes.slice(-20),
+          ...(st.trainingMeta ? { trainingMeta: st.trainingMeta } : {}),
           profile: this._serializeProfile(st.profile),
           profileShort: this._serializeProfile(st.profileShort),
           profileLong: this._serializeProfile(st.profileLong),
@@ -19379,6 +20650,18 @@ const COACH_TACTICS_DB = {
         base.winStreak = Number.isFinite(p.winStreak) ? Math.trunc(p.winStreak) : 0;
         base.tdLossHistory = Array.isArray(p.tdLossHistory) ? p.tdLossHistory.filter(Number.isFinite).slice(-120) : [];
         base.winRateHistory = Array.isArray(p.winRateHistory) ? p.winRateHistory.filter(Number.isFinite).slice(-120) : [];
+        if (Array.isArray(p.emaWinRateHistory) && p.emaWinRateHistory.length > 0) {
+          base.emaWinRateHistory = p.emaWinRateHistory.filter(Number.isFinite).slice(-120);
+          base.emaWinRate = Number.isFinite(p.emaWinRate) ? p.emaWinRate : base.emaWinRateHistory[base.emaWinRateHistory.length - 1];
+        } else if (base.winRateHistory.length > 0) {
+          let e = base.winRateHistory[0];
+          base.emaWinRateHistory = base.winRateHistory.map((v) => { e = roundN(0.85 * e + 0.15 * v, 1); return e; });
+          base.emaWinRate = e;
+        } else {
+          base.emaWinRateHistory = [];
+          base.emaWinRate = null;
+        }
+        if (p.trainingMeta && typeof p.trainingMeta === 'object') base.trainingMeta = p.trainingMeta;
         base.recentOutcomes = Array.isArray(p.recentOutcomes) ? p.recentOutcomes.slice(-20) : [];
         base.profile = this._hydrateProfile(p.profile);
         base.profileShort = p.profileShort ? this._hydrateProfile(p.profileShort) : { ...base.profile };
@@ -19395,6 +20678,8 @@ const COACH_TACTICS_DB = {
         let ow = null;
         if (typeof p.weightsF32B64 === 'string') {
           ow = base64ToFloat32(p.weightsF32B64, PARAM_COUNT);
+        } else if (typeof p.weightsB64 === 'string') {
+          ow = base64ToFloat32(p.weightsB64, PARAM_COUNT);
         } else if (p.onlineWeights && p.onlineWeights.length === PARAM_COUNT) {
           ow = (p.onlineWeights instanceof Float32Array)
             ? new Float32Array(p.onlineWeights)
@@ -19427,19 +20712,45 @@ const COACH_TACTICS_DB = {
         return base;
       }
 
+      _tryLoadPretrainedJSON() {
+        try {
+          if (this.state.trainSteps > 0) return;
+          if (typeof fetch !== 'function') return;
+          if (typeof location !== 'undefined' && location.protocol === 'file:') return;
+          fetch('./taktikbeyin-pretrained.json', { cache: 'no-cache' })
+            .then((res) => (res && res.ok ? res.text() : null))
+            .then((raw) => {
+              if (!raw || this.state.trainSteps > 0) return;
+              const parsed = JSON.parse(raw);
+              if (!parsed || (!parsed.weightsF32B64 && !parsed.weightsB64 && !parsed.onlineWeights)) return;
+              this.importJSON(raw);
+              this.storageMode = BrainIDB.available() ? 'Pretrained + IndexedDB' : 'Pretrained JSON';
+              if (typeof renderMiniAiModal === 'function') renderMiniAiModal();
+            })
+            .catch(() => {});
+        } catch (_) {}
+      }
+
       _hydrateFromIndexedDB() {
-        if (!BrainIDB.available()) return;
+        if (!BrainIDB.available()) {
+          this._tryLoadPretrainedJSON();
+          return;
+        }
         BrainIDB.get().then((stored) => {
-          if (!stored) return;
-          const hydrated = this._hydrateState(stored);
-          if (hydrated && hydrated.trainSteps >= this.state.trainSteps) {
-            this.state = hydrated;
-            this._rebuildPerTree();
-            this._recalcSparsity();
-            this.storageMode = 'IndexedDB (656 KB Binary)';
-            if (typeof renderMiniAiModal === 'function') renderMiniAiModal();
+          if (stored) {
+            const hydrated = this._hydrateState(stored);
+            if (hydrated && hydrated.trainSteps >= this.state.trainSteps) {
+              this.state = hydrated;
+              this._rebuildPerTree();
+              this._recalcSparsity();
+              this.storageMode = 'IndexedDB (656 KB Binary)';
+              if (typeof renderMiniAiModal === 'function') renderMiniAiModal();
+            }
           }
-        }).catch(() => {});
+          if (this.state.trainSteps === 0) this._tryLoadPretrainedJSON();
+        }).catch(() => {
+          if (this.state.trainSteps === 0) this._tryLoadPretrainedJSON();
+        });
       }
 
       _save() {
@@ -19527,6 +20838,9 @@ const COACH_TACTICS_DB = {
         this._save();
         return true;
       }
+
+      exportBrainJSON() { return this.exportJSON(); }
+      importBrainJSON(rawStr) { return this.importJSON(rawStr); }
 
       pruneWeights(ratio = 0.25) {
         const r = clamp(Number(ratio) || 0.25, 0.01, 0.9);
@@ -20269,6 +21583,13 @@ const COACH_TACTICS_DB = {
           : 0;
         this.state.winRateHistory.push(roundN(wrPct, 1));
         if (this.state.winRateHistory.length > 120) this.state.winRateHistory.shift();
+
+        const prevEma = Number.isFinite(this.state.emaWinRate) ? this.state.emaWinRate : wrPct;
+        const emaWr = roundN(0.85 * prevEma + 0.15 * wrPct, 1);
+        this.state.emaWinRate = emaWr;
+        if (!Array.isArray(this.state.emaWinRateHistory)) this.state.emaWinRateHistory = [];
+        this.state.emaWinRateHistory.push(emaWr);
+        if (this.state.emaWinRateHistory.length > 120) this.state.emaWinRateHistory.shift();
       }
 
       _normUserTactics(t, mode) {
@@ -20778,6 +22099,10 @@ const COACH_TACTICS_DB = {
           userScore: Number(c.userScore) || 0,
           aiXg: Number(aiStats.xg) || 0,
           userXg: Number(userStats.xg) || 0,
+          aiXT: Number(aiStats.xt) || 0,
+          userXT: Number(userStats.xt) || 0,
+          aiXTNet: Number(aiStats.xtNet) || 0,
+          userXTNet: Number(userStats.xtNet) || 0,
           aiShots: Number(aiStats.shots) || 0,
           userShots: Number(userStats.shots) || 0,
           aiSot: Number(aiStats.shotsOnTarget ?? aiStats.onTarget ?? 0),
@@ -20815,6 +22140,10 @@ const COACH_TACTICS_DB = {
         const dAiXg = (Number(cur.aiXg) || 0) - (Number(p.aiXg) || 0);
         const dUserXg = (Number(cur.userXg) || 0) - (Number(p.userXg) || 0);
         const dXg = dAiXg - dUserXg;
+
+        const dAiXT = (Number(cur.aiXT) || 0) - (Number(p.aiXT) || 0);
+        const dUserXT = (Number(cur.userXT) || 0) - (Number(p.userXT) || 0);
+        const dXT = dAiXT - dUserXT;
 
         const dAiSot = (Number(cur.aiSot) || 0) - (Number(p.aiSot) || 0);
         const dUserSot = (Number(cur.userSot) || 0) - (Number(p.userSot) || 0);
@@ -20855,9 +22184,11 @@ const COACH_TACTICS_DB = {
         const userStamDrop = prevUserStam - curUserStam;
         const prevScoreDiff = pAiScore - pUserScore;
 
-        // 1..9 Macro components
+        // 1..10 Macro components (Karun Singh 12x8 xT PBRS + Switch Penalty)
         const goal = dGoals * 1.35;
         const xg = dXg * 1.15;
+        const xt = clamp(dXT * 2.4, -1.2, 1.2);
+        const switchPenalty = (p.decisionTier === 'MAJOR_SHIFT' && dXT <= 0.01 && dXg <= 0.02 && dGoals <= 0) ? -0.06 : 0;
         const sot = dSot * 0.28;
         const shots = dShots * 0.12;
         const pass = clamp(dPassAccDiff * 0.45 + ((poss - 50) / 50) * 0.22, -0.45, 0.45);
@@ -20883,7 +22214,7 @@ const COACH_TACTICS_DB = {
         }
 
         const rMacro = roundN(
-          clamp(goal + xg + sot + shots + pass + tackle + momentum + stamina + gameState, -2.8, 2.8),
+          clamp(goal + xg + xt + switchPenalty + sot + shots + pass + tackle + momentum + stamina + gameState, -2.8, 2.8),
           4
         );
 
@@ -20926,6 +22257,9 @@ const COACH_TACTICS_DB = {
         const breakdown = {
           goal: roundN(goal, 3),
           xg: roundN(xg, 3),
+          xt: roundN(xt, 3),
+          dXT: roundN(dXT, 4),
+          switchPenalty: roundN(switchPenalty, 3),
           sot: roundN(sot, 3),
           shots: roundN(shots, 3),
           pass: roundN(pass, 3),
@@ -20988,12 +22322,18 @@ const COACH_TACTICS_DB = {
         const fwdBoth = this._forwardBothQOnly(this.state.onlineWeights, s, this._fwdPublic);
         const qArr = Array.from(fwdBoth.q);
         const qMicroArr = Array.from(fwdBoth.qMicro);
+        if (!this._coachMacroScratch) this._coachMacroScratch = new Float64Array(OUT_DIM);
+        const coachApplied = !!(window.CoachPatch && window.CoachPatch.isActive() &&
+          window.CoachPatch.applyToScores(ctx, qArr, qMicroArr, this._coachMacroScratch));
         const qNorm = softmaxNormQ(qArr, 0.65);
         const alpha = this.getHybridAlpha();
 
         const hybridScores = new Array(OUT_DIM);
         for (let k = 0; k < OUT_DIM; k++) {
           let hs = (1 - alpha) * utilRes.scores[k] + alpha * qNorm[k];
+          if (coachApplied) {
+            hs += clamp(this._coachMacroScratch[k] * 0.28, -0.45, 0.45);
+          }
           if (utilRes.masked[k]) hs = Math.min(hs * 0.20, 0.14);
           hybridScores[k] = roundN(clamp(hs, 0, 1), 4);
         }
@@ -21274,6 +22614,7 @@ const COACH_TACTICS_DB = {
           curves,
           utilityScores: utilRes.scores,
           hybridScores,
+          qMacro: qArr,
           qMicro: qMicroArr,
           masked: utilRes.masked,
           tacticalFamiliarity: nextFam,
@@ -21311,13 +22652,16 @@ const COACH_TACTICS_DB = {
 
         const aiXg = Number(ctx.aiStats?.xg) || 0;
         const userXg = Number(ctx.userStats?.xg) || 0;
+        const aiXt = Number(ctx.aiStats?.xt) || 0;
+        const userXt = Number(ctx.userStats?.xt) || 0;
         const aiSot = Number(ctx.aiStats?.shotsOnTarget ?? ctx.aiStats?.onTarget ?? 0);
         const userSot = Number(ctx.userStats?.shotsOnTarget ?? ctx.userStats?.onTarget ?? 0);
         const xgDom = clamp((aiXg - userXg) * 0.65, -1.1, 1.1);
+        const xtDom = clamp((aiXt - userXt) * 0.85, -0.75, 0.75);
         const sotDom = clamp(((aiSot - userSot) / 5) * 0.45, -0.5, 0.5);
         const cleanSheet = ((ctx.userScore || 0) === 0 ? 0.35 : 0);
         const termMacro = roundN(
-          clamp(diff * 0.95 + (diff > 0 ? 0.85 : (diff < 0 ? -0.85 : 0.05)) + xgDom + sotDom + cleanSheet, -3.0, 3.0),
+          clamp(diff * 0.95 + (diff > 0 ? 0.85 : (diff < 0 ? -0.85 : 0.05)) + xgDom + xtDom + sotDom + cleanSheet, -3.0, 3.0),
           4
         );
         const termMicro = roundN(
@@ -21340,6 +22684,8 @@ const COACH_TACTICS_DB = {
           breakdown: {
             goal: roundN(diff * 0.95, 3),
             xg: roundN(xgDom, 3),
+            xt: roundN(xtDom, 3),
+            dXT: roundN(aiXt - userXt, 4),
             sot: roundN(sotDom, 3),
             shots: 0,
             pass: 0,
@@ -21763,7 +23109,7 @@ const COACH_TACTICS_DB = {
     // UI Binding & Rendering
     const $m = (id) => (typeof document !== 'undefined' ? document.getElementById(id) : null);
 
-    function renderMiniSvg(svgEl, data, color, minVal, maxVal, emptyText) {
+    function renderMiniSvg(svgEl, data, color, minVal, maxVal, emptyText, ghostData = null) {
       if (!svgEl) return;
       if (!data || data.length < 2) {
         svgEl.innerHTML = `<text x="110" y="30" text-anchor="middle" fill="#64748b" font-size="10.5">${emptyText}</text>`;
@@ -21772,17 +23118,22 @@ const COACH_TACTICS_DB = {
       const lo = minVal !== null ? minVal : Math.min(...data);
       const hi = maxVal !== null ? maxVal : Math.max(...data);
       const span = Math.max(0.01, hi - lo);
-      const pts = data.map((v, i) => {
-        const x = 6 + (i / Math.max(1, data.length - 1)) * 208;
+      const toPts = (arr) => arr.map((v, i) => {
+        const x = 6 + (i / Math.max(1, arr.length - 1)) * 208;
         const norm = clamp((v - lo) / span, 0, 1);
         const y = 48 - norm * 40;
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       }).join(' ');
+      const pts = toPts(data);
       const areaPts = `6,48 ${pts} 214,48`;
+      const ghostHtml = (ghostData && ghostData.length >= 2)
+        ? `<polyline fill="none" stroke="${color}" stroke-opacity="0.28" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" points="${toPts(ghostData)}"/>`
+        : '';
       svgEl.innerHTML = `
         <line x1="6" y1="28" x2="214" y2="28" stroke="rgba(148,163,184,0.18)" stroke-dasharray="3,3"/>
         <polygon points="${areaPts}" fill="${color}" fill-opacity="0.14"/>
-        <polyline fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
+        ${ghostHtml}
+        <polyline fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
       `;
     }
 
@@ -21864,13 +23215,14 @@ const COACH_TACTICS_DB = {
       }).join('');
 
       const wrHist = st.winRateHistory || [];
+      const emaHist = (st.emaWinRateHistory && st.emaWinRateHistory.length >= 2) ? st.emaWinRateHistory : wrHist;
       if ($m('miniai-wr-last')) {
-        $m('miniai-wr-last').textContent = wrHist.length ? `%${Math.round(wrHist[wrHist.length - 1])}` : '—';
+        $m('miniai-wr-last').textContent = emaHist.length ? `EMA %${Math.round(emaHist[emaHist.length - 1])}` : '—';
       }
       if ($m('miniai-loss-last')) {
         $m('miniai-loss-last').textContent = lastLoss;
       }
-      renderMiniSvg($m('miniai-curve-svg'), wrHist, '#10b981', 0, 100, 'Kazanma eğrisi bekleniyor...');
+      renderMiniSvg($m('miniai-curve-svg'), emaHist, '#10b981', 0, 100, 'Kazanma eğrisi bekleniyor...', emaHist !== wrHist ? wrHist : null);
       renderMiniSvg($m('miniai-loss-svg'), lossHist, '#f59e0b', 0, null, 'TD-Loss verisi bekleniyor...');
 
       // Hero Karar Kartı (v6.0)
@@ -21910,6 +23262,7 @@ const COACH_TACTICS_DB = {
           const parts = [];
           if (Math.abs(bd.goal || 0) >= 0.01) parts.push(`Gol ${fmtS(bd.goal)}`);
           if (Math.abs(bd.xg || 0) >= 0.01) parts.push(`xG ${fmtS(bd.xg)}`);
+          if (Math.abs(bd.xt || 0) >= 0.01) parts.push(`xT ${fmtS(bd.xt)}`);
           const shotSum = (bd.sot || 0) + (bd.shots || 0);
           if (Math.abs(shotSum) >= 0.01) parts.push(`Şut ${fmtS(shotSum)}`);
           if (Math.abs(bd.tackle || 0) >= 0.01) parts.push(`Pres ${fmtS(bd.tackle)}`);
@@ -22003,6 +23356,49 @@ const COACH_TACTICS_DB = {
         if ($m('miniai-chess-pass'))     $m('miniai-chess-pass').textContent     = '—';
         if ($m('miniai-chess-run'))      $m('miniai-chess-run').textContent      = '—';
         if ($m('miniai-hero-fam'))       $m('miniai-hero-fam').textContent       = `%${famPct}`;
+      }
+      renderCoachTelemetryPanel();
+    }
+
+    function renderCoachTelemetryPanel() {
+      const cntEl = $m('miniai-telemetry-count');
+      const badgeEl = $m('miniai-coach-badge');
+      const notesEl = $m('miniai-coach-notes');
+      const resetBtn = $m('miniai-btn-reset-coach');
+      const autoDlChk = $m('miniai-chk-autodl');
+      if (autoDlChk && window.MatchTelemetry) {
+        autoDlChk.checked = !!window.MatchTelemetry.autoDownload;
+      }
+      const st = window.MatchTelemetry && typeof window.MatchTelemetry.getArchiveStats === 'function'
+        ? window.MatchTelemetry.getArchiveStats()
+        : { count: window.MatchTelemetry ? window.MatchTelemetry.getArchiveCount() : 0, maxArchive: 50, totalMB: 0, lastFrames: 0 };
+      if (cntEl) cntEl.textContent = `Kayıtlı Maç: ${st.count}/${st.maxArchive} • Toplam ${st.totalMB.toFixed(1)} MB • Son Maç: ${st.lastFrames} Frame`;
+
+      const patch = window.CoachPatch ? window.CoachPatch.getActive() : null;
+      if (badgeEl) {
+        badgeEl.textContent = patch ? `Koç Yaması: Aktif (v${patch.version})` : 'Koç Yaması: Yok';
+        badgeEl.classList.toggle('active', !!patch);
+      }
+      if (resetBtn) {
+        resetBtn.classList.toggle('hidden', !patch);
+      }
+      if (notesEl) {
+        if (patch && (patch.coachNotes || (patch.situationalRules && patch.situationalRules.length > 0))) {
+          const t = patch.engineTuning || {};
+          const noteTxt = patch.coachNotes || 'Gemini Koç Yaması aktif — taktiksel Q-bias ve özel kurallar devrede.';
+          notesEl.textContent = '';
+          const mainDiv = document.createElement('div');
+          mainDiv.textContent = '📝 ' + noteTxt;
+          const tuneDiv = document.createElement('div');
+          tuneDiv.className = 'miniai-coach-notes-tuning';
+          tuneDiv.textContent = `Kurallar: ${(patch.situationalRules || []).length} • Pres ×${(t.pressIntensity ?? 1).toFixed(2)} • Pas ×${(t.passRisk ?? 1).toFixed(2)} • Şut ×${(t.shotRange ?? 1).toFixed(2)} • Kompakt ×${(t.defCompactness ?? 1).toFixed(2)}`;
+          notesEl.appendChild(mainDiv);
+          notesEl.appendChild(tuneDiv);
+          notesEl.classList.remove('hidden');
+        } else {
+          notesEl.classList.add('hidden');
+          notesEl.textContent = '';
+        }
       }
     }
 
@@ -22223,6 +23619,77 @@ const COACH_TACTICS_DB = {
         renderMiniAiModal();
         showIoMsg('🧹 164K parametreli v6.0 beyin ve hafıza sıfırlandı.', false);
       });
+
+      // --- Gemini Koç & Maç Telemetrisi Bağlantıları ---
+      const chkAutoDl = $m('miniai-chk-autodl');
+      if (chkAutoDl && window.MatchTelemetry) {
+        chkAutoDl.checked = !!window.MatchTelemetry.autoDownload;
+        chkAutoDl.addEventListener('change', () => {
+          const enabled = window.MatchTelemetry.setAutoDownload(!!chkAutoDl.checked);
+          showIoMsg(
+            enabled
+              ? '📥 Maç sonu otomatik telemetri indirme açıldı (15 FPS).'
+              : '⏸️ Maç sonu otomatik telemetri indirme kapatıldı.',
+            false
+          );
+        });
+      }
+
+      const btnExpLast = $m('miniai-btn-export-last');
+      if (btnExpLast) btnExpLast.addEventListener('click', () => {
+        if (!window.MatchTelemetry) return;
+        const r = window.MatchTelemetry.exportLastMatch();
+        if (r) showIoMsg(`📊 Son maç (${r.mode}, ${r.frames.length} kare) indirildi.`, false);
+        else showIoMsg('ℹ️ Henüz kaydedilmiş bir maç telemetrisi yok — önce en az 1 maç tamamlayın.', true);
+      });
+
+      const btnExpBundle = $m('miniai-btn-export-bundle');
+      if (btnExpBundle) btnExpBundle.addEventListener('click', () => {
+        if (!window.MatchTelemetry) return;
+        const b = window.MatchTelemetry.exportAllMatches();
+        if (b) showIoMsg(`📦 ${b.matchCount} maçlık telemetri paketi indirildi. Gemini sohbetine yükleyip Koç Yaması isteyebilirsiniz.`, false);
+        else showIoMsg('ℹ️ Arşivde henüz kayıtlı maç yok — önce en az 1 maç tamamlayın.', true);
+      });
+
+      const btnImpCoach = $m('miniai-btn-import-coach');
+      const coachFileInp = $m('miniai-coach-file');
+      if (btnImpCoach && coachFileInp) {
+        btnImpCoach.addEventListener('click', () => { coachFileInp.click(); });
+        coachFileInp.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const p = window.CoachPatch.importPatch(String(reader.result || ''));
+              renderCoachTelemetryPanel();
+              showIoMsg(`⚡ Gemini Koç Yaması v${p.version} yüklendi (${p.situationalRules.length} kural aktif).`, false);
+            } catch (err) {
+              showIoMsg('⚠️ Koç Yaması yüklenemedi: ' + err.message, true);
+            }
+          };
+          reader.readAsText(f);
+          coachFileInp.value = '';
+        });
+      }
+
+      const btnResetCoach = $m('miniai-btn-reset-coach');
+      if (btnResetCoach) btnResetCoach.addEventListener('click', () => {
+        if (window.CoachPatch) window.CoachPatch.resetPatch();
+        renderCoachTelemetryPanel();
+        showIoMsg('🧹 Gemini Koç Yaması sıfırlandı.', false);
+      });
+
+      const btnClearTel = $m('miniai-btn-clear-telemetry');
+      if (btnClearTel) btnClearTel.addEventListener('click', () => {
+        if (window.MatchTelemetry) window.MatchTelemetry.clearArchive();
+        renderCoachTelemetryPanel();
+        showIoMsg('🗑️ Kayıtlı maç telemetri arşivi temizlendi.', false);
+      });
+
+      if (window.MatchTelemetry) window.MatchTelemetry.onChange(renderCoachTelemetryPanel);
+      if (window.CoachPatch) window.CoachPatch.onChange(renderCoachTelemetryPanel);
+      renderCoachTelemetryPanel();
     }
 
     if (typeof document !== 'undefined') {
