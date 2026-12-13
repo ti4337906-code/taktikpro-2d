@@ -1,25 +1,25 @@
 {
   "schema": "taktikpro_coach_patch_v1",
-  "version": "evo-g15",
-  "createdAt": "2026-12-12T23:26:43.756Z",
-  "coachNotes": "Otomatik evrim (15 nesil, 720 mac). Son nesil: 4G-1B-1M, ort. GD 1, xGD 0.18.",
+  "version": "evo-v2-g30",
+  "createdAt": "2026-12-13T01:12:00.907Z",
+  "coachNotes": "v2.0 Eşit OVR Evrim (30 nesil, 1440 maç). Son nesil: 3G-1B-2M (%58.33), GD:0.17, xGD:0.21.",
   "macroBias": [
-    -1.13,
-    -0.04,
-    0.49,
-    -0.75,
-    0.98,
-    -0.12,
+    -0.57,
+    -0.24,
+    0.15,
+    -1.45,
     0.62,
-    0.05
+    0.45,
+    0.38,
+    0.41
   ],
   "microBias": [
-    0,
-    -0.03,
-    -0.8,
-    0.44,
-    0.85,
-    -0.06
+    0.07,
+    -0.79,
+    -0.83,
+    1.26,
+    0.94,
+    -0.62
   ],
   "situationalRules": [
     {
@@ -28,7 +28,7 @@
       "ifUserDefLineGte": 2,
       "boostMacro": 4,
       "boostMicro": 3,
-      "bonus": 1.06,
+      "bonus": 1.26,
       "reason": "Yuksek pres/hatta karsi merkezden del + kosu oku"
     },
     {
@@ -36,7 +36,7 @@
       "ifUserPressGte": 3,
       "boostMacro": 2,
       "boostMicro": 4,
-      "bonus": 0.49,
+      "bonus": 1.07,
       "reason": "Presi Sahte 9 ucgenleriyle kir"
     },
     {
@@ -44,7 +44,7 @@
       "ifUserMentalityGte": 2,
       "ifUserDefLineGte": 2,
       "boostMacro": 0,
-      "bonus": -0.62,
+      "bonus": -0.44,
       "reason": "Hucumcu rakibe karsi Plan 0 kilidini kir"
     },
     {
@@ -53,7 +53,7 @@
       "ifMinuteGte": 45,
       "boostMacro": 6,
       "boostMicro": 3,
-      "bonus": 0.95,
+      "bonus": 0.89,
       "reason": "2. yarida gerideyken Tam Saha Baski"
     },
     {
@@ -62,7 +62,7 @@
       "ifMinuteGte": 25,
       "boostMacro": 1,
       "boostMicro": 0,
-      "bonus": 0.59,
+      "bonus": 0.11,
       "reason": "Erken 2 farkta Gegenpress + yildiz markaji"
     },
     {
@@ -71,14 +71,14 @@
       "ifMinuteGte": 70,
       "boostMacro": 5,
       "boostMicro": 1,
-      "bonus": 0.82,
+      "bonus": -0.19,
       "reason": "70+ ondeyken skoru kilitle"
     }
   ],
   "engineTuning": {
-    "pressIntensity": 0.98,
-    "passRisk": 0.85,
-    "shotRange": 1.14,
-    "defCompactness": 1.16
+    "pressIntensity": 1.26,
+    "passRisk": 0.81,
+    "shotRange": 1.12,
+    "defCompactness": 1.15
   }
 }
