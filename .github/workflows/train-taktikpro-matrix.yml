@@ -1,0 +1,151 @@
+name: TaktikPro 2D Paralel Matrix AI Eğitimi (4x Runner)
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: 'Her bir paralel runner için eğitim süresi (dakika)'
+        required: false
+        default: '15'
+      mode:
+        description: 'Eğitim modu (hybrid | evolve | brain)'
+        required: false
+        default: 'hybrid'
+
+permissions:
+  contents: write
+
+jobs:
+  train-shard:
+    name: Matrix Eğitim (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: s1-alpha
+            pop: 8
+            matches: 12
+          - shard: s2-beta
+            pop: 10
+            matches: 12
+          - shard: s3-gamma
+            pop: 8
+            matches: 14
+          - shard: s4-delta
+            pop: 10
+            matches: 14
+
+    steps:
+      - name: Repo indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Paralel Matrix Eğitimi Çalıştır (${{ matrix.shard }})
+        run: |
+          mkdir -p shard_out
+          # Önceki genel çıktıları başlangıç noktası olarak kopyala (varsa)
+          [ -f ai_outputs/taktikpro-trained-brain.json ] && cp ai_outputs/taktikpro-trained-brain.json shard_out/
+          [ -f ai_outputs/taktikpro-evolved-patch.json ] && cp ai_outputs/taktikpro-evolved-patch.json shard_out/
+
+          node taktikpro_auto_trainer.js index.html \
+            --mode=${{ github.event.inputs.mode || 'hybrid' }} \
+            --minutes=${{ github.event.inputs.minutes || '15' }} \
+            --workers=4 \
+            --pop=${{ matrix.pop }} \
+            --matches=${{ matrix.matches }} \
+            --out-dir=shard_out | tee shard_out/train.log
+
+      - name: Shard Çıktılarını Yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: matrix-${{ matrix.shard }}
+          path: shard_out/
+
+  merge-best:
+    name: En İyi Şampiyonu Seç ve Kaydet
+    needs: train-shard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repo indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Tüm Matrix Çıktılarını İndir
+        uses: actions/download-artifact@v4
+        with:
+          path: all_shards
+
+      - name: En Yüksek Skorlu Beyin ve Koç Yamasını Seç
+        run: |
+          node - << 'EOF'
+          const fs = require('fs');
+          const path = require('path');
+
+          const root = 'all_shards';
+          fs.mkdirSync('ai_outputs', { recursive: true });
+          const dirs = fs.readdirSync(root).filter((d) => fs.statSync(path.join(root, d)).isDirectory());
+
+          const board = [];
+          for (const d of dirs) {
+            const p = path.join(root, d);
+            const logPath = path.join(p, 'train.log');
+            const log = fs.existsSync(logPath) ? fs.readFileSync(logPath, 'utf8') : '';
+            // En iyi Fitness ve Son 50 % oranını logdan çek
+            const fitMatches = [...log.matchAll(/Fit:([-\d.]+)/g)].map((m) => Number(m[1]));
+            const wrMatches = [...log.matchAll(/Son \d+: %([\d.]+)/g)].map((m) => Number(m[1]));
+            const bestFit = fitMatches.length ? Math.max(...fitMatches) : -999;
+            const bestWr = wrMatches.length ? Math.max(...wrMatches) : 0;
+            board.push({
+              shard: d,
+              bestFit,
+              bestWr,
+              hasBrain: fs.existsSync(path.join(p, 'taktikpro-trained-brain.json')),
+              hasPatch: fs.existsSync(path.join(p, 'taktikpro-evolved-patch.json')),
+              dir: p,
+            });
+          }
+
+          const byPatch = [...board].filter((x) => x.hasPatch).sort((a, b) => b.bestFit - a.bestFit);
+          const byBrain = [...board].filter((x) => x.hasBrain).sort((a, b) => (b.bestWr - a.bestWr) || (b.bestFit - a.bestFit));
+
+          if (byPatch[0]) {
+            fs.copyFileSync(path.join(byPatch[0].dir, 'taktikpro-evolved-patch.json'), 'ai_outputs/taktikpro-evolved-patch.json');
+            console.log(`★ Şampiyon Koç Yaması: ${byPatch[0].shard} (Fit: ${byPatch[0].bestFit})`);
+          }
+          if (byBrain[0]) {
+            fs.copyFileSync(path.join(byBrain[0].dir, 'taktikpro-trained-brain.json'), 'ai_outputs/taktikpro-trained-brain.json');
+            console.log(`★ Şampiyon Beyin: ${byBrain[0].shard} (Son 50: %${byBrain[0].bestWr})`);
+          }
+
+          const summary = {
+            updatedAt: new Date().toISOString(),
+            championPatchShard: byPatch[0]?.shard || null,
+            championBrainShard: byBrain[0]?.shard || null,
+            shards: board.map(({ shard, bestFit, bestWr, hasBrain, hasPatch }) => ({ shard, bestFit, bestWr, hasBrain, hasPatch })),
+          };
+          fs.writeFileSync('ai_outputs/matrix-leaderboard.json', JSON.stringify(summary, null, 2), 'utf8');
+          console.log(JSON.stringify(summary, null, 2));
+          EOF
+
+      - name: Şampiyon Çıktıları Repo'ya Kaydet
+        run: |
+          git config user.name "TaktikPro Matrix Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git pull --rebase || true
+          git add ai_outputs/
+          if ! git diff --cached --quiet; then
+            git commit -m "ai: 4x paralel matrix egitim sampiyonu guncellendi"
+            git push
+          else
+            echo "Yeni değişiklik yok."
+          fi

@@ -1,0 +1,50 @@
+name: TaktikPro 2D Gece Otomatik Meta Turnuvası
+
+on:
+  schedule:
+    # Her gece 04:00 Türkiye saati (01:00 UTC)
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      matches:
+        description: 'Her taktik eşleşmesi için maç sayısı (6 -> 90 maç, 20 -> 300 maç)'
+        required: false
+        default: '10'
+
+permissions:
+  contents: write
+
+jobs:
+  meta-tournament:
+    name: Otomatik Taktik Meta Ligi
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Repo indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Meta Turnuvasını Çalıştır
+        run: |
+          node taktikpro_meta_tournament.js index.html \
+            --matches=${{ github.event.inputs.matches || '10' }} \
+            --workers=4 \
+            --out-dir=ai_outputs
+
+      - name: Meta Raporunu Repo'ya Kaydet
+        run: |
+          git config user.name "TaktikPro Meta Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git pull --rebase || true
+          git add ai_outputs/meta-report.json ai_outputs/meta-report.md
+          if ! git diff --cached --quiet; then
+            git commit -m "meta: gece otomatik taktik turnuva raporu guncellendi"
+            git push
+          else
+            echo "Yeni rapor değişikliği yok."
+          fi
