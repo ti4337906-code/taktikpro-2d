@@ -889,6 +889,55 @@
     #tactics-board-canvas.link-mode,
     #tactics-board-canvas.press-mode { cursor: crosshair; }
     #tactics-board-canvas.role-mode { cursor: pointer; }
+    .tb-sim-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(6, 78, 59, 0.35));
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      margin-bottom: 6px;
+    }
+    .tb-sim-play-btn {
+      padding: 5px 10px !important;
+      font-size: 11.5px !important;
+      font-weight: 800 !important;
+      border-radius: 6px !important;
+      border: 1px solid rgba(52, 211, 153, 0.65) !important;
+      background: rgba(16, 185, 129, 0.22) !important;
+      color: #a7f3d0 !important;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tb-sim-play-btn.running {
+      background: rgba(244, 63, 94, 0.25) !important;
+      border-color: rgba(244, 63, 94, 0.75) !important;
+      color: #fecdd3 !important;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.35);
+    }
+    .tb-sim-select, .tb-sim-speed-btn {
+      padding: 4px 7px !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      border-radius: 6px !important;
+      background: rgba(15, 23, 42, 0.85) !important;
+      border: 1px solid rgba(148, 163, 184, 0.35) !important;
+      color: #e2e8f0 !important;
+      cursor: pointer;
+    }
+    .tb-sim-status {
+      flex: 1;
+      min-width: 140px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #bae6fd;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .tb-tool-strip {
       display: flex;
       align-items: center;
@@ -2867,6 +2916,18 @@
             <button type="button" class="tb-mode-btn" data-tb-mode="role" title="Oyuncuya tıklayıp bireysel rol ata">⭐ Oyuncu Rolü</button>
           </div>
 
+          <!-- Canlı Taktik Motoru Kontrol Çubuğu (11v11) -->
+          <div class="tb-sim-bar" id="tb-sim-bar">
+            <button type="button" class="tb-sim-play-btn" id="btn-tb-sim-toggle">▶ Canlı Taktik Motoru</button>
+            <select class="tb-sim-select" id="tb-sim-scenario" title="Simülasyon senaryosu">
+              <option value="cycle">🔄 Tam Döngü (Hücum ↔ Savunma)</option>
+              <option value="attack">🟢 Hücum &amp; Koşular</option>
+              <option value="defense">🔴 Savunma &amp; Pres Tuzağı</option>
+            </select>
+            <button type="button" class="tb-sim-speed-btn" id="btn-tb-sim-speed" title="Simülasyon hızı">⚡ 1x</button>
+            <span class="tb-sim-status" id="tb-sim-status">Koşuları, pas zincirini ve pres tuzağını anlık izle</span>
+          </div>
+
           <!-- 2D Saha Canvas -->
           <div class="tb-canvas-wrap phase-attack" id="tb-canvas-wrap">
             <canvas id="tactics-board-canvas"></canvas>
@@ -3640,6 +3701,17 @@
             <button type="button" class="hs-tb-pill" data-hs-tb-tool="pass">🔗 Pas Zinciri</button>
             <button type="button" class="hs-tb-pill" data-hs-tb-tool="run">🏹 Koşu Oku</button>
             <button type="button" class="hs-tb-pill" data-hs-tb-tool="presszone" style="border-color:rgba(244,63,94,0.55); color:#fda4af;">🟥 Pres Tuzağı</button>
+          </div>
+          <!-- Canlı Taktik Motoru Kontrol Çubuğu (7v7 Halısaha) -->
+          <div class="tb-sim-bar" id="hs-tb-sim-bar" style="margin-top:6px;">
+            <button type="button" class="tb-sim-play-btn" id="hs-tb-sim-toggle">▶ Canlı Taktik Motoru</button>
+            <select class="tb-sim-select" id="hs-tb-sim-scenario" title="7v7 Simülasyon senaryosu">
+              <option value="cycle">🔄 Tam Döngü (Hücum ↔ Savunma)</option>
+              <option value="attack">🟢 Hücum &amp; Koşular</option>
+              <option value="defense">🔴 Savunma &amp; Pres Tuzağı</option>
+            </select>
+            <button type="button" class="tb-sim-speed-btn" id="hs-tb-sim-speed" title="Simülasyon hızı">⚡ 1x</button>
+            <span class="tb-sim-status" id="hs-tb-sim-status">7v7 koşuları ve pres tuzaklarını canlı izle</span>
           </div>
           <div class="hs-tb-canvas-wrap">
             <canvas id="hs-tb-canvas"></canvas>
@@ -13219,6 +13291,7 @@ const COACH_TACTICS_DB = {
     }
 
     function closeTacticsBoard(resumeIfNeeded = true) {
+      if (tbLiveSim) tbLiveSim.stop();
       stopTbAnimation();
       $('modal-tactics-board').classList.add('hidden');
       if (resumeIfNeeded && engine && appState.mode === 'ai' && !$('screen-match').classList.contains('hidden')) {
@@ -13474,6 +13547,590 @@ const COACH_TACTICS_DB = {
       ctx.restore();
     }
 
+
+    // =========================================================================
+    // CANLI TAKTİK MOTORU (LiveTacticPreviewEngine) — 11v11 & 7v7 Ortak Motor
+    // =========================================================================
+    window.LiveTacticPreviewEngine = (function () {
+      const clampV = (v, lo, hi) => (v < lo ? lo : (v > hi ? hi : v));
+      const lerpV = (a, b, t) => a + (b - a) * t;
+      const easeIO = (t) => {
+        const c = clampV(t, 0, 1);
+        return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2;
+      };
+
+      function getRoleAutoRunDelta(role, basePt, pitchW, pitchH) {
+        const sX = pitchW / 105;
+        const sY = pitchH / 68;
+        const midY = pitchH * 0.5;
+        const sideSign = basePt.y < midY ? -1 : 1; // -1 = üst kanat, +1 = alt kanat
+        switch (role) {
+          case 'wingback':
+          case 'overlap':
+            return { dx: 24 * sX, dy: sideSign * 3.5 * sY, label: 'Bindirme' };
+          case 'inverted_fb':
+            return { dx: 12 * sX, dy: -sideSign * 14 * sY, label: 'İçe Kat' };
+          case 'defensive_fb':
+            return { dx: 4 * sX, dy: -sideSign * 3 * sY, label: 'Denge' };
+          case 'false_nine':
+            return { dx: -14 * sX, dy: (basePt.y < midY ? 4 : -4) * sY, label: 'Sahte 9' };
+          case 'inside_forward':
+            return { dx: 16 * sX, dy: -sideSign * 15 * sY, label: 'İçe Kateden' };
+          case 'winger':
+            return { dx: 20 * sX, dy: sideSign * 4 * sY, label: 'Çizgi Koşusu' };
+          case 'mezzala':
+            return { dx: 17 * sX, dy: sideSign * 7 * sY, label: 'Half-Space' };
+          case 'box_to_box':
+            return { dx: 21 * sX, dy: -sideSign * 2 * sY, label: 'Ceza Sahası' };
+          case 'target_man':
+            return { dx: 6 * sX, dy: 0, label: 'Pivot Tutuş' };
+          case 'poacher':
+          case 'striker':
+            return { dx: 14 * sX, dy: -sideSign * 5 * sY, label: 'Arkaya Sark' };
+          case 'dlp':
+          case 'playmaker':
+          case 'bpd':
+            return { dx: 6 * sX, dy: 0, label: 'Oyun Kurma' };
+          case 'free_roam':
+            return { dx: 13 * sX, dy: -sideSign * 11 * sY, label: 'Serbest Koşu' };
+          case 'pressing':
+          case 'destroyer':
+          case 'stopper':
+            return { dx: 9 * sX, dy: 0, label: 'Önde Baskı' };
+          default:
+            return null;
+        }
+      }
+
+      function create(opts) {
+        const pitchW = opts.pitchW;
+        const pitchH = opts.pitchH;
+        const state = {
+          running: false,
+          scenario: 'cycle', // 'cycle' | 'attack' | 'defense'
+          speed: 1,
+          phase: 'attack', // 'attack' | 'defense'
+          t: 0, // 0..1 within current phase
+          rafId: 0,
+          lastTs: 0,
+          positions: [],
+          trails: [],
+          ball: { x: pitchW * 0.25, y: pitchH * 0.5 },
+          ballTrail: [],
+          opponents: [],
+          activeRunSlots: [],
+          activePassLink: null,
+          triggeredZoneIdx: -1,
+          pressingSlots: [],
+          shotFlash: 0,
+          statusText: 'Hazır'
+        };
+
+        function buildAttackChain(attCoords, passLinks, roles) {
+          const n = attCoords.length;
+          if (passLinks && passLinks.length > 0) {
+            const seq = [];
+            passLinks.forEach((l) => {
+              if (l.fromSlot >= 0 && l.fromSlot < n && l.toSlot >= 0 && l.toSlot < n) {
+                if (seq.length === 0 || seq[seq.length - 1] !== l.fromSlot) seq.push(l.fromSlot);
+                seq.push(l.toSlot);
+              }
+            });
+            if (seq.length >= 2) return seq;
+          }
+          // Otomatik akıllı pas sırası: Defans -> Orta Saha -> Kanat/10 -> Forvet
+          const sorted = attCoords
+            .map((p, idx) => ({ idx, x: p.x, y: p.y, role: roles?.[idx]?.role || 'normal' }))
+            .filter((p) => p.idx > 0)
+            .sort((a, b) => a.x - b.x);
+          if (sorted.length < 3) return [0, Math.min(1, n - 1)];
+          const def = sorted[0].idx;
+          const mid1 = sorted[Math.floor(sorted.length * 0.35)].idx;
+          const mid2 = sorted[Math.floor(sorted.length * 0.68)].idx;
+          const fwd = sorted[sorted.length - 1].idx;
+          return [def, mid1, mid2, fwd];
+        }
+
+        function step(dt) {
+          const data = opts.getData();
+          if (!data || !data.attCoords || !data.attCoords.length) return;
+          const attCoords = data.attCoords;
+          const defCoords = (data.defCoords && data.defCoords.length === attCoords.length) ? data.defCoords : attCoords;
+          const roles = data.roles || {};
+          const passLinks = data.passLinks || [];
+          const pressZones = data.pressZones || [];
+          const players = data.players || [];
+          const n = attCoords.length;
+
+          // Tempo çarpanı
+          const tempoMul = data.tempoMul || 1.0;
+          const phaseDur = state.phase === 'attack' ? (6.4 / tempoMul) : (5.8 / tempoMul);
+          state.t += (dt * state.speed) / phaseDur;
+          if (state.shotFlash > 0) state.shotFlash = Math.max(0, state.shotFlash - dt * 2.2);
+
+          if (state.t >= 1) {
+            state.t = 0;
+            state.ballTrail = [];
+            state.trails = [];
+            if (state.scenario === 'cycle') {
+              state.phase = state.phase === 'attack' ? 'defense' : 'attack';
+            } else {
+              state.phase = state.scenario === 'defense' ? 'defense' : 'attack';
+            }
+          } else {
+            if (state.scenario === 'attack') state.phase = 'attack';
+            if (state.scenario === 'defense') state.phase = 'defense';
+          }
+
+          if (state.positions.length !== n) {
+            state.positions = attCoords.map((p) => ({ x: p.x, y: p.y }));
+            state.trails = attCoords.map(() => []);
+          }
+
+          state.activeRunSlots = [];
+          state.activePassLink = null;
+          state.triggeredZoneIdx = -1;
+          state.pressingSlots = [];
+
+          if (state.phase === 'attack') {
+            state.opponents = [];
+            const chain = buildAttackChain(attCoords, passLinks, roles);
+            const numSegs = Math.max(1, chain.length - 1);
+            const passWindow = 0.84; // 0..0.84 paslaşma & koşular, 0.84..1.0 şut
+            const t = state.t;
+
+            // 1. Oyuncu hedeflerini hesapla (baz + koşu oku + rol koşusu)
+            const runProg = easeIO((t - 0.14) / 0.68);
+            const targets = attCoords.map((base, i) => {
+              if (i === 0) {
+                return { x: clampV(base.x + runProg * (pitchW * 0.04), 2, pitchW * 0.22), y: base.y };
+              }
+              const rc = roles[i] || {};
+              let tx = base.x + runProg * (pitchW * 0.055);
+              let ty = base.y;
+              let isRunner = false;
+              let runLabel = '';
+
+              if (rc.runTo) {
+                tx = lerpV(base.x, rc.runTo.x, runProg);
+                ty = lerpV(base.y, rc.runTo.y, runProg);
+                isRunner = runProg > 0.06;
+                runLabel = 'Ok Koşusu';
+              } else if (rc.role && rc.role !== 'normal') {
+                const delta = getRoleAutoRunDelta(rc.role, base, pitchW, pitchH);
+                if (delta) {
+                  tx = clampV(base.x + delta.dx * runProg, 4, pitchW - 3.5);
+                  ty = clampV(base.y + delta.dy * runProg, 3, pitchH - 3);
+                  isRunner = runProg > 0.08 && (Math.hypot(delta.dx, delta.dy) > pitchW * 0.07);
+                  runLabel = delta.label;
+                }
+              }
+              if (isRunner) state.activeRunSlots.push({ slot: i, label: runLabel });
+              return { x: clampV(tx, 3, pitchW - 3), y: clampV(ty, 3, pitchH - 3) };
+            });
+
+            // Oyuncuları yumuşakça hedefe taşı
+            const follow = 1 - Math.exp(-dt * 8.5 * state.speed);
+            for (let i = 0; i < n; i++) {
+              state.positions[i].x = lerpV(state.positions[i].x, targets[i].x, follow);
+              state.positions[i].y = lerpV(state.positions[i].y, targets[i].y, follow);
+              const tr = state.trails[i] || (state.trails[i] = []);
+              const isRun = state.activeRunSlots.some((r) => r.slot === i);
+              if (isRun) {
+                tr.push({ x: state.positions[i].x, y: state.positions[i].y });
+                if (tr.length > 14) tr.shift();
+              } else if (tr.length > 0) {
+                tr.shift();
+              }
+            }
+
+            // 2. Top hareketi (Pas Zinciri + Final Şut)
+            if (t < passWindow) {
+              const segFloat = (t / passWindow) * numSegs;
+              const segIdx = Math.min(numSegs - 1, Math.floor(segFloat));
+              const localT = segFloat - segIdx;
+              const fromSlot = chain[segIdx];
+              const toSlot = chain[segIdx + 1];
+              const pA = state.positions[fromSlot] || attCoords[fromSlot];
+              const pB = state.positions[toSlot] || attCoords[toSlot];
+              // İlk %22 oyuncuda tutuş, %22..100 pas uçuşu
+              const flyT = localT < 0.22 ? 0 : easeIO((localT - 0.22) / 0.78);
+              state.ball.x = lerpV(pA.x, pB.x, flyT);
+              state.ball.y = lerpV(pA.y, pB.y, flyT);
+              state.activePassLink = { fromSlot, toSlot, flyT };
+              const fNum = players[fromSlot]?.num ?? (fromSlot + 1);
+              const tNum = players[toSlot]?.num ?? (toSlot + 1);
+              const runCnt = state.activeRunSlots.length;
+              state.statusText = `🟢 Hücum: #${fNum} ➔ #${tNum} pası` + (runCnt > 0 ? ` • 🏹 ${runCnt} aktif koşu` : '');
+            } else {
+              const shotT = easeIO((t - passWindow) / (1 - passWindow));
+              const shooterSlot = chain[chain.length - 1];
+              const pS = state.positions[shooterSlot] || attCoords[shooterSlot];
+              const goalX = pitchW - 1.5;
+              const goalY = pitchH * 0.5 + (pS.y < pitchH * 0.5 ? 2.5 : -2.5);
+              state.ball.x = lerpV(pS.x, goalX, shotT);
+              state.ball.y = lerpV(pS.y, goalY, shotT);
+              if (shotT > 0.72) state.shotFlash = 1;
+              const sNum = players[shooterSlot]?.num ?? (shooterSlot + 1);
+              state.statusText = `🥅 #${sNum} kaleye şut denemesi!`;
+            }
+          } else {
+            // SAVUNMA & PRES TUZAĞI FAZI
+            const t = state.t;
+            // Rakip hayalet top yolu: eğer pres bölgesi varsa oraya doğru girer!
+            let targetZone = pressZones.length > 0 ? pressZones[0] : null;
+            const oppStart = { x: pitchW * 0.84, y: pitchH * 0.5 };
+            const oppMid = targetZone
+              ? { x: clampV(targetZone.x, pitchW * 0.22, pitchW * 0.78), y: clampV(targetZone.y, pitchH * 0.14, pitchH * 0.86) }
+              : { x: pitchW * 0.44, y: pitchH * (0.28 + 0.44 * Math.sin(t * Math.PI)) };
+            const oppEnd = { x: pitchW * 0.28, y: pitchH * 0.5 };
+
+            let bx, by;
+            if (t < 0.55) {
+              const k = easeIO(t / 0.55);
+              bx = lerpV(oppStart.x, oppMid.x, k);
+              by = lerpV(oppStart.y, oppMid.y, k);
+            } else {
+              const k = easeIO((t - 0.55) / 0.45);
+              bx = lerpV(oppMid.x, oppEnd.x, k);
+              by = lerpV(oppMid.y, oppEnd.y, k);
+            }
+            state.ball.x = bx;
+            state.ball.y = by;
+
+            // Hayalet rakipler (4 veya 5 oyuncu)
+            const oppCount = n >= 10 ? 5 : 4;
+            const oppList = [{ x: bx, y: by, hasBall: true }];
+            for (let o = 1; o < oppCount; o++) {
+              const ang = (o - 2) * 0.65;
+              const ox = clampV(bx + Math.cos(ang) * (pitchW * 0.11) + (o % 2 === 0 ? 4 : -4), 8, pitchW - 6);
+              const oy = clampV(by + Math.sin(ang) * (pitchH * 0.22), 5, pitchH - 5);
+              oppList.push({ x: ox, y: oy, hasBall: false });
+            }
+            state.opponents = oppList;
+
+            // Pres tuzağı kontrolü
+            let trapZone = null;
+            pressZones.forEach((z, idx) => {
+              const d = Math.hypot(bx - z.x, by - z.y);
+              if (d <= (z.r || 9) + (pitchW * 0.03)) {
+                state.triggeredZoneIdx = idx;
+                trapZone = z;
+              }
+            });
+
+            // Topa en yakın savunmacıları bul
+            const dists = defCoords
+              .map((p, idx) => ({ idx, d: Math.hypot(p.x - bx, p.y - by), role: roles?.[idx]?.role || 'normal' }))
+              .filter((p) => p.idx > 0)
+              .sort((a, b) => a.d - b.d);
+
+            const pressCount = trapZone ? Math.min(3, dists.length) : 1;
+            const pressSet = new Set(dists.slice(0, pressCount).map((d) => d.idx));
+            state.pressingSlots = Array.from(pressSet);
+
+            // Takım savunma kayması + pres sıkıştırması
+            const shiftX = (bx - pitchW * 0.5) * 0.22;
+            const shiftY = (by - pitchH * 0.5) * 0.26;
+            const follow = 1 - Math.exp(-dt * 7.5 * state.speed);
+
+            for (let i = 0; i < n; i++) {
+              const base = defCoords[i];
+              let tx, ty;
+              if (i === 0) {
+                tx = base.x;
+                ty = clampV(pitchH * 0.5 + (by - pitchH * 0.5) * 0.18, pitchH * 0.35, pitchH * 0.65);
+              } else if (pressSet.has(i)) {
+                const pull = trapZone ? 0.86 : 0.65;
+                tx = lerpV(base.x, bx, pull);
+                ty = lerpV(base.y, by, pull);
+              } else {
+                tx = clampV(base.x + shiftX, 5, pitchW - 5);
+                ty = clampV(base.y + shiftY, 4, pitchH - 4);
+              }
+              state.positions[i].x = lerpV(state.positions[i].x, tx, follow);
+              state.positions[i].y = lerpV(state.positions[i].y, ty, follow);
+
+              const tr = state.trails[i] || (state.trails[i] = []);
+              if (pressSet.has(i)) {
+                tr.push({ x: state.positions[i].x, y: state.positions[i].y });
+                if (tr.length > 10) tr.shift();
+              } else if (tr.length > 0) {
+                tr.shift();
+              }
+            }
+
+            state.statusText = trapZone
+              ? `🟥 PRES TUZAĞI TETİKLENDİ! (${pressCount} oyuncu sıkıştırıyor)`
+              : `🔴 Savunma Bloğu kayıyor • Topa baskı aktif`;
+          }
+
+          state.ballTrail.push({ x: state.ball.x, y: state.ball.y });
+          if (state.ballTrail.length > 12) state.ballTrail.shift();
+
+          if (opts.onStatus) opts.onStatus(state.statusText);
+        }
+
+        function drawOverlay(ctx, toX, toY, sx, sy) {
+          if (!state.running) return;
+          const data = opts.getData();
+          if (!data) return;
+          const roles = data.roles || {};
+          const attCoords = data.attCoords || [];
+          const pressZones = data.pressZones || [];
+
+          ctx.save();
+
+          // 1. Otomatik rol koşu yönü önizleme çizgisi (manuel ok yoksa, Hücum fazında)
+          if (state.phase === 'attack') {
+            attCoords.forEach((base, i) => {
+              if (i === 0) return;
+              const rc = roles[i] || {};
+              if (rc.runTo || !rc.role || rc.role === 'normal') return;
+              const delta = getRoleAutoRunDelta(rc.role, base, pitchW, pitchH);
+              if (!delta || Math.hypot(delta.dx, delta.dy) < pitchW * 0.06) return;
+              const ex = clampV(base.x + delta.dx, 4, pitchW - 3.5);
+              const ey = clampV(base.y + delta.dy, 3, pitchH - 3);
+              ctx.save();
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+              ctx.lineWidth = 1.6;
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath();
+              ctx.moveTo(toX(base.x), toY(base.y));
+              ctx.lineTo(toX(ex), toY(ey));
+              ctx.stroke();
+              ctx.fillStyle = 'rgba(56, 189, 248, 0.8)';
+              ctx.beginPath();
+              ctx.arc(toX(ex), toY(ey), 3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            });
+          }
+
+          // 2. Aktif Koşu / Pres Kuyruk İzleri (Comet Trails)
+          state.trails.forEach((tr, i) => {
+            if (!tr || tr.length < 2) return;
+            const isPress = state.phase === 'defense';
+            for (let k = 1; k < tr.length; k++) {
+              const alpha = (k / tr.length) * 0.58;
+              ctx.strokeStyle = isPress
+                ? `rgba(244, 63, 94, ${alpha.toFixed(2)})`
+                : `rgba(250, 204, 21, ${alpha.toFixed(2)})`;
+              ctx.lineWidth = 1.5 + (k / tr.length) * 3.5;
+              ctx.beginPath();
+              ctx.moveTo(toX(tr[k - 1].x), toY(tr[k - 1].y));
+              ctx.lineTo(toX(tr[k].x), toY(tr[k].y));
+              ctx.stroke();
+            }
+          });
+
+          // 3. Aktif Pres Tuzağı Sonar Halkası + Pres Çizgileri
+          if (state.phase === 'defense') {
+            if (state.triggeredZoneIdx >= 0 && pressZones[state.triggeredZoneIdx]) {
+              const z = pressZones[state.triggeredZoneIdx];
+              const pulse = (Math.sin(performance.now() * 0.012) + 1) * 0.5;
+              ctx.save();
+              ctx.strokeStyle = `rgba(244, 63, 94, ${(0.45 + pulse * 0.55).toFixed(2)})`;
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.ellipse(
+                toX(z.x), toY(z.y),
+                ((z.r || 8) * (1 + pulse * 0.16)) * sx,
+                ((z.r || 8) * (1 + pulse * 0.16)) * sy,
+                0, 0, Math.PI * 2
+              );
+              ctx.stroke();
+              ctx.fillStyle = '#fecdd3';
+              ctx.font = '800 10px Inter, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('🚨 PRES TUZAĞI!', toX(z.x), toY(z.y) - (z.r || 8) * sy - 6);
+              ctx.restore();
+            }
+            // Pres yapan oyunculardan topa kesikli kırmızı baskı çizgisi
+            state.pressingSlots.forEach((slotIdx) => {
+              const p = state.positions[slotIdx];
+              if (!p) return;
+              ctx.save();
+              ctx.strokeStyle = 'rgba(248, 113, 113, 0.78)';
+              ctx.lineWidth = 1.6;
+              ctx.setLineDash([4, 3]);
+              ctx.beginPath();
+              ctx.moveTo(toX(p.x), toY(p.y));
+              ctx.lineTo(toX(state.ball.x), toY(state.ball.y));
+              ctx.stroke();
+              ctx.restore();
+            });
+            // Hayalet Rakipler
+            state.opponents.forEach((op, idx) => {
+              const ox = toX(op.x), oy = toY(op.y);
+              ctx.save();
+              ctx.fillStyle = op.hasBall ? 'rgba(239, 68, 68, 0.92)' : 'rgba(249, 115, 22, 0.62)';
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = op.hasBall ? 2 : 1.2;
+              ctx.beginPath();
+              ctx.arc(ox, oy, op.hasBall ? 9 : 7.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = '#fff';
+              ctx.font = '800 8.5px Inter, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('R', ox, oy + 0.5);
+              ctx.restore();
+            });
+          }
+
+          // 4. Top İzi + Parlayan Futbol Topu
+          if (state.ballTrail.length >= 2) {
+            for (let k = 1; k < state.ballTrail.length; k++) {
+              const alpha = (k / state.ballTrail.length) * 0.65;
+              ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+              ctx.lineWidth = 1 + (k / state.ballTrail.length) * 2.5;
+              ctx.beginPath();
+              ctx.moveTo(toX(state.ballTrail[k - 1].x), toY(state.ballTrail[k - 1].y));
+              ctx.lineTo(toX(state.ballTrail[k].x), toY(state.ballTrail[k].y));
+              ctx.stroke();
+            }
+          }
+
+          const bx = toX(state.ball.x);
+          const by = toY(state.ball.y);
+          ctx.fillStyle = 'rgba(0,0,0,0.45)';
+          ctx.beginPath();
+          ctx.ellipse(bx + 1.5, by + 2.5, 5.5, 3.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(bx, by, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Şut parlaması
+          if (state.shotFlash > 0) {
+            ctx.fillStyle = `rgba(250, 204, 21, ${(state.shotFlash * 0.9).toFixed(2)})`;
+            ctx.font = '900 13px Inter, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('🥅 ŞUT!', toX(pitchW - 4), toY(pitchH * 0.5) - 14);
+          }
+
+          // Aktif koşu etiketi (top-left canlı faz rozeti)
+          ctx.fillStyle = state.phase === 'attack' ? 'rgba(6, 78, 59, 0.88)' : 'rgba(127, 29, 29, 0.88)';
+          ctx.fillRect(10, 24, 118, 18);
+          ctx.strokeStyle = state.phase === 'attack' ? '#34d399' : '#f87171';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(10, 24, 118, 18);
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '800 9.5px Inter, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(state.phase === 'attack' ? '⚡ CANLI: HÜCUM' : '🛡️ CANLI: SAVUNMA', 16, 33);
+
+          ctx.restore();
+        }
+
+        function loop(ts) {
+          if (!state.running) return;
+          const dt = state.lastTs ? Math.min(0.05, Math.max(0.005, (ts - state.lastTs) / 1000)) : 0.016;
+          state.lastTs = ts;
+          step(dt);
+          if (opts.onFrame) opts.onFrame();
+          state.rafId = requestAnimationFrame(loop);
+        }
+
+        function start() {
+          if (state.running) return;
+          state.running = true;
+          state.t = 0;
+          state.lastTs = 0;
+          state.ballTrail = [];
+          state.trails = [];
+          state.phase = state.scenario === 'defense' ? 'defense' : 'attack';
+          const data = opts.getData();
+          if (data && data.attCoords) {
+            const init = state.phase === 'defense' && data.defCoords ? data.defCoords : data.attCoords;
+            state.positions = init.map((p) => ({ x: p.x, y: p.y }));
+            state.trails = init.map(() => []);
+          }
+          if (opts.onToggle) opts.onToggle(true);
+          state.rafId = requestAnimationFrame(loop);
+        }
+
+        function stop() {
+          if (!state.running && !state.rafId) return;
+          state.running = false;
+          if (state.rafId) {
+            cancelAnimationFrame(state.rafId);
+            state.rafId = 0;
+          }
+          state.trails = [];
+          state.ballTrail = [];
+          if (opts.onToggle) opts.onToggle(false);
+          if (opts.onFrame) opts.onFrame();
+        }
+
+        function toggle() {
+          if (state.running) stop();
+          else start();
+        }
+
+        function setScenario(sc) {
+          state.scenario = sc || 'cycle';
+          state.t = 0;
+          if (sc === 'attack') state.phase = 'attack';
+          if (sc === 'defense') state.phase = 'defense';
+        }
+
+        function cycleSpeed() {
+          const speeds = [0.7, 1, 1.6];
+          const idx = speeds.indexOf(state.speed);
+          state.speed = speeds[(idx + 1) % speeds.length];
+          return state.speed;
+        }
+
+        return { state, start, stop, toggle, setScenario, cycleSpeed, step, drawOverlay };
+      }
+
+      return { create };
+    })();
+
+    let tbLiveSim = null;
+    function ensureTbLiveSim() {
+      if (tbLiveSim || !window.LiveTacticPreviewEngine) return tbLiveSim;
+      tbLiveSim = window.LiveTacticPreviewEngine.create({
+        pitchW: PITCH_W,
+        pitchH: PITCH_H,
+        getData: () => ({
+          attCoords: tbState.draftCustom?.slotCoords || [],
+          defCoords: tbState.draftCustom?.defSlotCoords || [],
+          roles: tbState.draftCustom?.playerRoles || {},
+          passLinks: tbState.draftCustom?.passLinks || [],
+          pressZones: tbState.draftCustom?.pressZones || [],
+          players: tbState.players || [],
+          tempoMul: 1.0
+        }),
+        onFrame: () => drawTacticsBoardCanvas(),
+        onStatus: (txt) => {
+          const el = $('tb-sim-status');
+          if (el) el.textContent = txt;
+        },
+        onToggle: (isOn) => {
+          const btn = $('btn-tb-sim-toggle');
+          if (btn) {
+            btn.classList.toggle('running', isOn);
+            btn.textContent = isOn ? '⏸ Motoru Durdur' : '▶ Canlı Taktik Motoru';
+          }
+          if (!isOn) {
+            const el = $('tb-sim-status');
+            if (el) el.textContent = 'Koşuları, pas zincirini ve pres tuzağını anlık izle';
+          }
+        }
+      });
+      return tbLiveSim;
+    }
+
     function drawTacticsBoardCanvas() {
       const canvas = $('tactics-board-canvas');
       if (!canvas) return;
@@ -13537,7 +14194,8 @@ const COACH_TACTICS_DB = {
         14
       );
 
-      const activeCoords = tbState.renderCoords || getTbActivePhaseCoords() || [];
+      const isSimRunning = !!(tbLiveSim && tbLiveSim.state.running && tbLiveSim.state.positions.length === 11);
+      const activeCoords = isSimRunning ? tbLiveSim.state.positions : (tbState.renderCoords || getTbActivePhaseCoords() || []);
       const ghostCoords = getTbGhostPhaseCoords() || [];
       const roles = tbState.draftCustom.playerRoles || {};
       const passLinks = tbState.draftCustom.passLinks || [];
@@ -13600,12 +14258,16 @@ const COACH_TACTICS_DB = {
       }
 
       // 4. Hücum Koşu Okları
-      const arrowAlpha = tbState.phase === 'attack' ? 1 : 0.35;
-      activeCoords.forEach((pt, i) => {
+      const arrowBaseCoords = isSimRunning ? (tbState.draftCustom.slotCoords || activeCoords) : activeCoords;
+      const arrowAlpha = isSimRunning ? (tbLiveSim.state.phase === 'attack' ? 0.85 : 0.18) : (tbState.phase === 'attack' ? 1 : 0.35);
+      arrowBaseCoords.forEach((pt, i) => {
         const rc = roles[i];
         if (!rc || !rc.runTo) return;
         drawTbArrow(ctx, toX(pt.x), toY(pt.y), toX(rc.runTo.x), toY(rc.runTo.y), '#facc15', arrowAlpha);
       });
+      if (isSimRunning) {
+        tbLiveSim.drawOverlay(ctx, toX, toY, sx, sy);
+      }
       if (tbState.arrowStartSlot >= 0 && tbState.arrowHoverPt && activeCoords[tbState.arrowStartSlot]) {
         const sp = activeCoords[tbState.arrowStartSlot];
         drawTbArrow(ctx, toX(sp.x), toY(sp.y), toX(tbState.arrowHoverPt.x), toY(tbState.arrowHoverPt.y), '#34d399', 1);
@@ -13704,8 +14366,34 @@ const COACH_TACTICS_DB = {
         });
       }
 
+      // 11v11 Canlı Taktik Motoru Butonları
+      if ($('btn-tb-sim-toggle')) {
+        $('btn-tb-sim-toggle').addEventListener('click', () => {
+          sound.uiClick();
+          const sim = ensureTbLiveSim();
+          if (sim) sim.toggle();
+        });
+      }
+      if ($('tb-sim-scenario')) {
+        $('tb-sim-scenario').addEventListener('change', (e) => {
+          const sim = ensureTbLiveSim();
+          if (sim) sim.setScenario(e.target.value);
+        });
+      }
+      if ($('btn-tb-sim-speed')) {
+        $('btn-tb-sim-speed').addEventListener('click', () => {
+          sound.uiClick();
+          const sim = ensureTbLiveSim();
+          if (sim) {
+            const sp = sim.cycleSpeed();
+            $('btn-tb-sim-speed').textContent = `⚡ ${sp}x`;
+          }
+        });
+      }
+
       const canvas = $('tactics-board-canvas');
       canvas.addEventListener('pointerdown', (e) => {
+        if (tbLiveSim && tbLiveSim.state.running) tbLiveSim.stop();
         const pt = tbCanvasToWorld(canvas, e.clientX, e.clientY);
         const slot = findClosestTbSlot(pt.x, pt.y);
 
@@ -18838,6 +19526,7 @@ const COACH_TACTICS_DB = {
     }
 
     function closeHsTacticsBoard() {
+      if (hsTbLiveSim) hsTbLiveSim.stop();
       $h('modal-tb').classList.add('hidden');
       if (engine && !$h('sub-match').classList.contains('hidden') && !hsPvpRole && !hsTb.wasPaused) {
         engine.paused = false;
@@ -18860,6 +19549,47 @@ const COACH_TACTICS_DB = {
       };
       $h('tb-hint').textContent = hints[hsTb.tool] || '';
       renderHsTbRulesList();
+    }
+
+    let hsTbLiveSim = null;
+    function ensureHsTbLiveSim() {
+      if (hsTbLiveSim || !window.LiveTacticPreviewEngine) return hsTbLiveSim;
+      hsTbLiveSim = window.LiveTacticPreviewEngine.create({
+        pitchW: PITCH_W,
+        pitchH: PITCH_H,
+        getData: () => {
+          const d = hsTb.draft;
+          if (!d) return null;
+          const srcTm = getHsTbTeamSource(hsTb.teamIdx);
+          const tempoVal = Number($h('tb-tempo')?.value || 1);
+          return {
+            attCoords: d.custom.slotCoords || [],
+            defCoords: d.custom.defSlotCoords || [],
+            roles: d.custom.playerRoles || {},
+            passLinks: d.custom.passLinks || [],
+            pressZones: d.custom.pressZones || [],
+            players: srcTm?.players || [],
+            tempoMul: tempoVal === 2 ? 1.25 : (tempoVal === 0 ? 0.8 : 1.0)
+          };
+        },
+        onFrame: () => drawHsTbCanvas(),
+        onStatus: (txt) => {
+          const el = $h('tb-sim-status');
+          if (el) el.textContent = txt;
+        },
+        onToggle: (isOn) => {
+          const btn = $h('tb-sim-toggle');
+          if (btn) {
+            btn.classList.toggle('running', isOn);
+            btn.textContent = isOn ? '⏸ Motoru Durdur' : '▶ Canlı Taktik Motoru';
+          }
+          if (!isOn) {
+            const el = $h('tb-sim-status');
+            if (el) el.textContent = '7v7 koşuları ve pres tuzaklarını canlı izle';
+          }
+        }
+      });
+      return hsTbLiveSim;
     }
 
     function drawHsTbCanvas() {
@@ -18903,7 +19633,9 @@ const COACH_TACTICS_DB = {
       ctx.fillText('SAVUNMA HATTI', toX(defX) + 4, pad + 12);
       ctx.restore();
 
-      const coords = hsTb.phase === 'att' ? hsTb.draft.custom.slotCoords : hsTb.draft.custom.defSlotCoords;
+      const isHsSim = !!(hsTbLiveSim && hsTbLiveSim.state.running && hsTbLiveSim.state.positions.length === 7);
+      const baseCoords = hsTb.phase === 'att' ? hsTb.draft.custom.slotCoords : hsTb.draft.custom.defSlotCoords;
+      const coords = isHsSim ? hsTbLiveSim.state.positions : baseCoords;
       const links = hsTb.draft.custom.passLinks || [];
       const roles = hsTb.draft.custom.playerRoles || {};
 
@@ -18928,9 +19660,10 @@ const COACH_TACTICS_DB = {
       ctx.restore();
 
       // Koşu okları
+      const runBase = isHsSim ? (hsTb.draft.custom.slotCoords || coords) : coords;
       Object.entries(roles).forEach(([idx, cfg]) => {
         if (!cfg || !cfg.runTo) return;
-        const a = coords[Number(idx)];
+        const a = runBase[Number(idx)];
         if (!a) return;
         ctx.save();
         ctx.strokeStyle = '#facc15';
@@ -18957,6 +19690,10 @@ const COACH_TACTICS_DB = {
           ctx.stroke();
         });
         ctx.restore();
+      }
+
+      if (isHsSim) {
+        hsTbLiveSim.drawOverlay(ctx, toX, toY, sx, sy);
       }
 
       // 7 Oyuncu tokenları
@@ -19174,7 +19911,31 @@ const COACH_TACTICS_DB = {
         coords.forEach((pt, i) => { const d = Math.hypot(pt.x - wPt.x, pt.y - wPt.y); if (d < bestD) { bestD = d; best = i; } });
         return best;
       };
+      // 7v7 Canlı Taktik Motoru Butonları
+      if ($h('tb-sim-toggle')) {
+        $h('tb-sim-toggle').addEventListener('click', () => {
+          const sim = ensureHsTbLiveSim();
+          if (sim) sim.toggle();
+        });
+      }
+      if ($h('tb-sim-scenario')) {
+        $h('tb-sim-scenario').addEventListener('change', (ev) => {
+          const sim = ensureHsTbLiveSim();
+          if (sim) sim.setScenario(ev.target.value);
+        });
+      }
+      if ($h('tb-sim-speed')) {
+        $h('tb-sim-speed').addEventListener('click', () => {
+          const sim = ensureHsTbLiveSim();
+          if (sim) {
+            const sp = sim.cycleSpeed();
+            $h('tb-sim-speed').textContent = `⚡ ${sp}x`;
+          }
+        });
+      }
+
       tbCv.addEventListener('pointerdown', (ev) => {
+        if (hsTbLiveSim && hsTbLiveSim.state.running) hsTbLiveSim.stop();
         if (!hsTb.draft) return;
         const wPt = getWorld(ev);
         const hit = hitSlot(wPt);
