@@ -1,19 +1,19 @@
 # TaktikPro 2D — Otomatik Meta Turnuva Raporu
-Güncelleme: 2026-12-17T06:55:38.947Z | Toplam Maç: **150** (Eşit OVR Ayna Kulüp) | Süre: 43.86s
+Güncelleme: 2026-12-18T06:19:59.230Z | Toplam Maç: **150** (Eşit OVR Ayna Kulüp) | Süre: 43.24s
 
 | # | Taktik Arketipi | O | G | B | M | Gol | Av | xG Farkı | Puan | Skor % |
 |---|---|---:|---:|---:|---:|---|---:|---:|---:|---:|
-| 1 | **Tam Saha Hücum (Ultra)** | 50 | 25 | 10 | 15 | 67-49 | +18 | -3.29 | **85** | %60 |
-| 2 | **Kanat Yükleme (Geniş)** | 50 | 24 | 11 | 15 | 66-54 | +12 | -0.7 | **83** | %59 |
-| 3 | **Dengeli Orta Blok** | 50 | 18 | 15 | 17 | 58-55 | +3 | 1.92 | **69** | %51 |
-| 4 | **Tiki-Taka (Kısa Pas)** | 50 | 18 | 12 | 20 | 60-57 | +3 | 1.57 | **66** | %48 |
-| 5 | **Gegenpress (Yüksek Pres)** | 50 | 15 | 12 | 23 | 63-84 | -21 | 11.42 | **57** | %42 |
-| 6 | **Derin Kontra (Otobüs)** | 50 | 13 | 14 | 23 | 51-66 | -15 | -10.92 | **53** | %40 |
+| 1 | **Kanat Yükleme (Geniş)** | 50 | 26 | 16 | 8 | 75-45 | +30 | -5.2 | **94** | %68 |
+| 2 | **Tiki-Taka (Kısa Pas)** | 50 | 20 | 15 | 15 | 50-47 | +3 | 1.43 | **75** | %55 |
+| 3 | **Dengeli Orta Blok** | 50 | 15 | 16 | 19 | 52-55 | -3 | 6.77 | **61** | %46 |
+| 4 | **Derin Kontra (Otobüs)** | 50 | 14 | 18 | 18 | 56-61 | -5 | -7.92 | **60** | %46 |
+| 5 | **Tam Saha Hücum (Ultra)** | 50 | 14 | 15 | 21 | 62-72 | -10 | 1.52 | **57** | %43 |
+| 6 | **Gegenpress (Yüksek Pres)** | 50 | 13 | 16 | 21 | 60-75 | -15 | 3.4 | **55** | %42 |
 
 ## Karşı-Taktik Özeti
-- **Tam Saha Hücum (Ultra)**: Üstünlük kurdukları -> Gegenpress (Yüksek Pres), Derin Kontra (Otobüs), Kanat Yükleme (Geniş), Dengeli Orta Blok | Zorlandıkları -> Tiki-Taka (Kısa Pas)
-- **Kanat Yükleme (Geniş)**: Üstünlük kurdukları -> Gegenpress (Yüksek Pres), Tiki-Taka (Kısa Pas), Derin Kontra (Otobüs) | Zorlandıkları -> Dengeli Orta Blok, Tam Saha Hücum (Ultra)
-- **Dengeli Orta Blok**: Üstünlük kurdukları -> Gegenpress (Yüksek Pres), Tiki-Taka (Kısa Pas), Derin Kontra (Otobüs), Kanat Yükleme (Geniş) | Zorlandıkları -> Tam Saha Hücum (Ultra)
-- **Tiki-Taka (Kısa Pas)**: Üstünlük kurdukları -> Derin Kontra (Otobüs), Tam Saha Hücum (Ultra) | Zorlandıkları -> Kanat Yükleme (Geniş), Dengeli Orta Blok
-- **Gegenpress (Yüksek Pres)**: Üstünlük kurdukları -> Derin Kontra (Otobüs) | Zorlandıkları -> Kanat Yükleme (Geniş), Dengeli Orta Blok, Tam Saha Hücum (Ultra)
-- **Derin Kontra (Otobüs)**: Üstünlük kurdukları -> Yok | Zorlandıkları -> Gegenpress (Yüksek Pres), Tiki-Taka (Kısa Pas), Kanat Yükleme (Geniş), Dengeli Orta Blok, Tam Saha Hücum (Ultra)
+- **Kanat Yükleme (Geniş)**: Üstünlük kurdukları -> Gegenpress (Yüksek Pres), Derin Kontra (Otobüs), Dengeli Orta Blok, Tam Saha Hücum (Ultra) | Zorlandıkları -> Tiki-Taka (Kısa Pas)
+- **Tiki-Taka (Kısa Pas)**: Üstünlük kurdukları -> Gegenpress (Yüksek Pres), Kanat Yükleme (Geniş), Dengeli Orta Blok | Zorlandıkları -> Derin Kontra (Otobüs)
+- **Dengeli Orta Blok**: Üstünlük kurdukları -> Gegenpress (Yüksek Pres), Derin Kontra (Otobüs) | Zorlandıkları -> Tiki-Taka (Kısa Pas), Kanat Yükleme (Geniş), Tam Saha Hücum (Ultra)
+- **Derin Kontra (Otobüs)**: Üstünlük kurdukları -> Tiki-Taka (Kısa Pas), Tam Saha Hücum (Ultra) | Zorlandıkları -> Gegenpress (Yüksek Pres), Kanat Yükleme (Geniş), Dengeli Orta Blok
+- **Tam Saha Hücum (Ultra)**: Üstünlük kurdukları -> Dengeli Orta Blok | Zorlandıkları -> Derin Kontra (Otobüs), Kanat Yükleme (Geniş)
+- **Gegenpress (Yüksek Pres)**: Üstünlük kurdukları -> Derin Kontra (Otobüs) | Zorlandıkları -> Tiki-Taka (Kısa Pas), Kanat Yükleme (Geniş), Dengeli Orta Blok
