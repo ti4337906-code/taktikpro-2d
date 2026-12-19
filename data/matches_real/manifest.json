@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T04:02:32.252Z",
+  "updatedAt": "2026-12-19T04:24:26.013Z",
   "compressed": false,
   "files": [
     {
@@ -26,6 +26,51 @@
       "file": "metrica_game1_home_tracking.csv",
       "bytes": 32782961,
       "url": "./data/matches_real/metrica_game1_home_tracking.csv"
+    },
+    {
+      "file": "metrica_game2_away_tracking.csv",
+      "bytes": 29627711,
+      "url": "./data/matches_real/metrica_game2_away_tracking.csv"
+    },
+    {
+      "file": "metrica_game2_events.csv",
+      "bytes": 153897,
+      "url": "./data/matches_real/metrica_game2_events.csv"
+    },
+    {
+      "file": "metrica_game2_home_tracking.csv",
+      "bytes": 31890338,
+      "url": "./data/matches_real/metrica_game2_home_tracking.csv"
+    },
+    {
+      "file": "sc_1886347_match.json",
+      "bytes": 27541,
+      "url": "./data/matches_real/sc_1886347_match.json"
+    },
+    {
+      "file": "sc_1886347_tracking.jsonl",
+      "bytes": 89280839,
+      "url": "./data/matches_real/sc_1886347_tracking.jsonl"
+    },
+    {
+      "file": "sc_1899585_match.json",
+      "bytes": 27810,
+      "url": "./data/matches_real/sc_1899585_match.json"
+    },
+    {
+      "file": "sc_1899585_tracking.jsonl",
+      "bytes": 85550410,
+      "url": "./data/matches_real/sc_1899585_tracking.jsonl"
+    },
+    {
+      "file": "skillcorner_matches.json",
+      "bytes": 6648,
+      "url": "./data/matches_real/skillcorner_matches.json"
+    },
+    {
+      "file": "ucl2015_final_juventus_barcelona_events.json",
+      "bytes": 2940397,
+      "url": "./data/matches_real/ucl2015_final_juventus_barcelona_events.json"
     },
     {
       "file": "ucl2019_final_tottenham_liverpool_events.json",
