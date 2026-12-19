@@ -1,0 +1,65 @@
+name: TaktikPro Fetch Uncompressed Real Matches
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: taktikpro-fetch-real-matches
+  cancel-in-progress: false
+
+jobs:
+  fetch_real_matches:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download uncompressed real 2D tracking & event match files
+        run: |
+          mkdir -p data/matches_real
+          fetch_raw() {
+            local url="$1" out="$2"
+            local tmp="${out}.tmp"
+            if curl -fsSL --retry 2 --max-time 180 "$url" -o "$tmp" && [ -s "$tmp" ]; then
+              mv "$tmp" "$out"
+              echo "OK: $out ($(wc -c < "$out") bytes)"
+            else
+              rm -f "$tmp"
+              echo "FAIL: $url" >&2
+              exit 1
+            fi
+          }
+          fetch_raw "https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/3869685.json" "data/matches_real/wc2022_final_argentina_france_events.json"
+          fetch_raw "https://raw.githubusercontent.com/statsbomb/open-data/master/data/three-sixty/3869685.json" "data/matches_real/wc2022_final_argentina_france_360.json"
+          fetch_raw "https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/3943043.json" "data/matches_real/euro2024_final_spain_england_events.json"
+          fetch_raw "https://raw.githubusercontent.com/statsbomb/open-data/master/data/three-sixty/3943043.json" "data/matches_real/euro2024_final_spain_england_360.json"
+          fetch_raw "https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/22912.json" "data/matches_real/ucl2019_final_tottenham_liverpool_events.json"
+          fetch_raw "https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_1/Sample_Game_1_RawEventsData.csv" "data/matches_real/metrica_game1_events.csv"
+          fetch_raw "https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_1/Sample_Game_1_RawTrackingData_Home_Team.csv" "data/matches_real/metrica_game1_home_tracking.csv"
+          fetch_raw "https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_1/Sample_Game_1_RawTrackingData_Away_Team.csv" "data/matches_real/metrica_game1_away_tracking.csv"
+          node -e '
+            const fs = require("fs");
+            const dir = "data/matches_real";
+            const files = fs.readdirSync(dir).filter(f => f !== "manifest.json" && !f.endsWith(".tmp")).sort().map(f => ({
+              file: f,
+              bytes: fs.statSync(`${dir}/${f}`).size,
+              url: `./data/matches_real/${f}`
+            }));
+            fs.writeFileSync(`${dir}/manifest.json`, JSON.stringify({ updatedAt: new Date().toISOString(), compressed: false, files }, null, 2));
+          '
+
+      - name: Commit uncompressed match files to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/matches_real/
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git pull --rebase origin main || true
+            git commit -m "data: sikistirilmamis gercek 2d mac ve 360/tracking dosyalari eklendi"
+            git push
+          fi
