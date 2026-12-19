@@ -33198,15 +33198,26 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
   ];
 
   const QUICK_PACKS = [
-    { label: '📍 GERÇEK 22 Oyuncu Tracking (Metrica Game 1 • 25Hz→1sn/kare)', type: 'metrica_tracking', home: 'Ev Sahibi (Home)', away: 'Deplasman (Away)',
-      homeUrl: 'https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_1/Sample_Game_1_RawTrackingData_Home_Team.csv',
-      awayUrl: 'https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_1/Sample_Game_1_RawTrackingData_Away_Team.csv',
-      url: 'https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_1/Sample_Game_1_RawEventsData.csv' },
-    { label: '🏆 WC 2022 Final (Arjantin 3-3 Fransa)', type: 'statsbomb', home: 'Argentina', away: 'France', url: 'https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/3869685.json' },
-    { label: '🇪🇺 Euro 2024 Final (İspanya 2-1 İngiltere)', type: 'statsbomb', home: 'Spain', away: 'England', url: 'https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/3943043.json' },
-    { label: '⭐ UCL 2018/19 Final (Tottenham 0-2 Liverpool)', type: 'statsbomb', home: 'Tottenham', away: 'Liverpool', url: 'https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/22912.json' },
-    { label: '⭐ UCL 2014/15 Final (Juventus 1-3 Barcelona)', type: 'statsbomb', home: 'Juventus', away: 'Barcelona', url: 'https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/18242.json' },
-    { label: '📐 Metrica Game 1 (Olay + 0..1 Koordinat)', type: 'metrica', home: 'Ev Sahibi', away: 'Deplasman', url: 'https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_1/Sample_Game_1_RawEventsData.csv' },
+    { label: '📍 WC 2022 Final (Arjantin 3-3 Fransa • Gerçek 360° Konumlar)', type: 'statsbomb', home: 'Argentina', away: 'France',
+      url: './data/matches_real/wc2022_final_argentina_france_events.json',
+      ffUrl: './data/matches_real/wc2022_final_argentina_france_360.json',
+      fallbackUrl: 'https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/3869685.json',
+      fallbackFfUrl: 'https://raw.githubusercontent.com/statsbomb/open-data/master/data/three-sixty/3869685.json' },
+    { label: '📍 Euro 2024 Final (İspanya 2-1 İngiltere • Gerçek 360° Konumlar)', type: 'statsbomb', home: 'Spain', away: 'England',
+      url: './data/matches_real/euro2024_final_spain_england_events.json',
+      ffUrl: './data/matches_real/euro2024_final_spain_england_360.json',
+      fallbackUrl: 'https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/3943043.json',
+      fallbackFfUrl: 'https://raw.githubusercontent.com/statsbomb/open-data/master/data/three-sixty/3943043.json' },
+    { label: '📍 GERÇEK 22 Oyuncu Tracking (Metrica Game 1 • Yerel Repo)', type: 'metrica_tracking', home: 'Ev Sahibi (Home)', away: 'Deplasman (Away)',
+      homeUrl: './data/matches_real/metrica_game1_home_tracking.csv',
+      awayUrl: './data/matches_real/metrica_game1_away_tracking.csv',
+      url: './data/matches_real/metrica_game1_events.csv',
+      fallbackHomeUrl: 'https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_1/Sample_Game_1_RawTrackingData_Home_Team.csv',
+      fallbackAwayUrl: 'https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_1/Sample_Game_1_RawTrackingData_Away_Team.csv',
+      fallbackUrl: 'https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_1/Sample_Game_1_RawEventsData.csv' },
+    { label: '⭐ UCL 2018/19 Final (Tottenham 0-2 Liverpool)', type: 'statsbomb', home: 'Tottenham', away: 'Liverpool',
+      url: './data/matches_real/ucl2019_final_tottenham_liverpool_events.json',
+      fallbackUrl: 'https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/22912.json' },
     { label: '🇹🇷 OpenFootball Süper Lig 2025-26 Fikstürü', type: 'openfootball', url: 'https://raw.githubusercontent.com/openfootball/football.json/master/2025-26/tr.1.json' },
     { label: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 OpenFootball Premier League 2026-27', type: 'openfootball', url: 'https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/en.1.json' },
     { label: '🇪🇸 OpenFootball La Liga 2026-27', type: 'openfootball', url: 'https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/es.1.json' }
@@ -33261,34 +33272,50 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
     renderDataAgents();
   }
 
-  async function loadQuickPack(p) {
-    appendDALog(`⏳ İndiriliyor: ${p.label}...`);
+  async function fetchWithFallback(primaryUrl, fallbackUrl) {
     try {
-      const res = await fetch(p.url);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const r = await fetch(primaryUrl);
+      if (r.ok) return r;
+    } catch (_) {}
+    if (fallbackUrl) {
+      const r2 = await fetch(fallbackUrl);
+      if (r2.ok) return r2;
+    }
+    throw new Error('Dosya yüklenemedi: ' + primaryUrl);
+  }
+
+  async function loadQuickPack(p) {
+    appendDALog(`⏳ Yükleniyor: ${p.label}...`);
+    try {
       if (p.type === 'statsbomb') {
-        const raw = await res.json();
-        const match = window.TaktikPro90Engine.parseStatsBomb(raw, { home: p.home, away: p.away, title: p.label });
+        const evRes = await fetchWithFallback(p.url, p.fallbackUrl);
+        const raw = await evRes.json();
+        let threeSixty = null;
+        if (p.ffUrl) {
+          try {
+            const ffRes = await fetchWithFallback(p.ffUrl, p.fallbackFfUrl);
+            threeSixty = await ffRes.json();
+          } catch (_) { appendDALog('ℹ️ 360° dosyası atlandı, event + ilk 11 ile devam ediliyor.'); }
+        }
+        const match = window.TaktikPro90Engine.parseStatsBomb(raw, { home: p.home, away: p.away, title: p.label, threeSixty });
         window.TaktikPro90Engine.addAndOpen(match);
-        appendDALog(`✅ 90 Dk Oynatıcıya yüklendi: ${p.label} (${match.events.length} olay)`);
+        appendDALog(`✅ 90 Dk Oynatıcıya yüklendi: ${p.label} (${match.events.length} olay${threeSixty ? `, ${threeSixty.length} 360° kare` : ''})`);
         document.getElementById('modal-data-agents')?.classList.add('hidden');
       } else if (p.type === 'metrica_tracking') {
-        appendDALog('⏳ Gerçek 22 oyunculu optical tracking indiriliyor (Home + Away + Events)...');
-        const [hRes, aRes] = await Promise.all([fetch(p.homeUrl), fetch(p.awayUrl)]);
-        if (!hRes.ok || !aRes.ok) throw new Error(`HTTP ${hRes.status}/${aRes.status}`);
-        const [hCsv, aCsv, eCsv] = await Promise.all([hRes.text(), aRes.text(), res.text()]);
+        appendDALog('⏳ Gerçek 22 oyunculu optical tracking yükleniyor (Home + Away + Events)...');
+        const [hRes, aRes, eRes] = await Promise.all([
+          fetchWithFallback(p.homeUrl, p.fallbackHomeUrl),
+          fetchWithFallback(p.awayUrl, p.fallbackAwayUrl),
+          fetchWithFallback(p.url, p.fallbackUrl)
+        ]);
+        const [hCsv, aCsv, eCsv] = await Promise.all([hRes.text(), aRes.text(), eRes.text()]);
         const match = window.TaktikPro90Engine.parseMetricaTracking(hCsv, aCsv, eCsv, { home: p.home, away: p.away, title: p.label });
         window.TaktikPro90Engine.addAndOpen(match);
         appendDALog(`✅ GERÇEK 22 oyuncu tracking yüklendi: ${match.frames.length} sn kare • ${match.events.length} olay`);
         toast(`Gerçek 22 oyuncu tracking hazır (${match.frames.length} sn kare)!`);
         document.getElementById('modal-data-agents')?.classList.add('hidden');
-      } else if (p.type === 'metrica') {
-        const csv = await res.text();
-        const match = window.TaktikPro90Engine.parseMetricaEventsCSV(csv, { home: p.home, away: p.away, title: p.label });
-        window.TaktikPro90Engine.addAndOpen(match);
-        appendDALog(`✅ Metrica maçı 90 Dk Oynatıcıya yüklendi (${match.events.length} olay)`);
-        document.getElementById('modal-data-agents')?.classList.add('hidden');
       } else if (p.type === 'openfootball') {
+        const res = await fetchWithFallback(p.url, p.fallbackUrl);
         const data = await res.json();
         window.TaktikProCareerOS.importOpenFootball(data);
         appendDALog(`✅ OpenFootball fikstürü OSM Kariyer moduna aktarıldı: ${data.name}`);
@@ -33478,7 +33505,10 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
           }
         }
       }
-      // Pass 2: events with real actor, recipient, shot xG, and pass/shot end coordinates
+      const ffMap = (Array.isArray(meta.threeSixty) && meta.threeSixty.length)
+        ? new Map(meta.threeSixty.map(x => [x.event_uuid, x.freeze_frame || []]))
+        : null;
+      // Pass 2: events with real actor, recipient, shot xG, 360° freeze-frame, and pass/shot end coordinates
       const events = [];
       let maxSec = 5400;
       for (const ev of rawEvents) {
@@ -33516,7 +33546,21 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
                   : t === 'Pass' && rec
                     ? `${shortName(pl)} → ${shortName(rec)}`
                     : `${shortName(pl)} (${t})`;
-          events.push({ sec: absSec, side, type: t, label: lbl, player: shortName(pl), recipient: shortName(rec), actorIdx, x: r2(x), y: r2(y), tx: r2(ex), ty: r2(ey), xg });
+          let ff = null;
+          if (ffMap && ev.id && ffMap.has(ev.id)) {
+            const rawFF = ffMap.get(ev.id);
+            const fh = [], fa = [];
+            for (const fp of rawFF) {
+              if (!Array.isArray(fp.location)) continue;
+              const fx = clamp(side === 'away' ? 105 - (fp.location[0]/120)*105 : (fp.location[0]/120)*105, 0, 105);
+              const fy = clamp(side === 'away' ? 68 - (fp.location[1]/80)*68 : (fp.location[1]/80)*68, 0, 68);
+              const sameHome = (side === 'home') ? Boolean(fp.teammate) : !Boolean(fp.teammate);
+              if (sameHome && fh.length < 11) fh.push([r2(fx), r2(fy)]);
+              else if (!sameHome && fa.length < 11) fa.push([r2(fx), r2(fy)]);
+            }
+            if (fh.length || fa.length) ff = { h: fh, a: fa };
+          }
+          events.push({ sec: absSec, side, type: t, label: lbl, player: shortName(pl), recipient: shortName(rec), actorIdx, x: r2(x), y: r2(y), tx: r2(ex), ty: r2(ey), xg, ff });
         }
       }
       events.sort((a,b) => a.sec - b.sec);
@@ -33642,11 +33686,12 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       const hBase = FORM_COORDS['4-2-3-1'];
       const aBase = FORM_COORDS['4-3-3'].map(([x,y]) => [105-x, 68-y]);
       const frames = new Array(dur + 1);
-      let ei = 0, hs = 0, as = 0, lastX = 52.5, lastY = 34;
+      let ei = 0, hs = 0, as = 0, lastX = 52.5, lastY = 34, lastFF = null, lastFFSec = -999;
       for (let s = 0; s <= dur; s++) {
         while (ei < evs.length && evs[ei].sec <= s) {
           if (evs[ei].type === 'Goal') { if (evs[ei].side === 'home') hs++; else as++; }
           lastX = evs[ei].x ?? lastX; lastY = evs[ei].y ?? lastY;
+          if (evs[ei].ff) { lastFF = evs[ei].ff; lastFFSec = s; }
           ei++;
         }
         const nextEv = evs[ei];
@@ -33659,11 +33704,14 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
           by = lastY + ((nextEv.y ?? lastY) - lastY) * alpha;
         }
         const shiftX = (bx - 52.5) * 0.32, shiftY = (by - 34) * 0.22;
-        frames[s] = {
-          s, bx: r2(bx), by: r2(by), sc: [hs, as],
-          h: hBase.map(([x,y], i) => [clamp(x + (i===0?0:shiftX) + Math.sin(s/10+i)*1.2, 2, 103), clamp(y + (i===0?(by-34)*0.15:shiftY) + Math.cos(s/9+i)*1.0, 2, 66)]),
-          a: aBase.map(([x,y], i) => [clamp(x + (i===0?0:shiftX) + Math.cos(s/10+i)*1.2, 2, 103), clamp(y + (i===0?(by-34)*0.15:shiftY) + Math.sin(s/9+i)*1.0, 2, 66)])
-        };
+        const useFF = lastFF && (s - lastFFSec <= 6);
+        const hArr = (useFF && lastFF.h && lastFF.h.length >= 3)
+          ? lastFF.h
+          : hBase.map(([x,y], i) => [clamp(x + (i===0?0:shiftX) + Math.sin(s/10+i)*1.2, 2, 103), clamp(y + (i===0?(by-34)*0.15:shiftY) + Math.cos(s/9+i)*1.0, 2, 66)]);
+        const aArr = (useFF && lastFF.a && lastFF.a.length >= 3)
+          ? lastFF.a
+          : aBase.map(([x,y], i) => [clamp(x + (i===0?0:shiftX) + Math.cos(s/10+i)*1.2, 2, 103), clamp(y + (i===0?(by-34)*0.15:shiftY) + Math.sin(s/9+i)*1.0, 2, 66)]);
+        frames[s] = { s, bx: r2(bx), by: r2(by), sc: [hs, as], h: hArr, a: aArr };
       }
       match.frames = frames;
       match.durationSec = dur;
