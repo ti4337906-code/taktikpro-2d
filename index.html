@@ -33707,23 +33707,50 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       const ctx = cv.getContext('2d');
       const W = cv.width, H = cv.height;
       const sx = W / 105, sy = H / 68;
-      const sec = clamp(Math.floor(this.curSec), 0, m.frames.length - 1);
-      const fr = m.frames[sec] || m.frames[0];
+      if (!m.frames || !m.frames.length) return;
+      const maxIdx = m.frames.length - 1;
+      const fSec = clamp(this.curSec, 0, maxIdx);
+      const sec = Math.floor(fSec);
+      const frac = fSec - sec;
+      const f0 = m.frames[sec] || m.frames[0];
+      const f1 = m.frames[Math.min(sec + 1, maxIdx)] || f0;
+      const lerpP = (a, b) => (a + (b - a) * frac);
+      const lerpArr = (arr0, arr1) => {
+        if (!Array.isArray(arr0)) return [];
+        if (!Array.isArray(arr1) || arr1.length !== arr0.length) return arr0;
+        return arr0.map((p, i) => [lerpP(p[0], arr1[i][0]), lerpP(p[1], arr1[i][1])]);
+      };
+      // Smooth 60 FPS interpolated frame between sec and sec+1 (skip large ball jumps > 28m on kickoffs/resets)
+      const ballJump = Math.hypot((f1.bx ?? f0.bx) - f0.bx, (f1.by ?? f0.by) - f0.by);
+      const fr = {
+        s: fSec,
+        bx: ballJump < 28 ? lerpP(f0.bx, f1.bx) : f0.bx,
+        by: ballJump < 28 ? lerpP(f0.by, f1.by) : f0.by,
+        sc: f0.sc,
+        h: lerpArr(f0.h, f1.h),
+        a: lerpArr(f0.a, f1.a)
+      };
 
-      // Grass stripes
-      for (let i = 0; i < 12; i++) {
-        ctx.fillStyle = i % 2 === 0 ? '#0f5132' : '#146c43';
-        ctx.fillRect((W/12)*i, 0, W/12 + 1, H);
+      // Cached offscreen pitch canvas for ultra-smooth 60 FPS playback on mobile
+      if (!this._pitchCache || this._pitchCache.width !== W || this._pitchCache.height !== H) {
+        const pc = document.createElement('canvas');
+        pc.width = W; pc.height = H;
+        const pctx = pc.getContext('2d');
+        for (let i = 0; i < 12; i++) {
+          pctx.fillStyle = i % 2 === 0 ? '#0f5132' : '#146c43';
+          pctx.fillRect((W/12)*i, 0, W/12 + 1, H);
+        }
+        pctx.strokeStyle = 'rgba(255,255,255,0.68)'; pctx.lineWidth = 2;
+        pctx.strokeRect(2, 2, W-4, H-4);
+        pctx.beginPath(); pctx.moveTo(W/2, 2); pctx.lineTo(W/2, H-2); pctx.stroke();
+        pctx.beginPath(); pctx.arc(W/2, H/2, 9.15*sy, 0, Math.PI*2); pctx.stroke();
+        pctx.strokeRect(2, (34-20.16)*sy, 16.5*sx, 40.32*sy);
+        pctx.strokeRect(W-16.5*sx-2, (34-20.16)*sy, 16.5*sx, 40.32*sy);
+        pctx.strokeRect(2, (34-9.16)*sy, 5.5*sx, 18.32*sy);
+        pctx.strokeRect(W-5.5*sx-2, (34-9.16)*sy, 5.5*sx, 18.32*sy);
+        this._pitchCache = pc;
       }
-      // Pitch markings
-      ctx.strokeStyle = 'rgba(255,255,255,0.68)'; ctx.lineWidth = 2;
-      ctx.strokeRect(2, 2, W-4, H-4);
-      ctx.beginPath(); ctx.moveTo(W/2, 2); ctx.lineTo(W/2, H-2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(W/2, H/2, 9.15*sy, 0, Math.PI*2); ctx.stroke();
-      ctx.strokeRect(2, (34-20.16)*sy, 16.5*sx, 40.32*sy);
-      ctx.strokeRect(W-16.5*sx-2, (34-20.16)*sy, 16.5*sx, 40.32*sy);
-      ctx.strokeRect(2, (34-9.16)*sy, 5.5*sx, 18.32*sy);
-      ctx.strokeRect(W-5.5*sx-2, (34-9.16)*sy, 5.5*sx, 18.32*sy);
+      ctx.drawImage(this._pitchCache, 0, 0);
 
       const showNames = document.getElementById('r90-opt-names')?.checked;
       const showTrails = document.getElementById('r90-opt-trails')?.checked;
