@@ -1,0 +1,46 @@
+{
+  "updatedAt": "2026-12-19T04:02:32.252Z",
+  "compressed": false,
+  "files": [
+    {
+      "file": "euro2024_final_spain_england_360.json",
+      "bytes": 7008694,
+      "url": "./data/matches_real/euro2024_final_spain_england_360.json"
+    },
+    {
+      "file": "euro2024_final_spain_england_events.json",
+      "bytes": 2806118,
+      "url": "./data/matches_real/euro2024_final_spain_england_events.json"
+    },
+    {
+      "file": "metrica_game1_away_tracking.csv",
+      "bytes": 32782073,
+      "url": "./data/matches_real/metrica_game1_away_tracking.csv"
+    },
+    {
+      "file": "metrica_game1_events.csv",
+      "bytes": 139446,
+      "url": "./data/matches_real/metrica_game1_events.csv"
+    },
+    {
+      "file": "metrica_game1_home_tracking.csv",
+      "bytes": 32782961,
+      "url": "./data/matches_real/metrica_game1_home_tracking.csv"
+    },
+    {
+      "file": "ucl2019_final_tottenham_liverpool_events.json",
+      "bytes": 2780376,
+      "url": "./data/matches_real/ucl2019_final_tottenham_liverpool_events.json"
+    },
+    {
+      "file": "wc2022_final_argentina_france_360.json",
+      "bytes": 9030507,
+      "url": "./data/matches_real/wc2022_final_argentina_france_360.json"
+    },
+    {
+      "file": "wc2022_final_argentina_france_events.json",
+      "bytes": 3757121,
+      "url": "./data/matches_real/wc2022_final_argentina_france_events.json"
+    }
+  ]
+}
