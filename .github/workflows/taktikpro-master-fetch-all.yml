@@ -1,0 +1,79 @@
+name: TaktikPro Master Auto Match Downloader
+
+on:
+  push:
+    paths:
+      - '.github/workflows/taktikpro-master-fetch-all.yml'
+  schedule:
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: taktikpro-master-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch_all_quality_matches:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download all high-quality open-source matches (uncompressed)
+        run: |
+          mkdir -p data/matches_real
+          fetch_raw() {
+            local url="$1" out="$2" tmp="$2.tmp"
+            if curl -fsSL --retry 2 --max-time 300 "$url" -o "$tmp" && [ -s "$tmp" ]; then
+              local sz; sz=$(wc -c < "$tmp")
+              if [ "$sz" -gt 99000000 ]; then
+                echo "SKIP (>95MB GitHub limit): $out ($sz bytes)"; rm -f "$tmp"; return 0
+              fi
+              mv "$tmp" "$out"
+              echo "OK: $out ($sz bytes)"
+            else
+              rm -f "$tmp"
+              echo "WARN: failed $url"
+            fi
+          }
+          # StatsBomb Finals + 360° Freeze Frames
+          fetch_raw "https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/3869685.json" "data/matches_real/wc2022_final_argentina_france_events.json"
+          fetch_raw "https://raw.githubusercontent.com/statsbomb/open-data/master/data/three-sixty/3869685.json" "data/matches_real/wc2022_final_argentina_france_360.json"
+          fetch_raw "https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/3943043.json" "data/matches_real/euro2024_final_spain_england_events.json"
+          fetch_raw "https://raw.githubusercontent.com/statsbomb/open-data/master/data/three-sixty/3943043.json" "data/matches_real/euro2024_final_spain_england_360.json"
+          fetch_raw "https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/22912.json" "data/matches_real/ucl2019_final_tottenham_liverpool_events.json"
+          fetch_raw "https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/18242.json" "data/matches_real/ucl2015_final_juventus_barcelona_events.json"
+          # Metrica Sports Game 1 & 2 (25 Hz Real 22-Player Optical Tracking)
+          fetch_raw "https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_1/Sample_Game_1_RawEventsData.csv" "data/matches_real/metrica_game1_events.csv"
+          fetch_raw "https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_1/Sample_Game_1_RawTrackingData_Home_Team.csv" "data/matches_real/metrica_game1_home_tracking.csv"
+          fetch_raw "https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_1/Sample_Game_1_RawTrackingData_Away_Team.csv" "data/matches_real/metrica_game1_away_tracking.csv"
+          fetch_raw "https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_2/Sample_Game_2_RawEventsData.csv" "data/matches_real/metrica_game2_events.csv"
+          fetch_raw "https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_2/Sample_Game_2_RawTrackingData_Home_Team.csv" "data/matches_real/metrica_game2_home_tracking.csv"
+          fetch_raw "https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_2/Sample_Game_2_RawTrackingData_Away_Team.csv" "data/matches_real/metrica_game2_away_tracking.csv"
+          # SkillCorner Open Data (10 fps Real Broadcast Tracking + Lineups)
+          fetch_raw "https://raw.githubusercontent.com/SkillCorner/opendata/master/data/matches.json" "data/matches_real/skillcorner_matches.json"
+          fetch_raw "https://raw.githubusercontent.com/SkillCorner/opendata/master/data/matches/1886347/1886347_match.json" "data/matches_real/sc_1886347_match.json"
+          fetch_raw "https://media.githubusercontent.com/media/SkillCorner/opendata/master/data/matches/1886347/1886347_tracking_extrapolated.jsonl" "data/matches_real/sc_1886347_tracking.jsonl"
+          fetch_raw "https://raw.githubusercontent.com/SkillCorner/opendata/master/data/matches/1899585/1899585_match.json" "data/matches_real/sc_1899585_match.json"
+          fetch_raw "https://media.githubusercontent.com/media/SkillCorner/opendata/master/data/matches/1899585/1899585_tracking_extrapolated.jsonl" "data/matches_real/sc_1899585_tracking.jsonl"
+          # OpenFootball + Football-Data + EA FC 26
+          fetch_raw "https://raw.githubusercontent.com/openfootball/football.json/master/2025-26/tr.1.json" "data/tr.1.json"
+          fetch_raw "https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/en.1.json" "data/en.1.json"
+          fetch_raw "https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/es.1.json" "data/es.1.json"
+          fetch_raw "https://www.football-data.co.uk/mmz4281/2627/T1.csv" "data/football_data_tr.csv"
+          # Rebuild manifest
+          node -e '
+            const fs = require("fs");
+            const dir = "data/matches_real";
+            const files = fs.readdirSync(dir).filter(f => f !== "manifest.json" && !f.endsWith(".tmp")).sort().map(f => ({
+              file: f, bytes: fs.statSync(`${dir}/${f}`).size, url: `./data/matches_real/${f}`
+            }));
+            fs.writeFileSync(`${dir}/manifest.json`, JSON.stringify({ updatedAt: new Date().toISOString(), compressed: false, files }, null, 2));
+          '
+      - name: Commit all downloaded matches
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || (git pull --rebase origin main || true; git commit -m "data: otomatik tum kaliteli mac verileri guncellendi"; git push)

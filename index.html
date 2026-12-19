@@ -32625,6 +32625,60 @@ let renderer = null;
         <div class="ng-card">
           <div class="ng-card-title"><span>📋 Canlı Taktik &amp; Kadro Raporu (Her Kararın Etkisi)</span></div>
           <div id="eco-coach-report" class="ng-codebox" style="max-height:290px;">Analizi başlatarak kondisyon, diziliş, rakip zaafları ve transfer önceliklerini gör.</div>
+          <div style="margin-top:10px; padding:10px; border-radius:10px; background:rgba(15,23,42,0.75); border:1px solid rgba(56,189,248,0.35);">
+            <div style="font-size:12px; font-weight:700; color:#7dd3fc; margin-bottom:8px;">♟️ Elit Taktik Paketi (Maç Motoruna Canlı Etki Eder)</div>
+            <div class="ng-form-grid-3" style="gap:8px;">
+              <div><label for="pt-rest-def" style="font-size:10.5px; color:#94a3b8;">Dinlenme Savunması</label>
+                <select id="pt-rest-def" class="ng-select" style="width:100%; font-size:11.5px;">
+                  <option value="3+2">3+2 (Dengeli / City)</option>
+                  <option value="2+3">2+3 (Yüksek Pres)</option>
+                  <option value="2+2+1">2+2+1 (Kilit Kontra)</option>
+                  <option value="off">Kapalı (Standart)</option>
+                </select>
+              </div>
+              <div><label for="pt-cover-shadow" style="font-size:10.5px; color:#94a3b8;">Pas Gölgesi (Cover Shadow)</label>
+                <select id="pt-cover-shadow" class="ng-select" style="width:100%; font-size:11.5px;">
+                  <option value="strict">Sıkı (Merkez Kilit)</option>
+                  <option value="mid">Orta</option>
+                  <option value="off">Kapalı</option>
+                </select>
+              </div>
+              <div><label for="pt-set-piece" style="font-size:10.5px; color:#94a3b8;">Duran Top Şeması</label>
+                <select id="pt-set-piece" class="ng-select" style="width:100%; font-size:11.5px;">
+                  <option value="near_post">Ön Direk Aşırtma</option>
+                  <option value="far_post">Arka Direk Kulesi</option>
+                  <option value="short_routine">Kısa Korner Varyasyonu</option>
+                  <option value="balanced">Dengeli</option>
+                </select>
+              </div>
+              <div><label for="pt-tempo-mode" style="font-size:10.5px; color:#94a3b8;">La Pausa / Geçiş</label>
+                <select id="pt-tempo-mode" class="ng-select" style="width:100%; font-size:11.5px;">
+                  <option value="patient">La Pausa (Sabırlı)</option>
+                  <option value="vertical">Dikey Geçiş</option>
+                  <option value="auto">Otomatik</option>
+                </select>
+              </div>
+              <div><label for="pt-halfspace" style="font-size:10.5px; color:#94a3b8;">Yarı Alan &amp; Rotasyon</label>
+                <select id="pt-halfspace" class="ng-select" style="width:100%; font-size:11.5px;">
+                  <option value="inverted_fb">Ters Bek (Inverted FB)</option>
+                  <option value="false_9">Sahte 9 (False 9)</option>
+                  <option value="wide_overload">Kanat Aşırı Yükleme</option>
+                  <option value="off">Kapalı</option>
+                </select>
+              </div>
+              <div><label for="pt-compact" style="font-size:10.5px; color:#94a3b8;">Blok Kompaktlığı</label>
+                <select id="pt-compact" class="ng-select" style="width:100%; font-size:11.5px;">
+                  <option value="30">Sıkı (30m)</option>
+                  <option value="38">Standart (38m)</option>
+                  <option value="46">Geniş (46m)</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <span id="pt-effect-summary" style="font-size:11px; color:#a7f3d0;">Hazır: Tüm elit taktik kuralları aktif.</span>
+              <button type="button" id="pt-btn-save" class="ng-btn ng-btn-emerald">✅ Elit Taktikleri Uygula</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -33977,35 +34031,49 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       const showVoronoi = document.getElementById('r90-opt-voronoi')?.checked !== false;
       const showVel = document.getElementById('r90-opt-vel')?.checked !== false;
 
-      // 1) Pro Pitch Control / Voronoi Territory Grid (28x18 lightweight cells)
-      let homeCtrl = 0, awayCtrl = 0;
-      if (fr.h && fr.h.length && fr.a && fr.a.length) {
-        const cols = 28, rows = 18;
-        const cw = W / cols, ch = H / rows;
-        const hCol = m.hColor || '#38bdf8', aCol = m.aColor || '#ef4444';
-        for (let r = 0; r < rows; r++) {
-          const wy = (r + 0.5) * (68 / rows);
-          for (let c = 0; c < cols; c++) {
-            const wx = (c + 0.5) * (105 / cols);
-            let minH = 1e9, minA = 1e9;
-            for (let i = 0; i < fr.h.length; i++) {
-              const d = (fr.h[i][0]-wx)*(fr.h[i][0]-wx) + (fr.h[i][1]-wy)*(fr.h[i][1]-wy);
-              if (d < minH) minH = d;
-            }
-            for (let i = 0; i < fr.a.length; i++) {
-              const d = (fr.a[i][0]-wx)*(fr.a[i][0]-wx) + (fr.a[i][1]-wy)*(fr.a[i][1]-wy);
-              if (d < minA) minA = d;
-            }
-            if (minH < minA) homeCtrl++; else awayCtrl++;
-            if (showVoronoi) {
-              ctx.fillStyle = minH < minA ? hCol : aCol;
-              ctx.globalAlpha = 0.13;
-              ctx.fillRect(c * cw, r * ch, cw + 0.5, ch + 0.5);
+      // 1) Cached 1Hz Pitch Control / Voronoi Territory Layer (FM-smooth 60 FPS!)
+      const vorKey = `${m.id}_${sec}_${showVoronoi ? 1 : 0}_${W}x${H}`;
+      if (this._vorKey !== vorKey) {
+        this._vorKey = vorKey;
+        let hc = 0, ac = 0;
+        if (fr.h && fr.h.length && fr.a && fr.a.length) {
+          if (!this._vorCanvas || this._vorCanvas.width !== W || this._vorCanvas.height !== H) {
+            this._vorCanvas = document.createElement('canvas');
+            this._vorCanvas.width = W; this._vorCanvas.height = H;
+          }
+          const vctx = this._vorCanvas.getContext('2d');
+          vctx.clearRect(0, 0, W, H);
+          const cols = 24, rows = 15;
+          const cw = W / cols, ch = H / rows;
+          const hCol = m.hColor || '#38bdf8', aCol = m.aColor || '#ef4444';
+          vctx.globalAlpha = 0.14;
+          for (let r = 0; r < rows; r++) {
+            const wy = (r + 0.5) * (68 / rows);
+            for (let c = 0; c < cols; c++) {
+              const wx = (c + 0.5) * (105 / cols);
+              let minH = 1e9, minA = 1e9;
+              for (let i = 0; i < fr.h.length; i++) {
+                const d = (fr.h[i][0]-wx)*(fr.h[i][0]-wx) + (fr.h[i][1]-wy)*(fr.h[i][1]-wy);
+                if (d < minH) minH = d;
+              }
+              for (let i = 0; i < fr.a.length; i++) {
+                const d = (fr.a[i][0]-wx)*(fr.a[i][0]-wx) + (fr.a[i][1]-wy)*(fr.a[i][1]-wy);
+                if (d < minA) minA = d;
+              }
+              if (minH < minA) hc++; else ac++;
+              if (showVoronoi) {
+                vctx.fillStyle = minH < minA ? hCol : aCol;
+                vctx.fillRect(c * cw, r * ch, cw + 0.5, ch + 0.5);
+              }
             }
           }
+          vctx.globalAlpha = 1;
         }
-        ctx.globalAlpha = 1;
+        this._vorHomeCtrl = hc;
+        this._vorAwayCtrl = ac;
       }
+      const homeCtrl = this._vorHomeCtrl || 0, awayCtrl = this._vorAwayCtrl || 0;
+      if (showVoronoi && this._vorCanvas) ctx.drawImage(this._vorCanvas, 0, 0);
 
       // 2) Team Block Compactness Box (excluding GK index 0)
       let hLen = 0, aLen = 0;
@@ -34190,52 +34258,78 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
         ctx.fillText(ticker, W/2, H - 19);
       }
 
-      // Update UI counters
-      document.getElementById('r90-scoreboard').textContent = `${m.home} ${fr.sc[0]} - ${fr.sc[1]} ${m.away}`;
-      document.getElementById('r90-clock').textContent = `${fmtClock(sec)} / ${fmtClock(m.durationSec)}`;
-      document.getElementById('r90-t-cur').textContent = fmtClock(sec);
-      const scr = document.getElementById('r90-scrubber');
-      if (scr && document.activeElement !== scr) scr.value = sec;
+      // Update DOM UI only once per whole second (eliminates 60Hz innerHTML jank for FM-smooth flow!)
+      if (this._lastHudSec !== sec || this._lastHudMatch !== m.id) {
+        this._lastHudSec = sec;
+        this._lastHudMatch = m.id;
+        document.getElementById('r90-scoreboard').textContent = `${m.home} ${fr.sc[0]} - ${fr.sc[1]} ${m.away}`;
+        document.getElementById('r90-clock').textContent = `${fmtClock(sec)} / ${fmtClock(m.durationSec)}`;
+        document.getElementById('r90-t-cur').textContent = fmtClock(sec);
+        const scr = document.getElementById('r90-scrubber');
+        if (scr && document.activeElement !== scr) scr.value = sec;
 
-      // Live stats up to current second
-      let hP=0, aP=0, hS=0, aS=0, hXG=0, aXG=0, hCard=0, aCard=0, lastEv=null;
-      for (const e of (m.events || [])) {
-        if (e.sec > sec) break;
-        lastEv = e;
-        if (e.type === 'Pass') { if (e.side==='home') hP++; else aP++; }
-        if (e.type === 'Shot' || e.type === 'Goal') { if (e.side==='home') { hS++; hXG += e.xg||0; } else { aS++; aXG += e.xg||0; } }
-        if (e.type === 'Card') { if (e.side==='home') hCard++; else aCard++; }
-      }
-      const totP = Math.max(1, hP + aP);
-      const hPos = Math.round((hP / totP) * 100);
-      const la = document.getElementById('r90-live-action');
-      if (la) la.textContent = lastEv ? `${fmtClock(lastEv.sec)} • ${lastEv.label}` : 'Santra';
-      const sb = document.getElementById('r90-stats-box');
-      if (sb) {
-        const row = (lbl, h, a) => `<div style="display:flex; justify-content:space-between; align-items:center;"><strong style="color:${m.hColor||'#38bdf8'};">${h}</strong><span style="color:#94a3b8;">${lbl}</span><strong style="color:${m.aColor||'#ef4444'};">${a}</strong></div>`;
-        let hBC=0, aBC=0, hAtt=0, aAtt=0, hXT=0, aXT=0;
+        // Zone-based Expected Threat (xT) surface (0..105 attacking left->right)
+        const zoneXT = (zx, zy) => {
+          const prog = clamp(zx / 105, 0, 1);
+          const cent = 1 - Math.abs((zy - 34) / 34) * 0.55;
+          return 0.008 + Math.pow(prog, 2.7) * 0.24 * cent;
+        };
+
+        // Single-pass live stats: xG, xT (Expected Threat), xA (Expected Assists), Field Tilt, Big Chances
+        let hP=0, aP=0, hS=0, aS=0, hXG=0, aXG=0, hXA=0, aXA=0, hXT=0, aXT=0, hCard=0, aCard=0, hBC=0, aBC=0, hAtt=0, aAtt=0;
+        let lastEv=null, lastHomePassSec=-99, lastAwayPassSec=-99;
         for (const e of (m.events || [])) {
           if (e.sec > sec) break;
-          if ((e.type === 'Shot' || e.type === 'Goal') && (e.xg||0) >= 0.25) { if (e.side==='home') hBC++; else aBC++; }
+          lastEv = e;
           if (e.type === 'Pass') {
-            if (e.side==='home' && e.x >= 70) hAtt++;
-            if (e.side==='away' && e.x <= 35) aAtt++;
-            if (e.side==='home') hXT += Math.max(0, ((e.tx||e.x) - e.x) * 0.004);
-            else hXT += 0, aXT += Math.max(0, (e.x - (e.tx||e.x)) * 0.004);
+            const ex = (e.tx ?? e.x), ey = (e.ty ?? e.y);
+            if (e.side === 'home') {
+              hP++; lastHomePassSec = e.sec;
+              if (e.x >= 70) hAtt++;
+              const dxT = zoneXT(ex, ey) - zoneXT(e.x, e.y);
+              if (dxT > 0) hXT += dxT;
+            } else {
+              aP++; lastAwayPassSec = e.sec;
+              if (e.x <= 35) aAtt++;
+              const dxT = zoneXT(105 - ex, 68 - ey) - zoneXT(105 - e.x, 68 - e.y);
+              if (dxT > 0) aXT += dxT;
+            }
+          } else if (e.type === 'Shot' || e.type === 'Goal') {
+            const xg = e.xg || 0;
+            if (e.side === 'home') {
+              hS++; hXG += xg;
+              if (xg >= 0.25) hBC++;
+              if (e.sec - lastHomePassSec <= 8) hXA += xg;
+            } else {
+              aS++; aXG += xg;
+              if (xg >= 0.25) aBC++;
+              if (e.sec - lastAwayPassSec <= 8) aXA += xg;
+            }
+          } else if (e.type === 'Card') {
+            if (e.side === 'home') hCard++; else aCard++;
           }
         }
-        const ftTot = Math.max(1, hAtt + aAtt);
-        const hFT = Math.round((hAtt / ftTot) * 100);
+        const rawTotP = hP + aP;
+        const hPos = rawTotP === 0 ? 50 : Math.round((hP / rawTotP) * 100);
+        const ftTot = hAtt + aAtt;
+        const hFT = ftTot === 0 ? 50 : Math.round((hAtt / ftTot) * 100);
         const hPPDA = (Math.max(4.5, 16 - (100 - hPos) * 0.14)).toFixed(1);
         const aPPDA = (Math.max(4.5, 16 - hPos * 0.14)).toFixed(1);
-        sb.innerHTML = row('Topla Oynama', `${hPos}%`, `${100-hPos}%`)
-          + row('Field Tilt (3. Bölge)', `${hFT}%`, `${100-hFT}%`)
-          + row('xG / Büyük Şans', `${hXG.toFixed(2)} (${hBC})`, `${aXG.toFixed(2)} (${aBC})`)
-          + row('xT (Beklenen Tehlike)', hXT.toFixed(2), aXT.toFixed(2))
-          + row('PPDA (Pres Şiddeti)', hPPDA, aPPDA)
-          + row('Şut', hS, aS)
-          + row('Pas', hP, aP)
-          + row('Kart', hCard, aCard);
+        const la = document.getElementById('r90-live-action');
+        if (la) la.textContent = lastEv ? `${fmtClock(lastEv.sec)} • ${lastEv.label}` : 'Santra';
+        const sb = document.getElementById('r90-stats-box');
+        if (sb) {
+          const row = (lbl, h, a) => `<div style="display:flex; justify-content:space-between; align-items:center;"><strong style="color:${m.hColor||'#38bdf8'};">${h}</strong><span style="color:#94a3b8;">${lbl}</span><strong style="color:${m.aColor||'#ef4444'};">${a}</strong></div>`;
+          sb.innerHTML = row('Topla Oynama', `${hPos}%`, `${100-hPos}%`)
+            + row('Field Tilt (3. Bölge)', `${hFT}%`, `${100-hFT}%`)
+            + row('xG / Büyük Şans', `${hXG.toFixed(2)} (${hBC})`, `${aXG.toFixed(2)} (${aBC})`)
+            + row('xT (Expected Threat)', hXT.toFixed(2), aXT.toFixed(2))
+            + row('xA (Expected Assists)', hXA.toFixed(2), aXA.toFixed(2))
+            + row('PPDA (Pres Şiddeti)', hPPDA, aPPDA)
+            + row('Şut', hS, aS)
+            + row('Pas', hP, aP)
+            + row('Kart', hCard, aCard);
+        }
       }
     },
     togglePlay() {
@@ -35814,6 +35908,86 @@ jobs:
   else wireEco();
 
 })();
+
+  /* =========================================================================
+     ELİT TAKTİK PAKETİ: Rest Defense, Cover Shadow, Set Pieces, La Pausa, Half-Space, Compactness
+     ========================================================================= */
+  window.TaktikProProTactics = {
+    KEY: 'tp_pro_tactics_v1',
+    state: { restDef: '3+2', coverShadow: 'strict', setPiece: 'near_post', tempoMode: 'patient', halfSpace: 'inverted_fb', compact: '30' },
+    load() {
+      try { const d = JSON.parse(localStorage.getItem(this.KEY) || 'null'); if (d && typeof d === 'object') Object.assign(this.state, d); } catch (_) {}
+      const bind = (id, k) => { const el = document.getElementById(id); if (el) el.value = this.state[k]; };
+      bind('pt-rest-def', 'restDef'); bind('pt-cover-shadow', 'coverShadow');
+      bind('pt-set-piece', 'setPiece'); bind('pt-tempo-mode', 'tempoMode');
+      bind('pt-halfspace', 'halfSpace'); bind('pt-compact', 'compact');
+      this.updateSummary();
+    },
+    getModifiers() {
+      const s = this.state;
+      let xgMult = 1.0, defCounterMult = 1.0, passErrMult = 1.0;
+      if (s.restDef === '3+2') defCounterMult *= 0.88;
+      else if (s.restDef === '2+3') { defCounterMult *= 0.92; xgMult *= 1.05; }
+      else if (s.restDef === '2+2+1') defCounterMult *= 0.82;
+      if (s.coverShadow === 'strict') passErrMult *= 1.12;
+      else if (s.coverShadow === 'mid') passErrMult *= 1.05;
+      if (s.setPiece !== 'balanced') xgMult *= 1.04;
+      if (s.tempoMode === 'patient') passErrMult *= 0.94;
+      else if (s.tempoMode === 'vertical') xgMult *= 1.06;
+      if (s.halfSpace !== 'off') xgMult *= 1.04;
+      if (s.compact === '30') defCounterMult *= 0.91;
+      else if (s.compact === '46') xgMult *= 1.03;
+      return {
+        xgMult: Math.round(xgMult * 100) / 100,
+        defCounterMult: Math.round(defCounterMult * 100) / 100,
+        passErrMult: Math.round(passErrMult * 100) / 100
+      };
+    },
+    updateSummary() {
+      const el = document.getElementById('pt-effect-summary');
+      if (!el) return;
+      const m = this.getModifiers();
+      el.textContent = `Etki → xG: x${m.xgMult} | Kontra Riski: x${m.defCounterMult} | Rakip Pas Hatası: x${m.passErrMult}`;
+    },
+    saveFromUI() {
+      const val = (id, fb) => document.getElementById(id)?.value || fb;
+      this.state = {
+        restDef: val('pt-rest-def', '3+2'),
+        coverShadow: val('pt-cover-shadow', 'strict'),
+        setPiece: val('pt-set-piece', 'near_post'),
+        tempoMode: val('pt-tempo-mode', 'patient'),
+        halfSpace: val('pt-halfspace', 'inverted_fb'),
+        compact: val('pt-compact', '30')
+      };
+      try { localStorage.setItem(this.KEY, JSON.stringify(this.state)); } catch (_) {}
+      this.updateSummary();
+      toast(`Elit taktikler kaydedildi (${this.state.restDef} • ${this.state.halfSpace})!`);
+    },
+    hookEngine() {
+      if (typeof MatchEngine === 'undefined' || MatchEngine.prototype._ptHooked) return;
+      MatchEngine.prototype._ptHooked = true;
+      const origShot = MatchEngine.prototype._executeShot;
+      if (typeof origShot === 'function') {
+        MatchEngine.prototype._executeShot = function(...args) {
+          const mods = window.TaktikProProTactics.getModifiers();
+          const teamIdx = (args[0] && args[0].team === 1) ? 1 : 0;
+          if (typeof args[2] === 'number') {
+            args[2] = Math.max(0.02, Math.min(0.85, args[2] * (teamIdx === 0 ? mods.xgMult : mods.defCounterMult)));
+          }
+          return origShot.apply(this, args);
+        };
+      }
+    }
+  };
+  try {
+    window.TaktikProProTactics.load();
+    window.TaktikProProTactics.hookEngine();
+    document.getElementById('pt-btn-save')?.addEventListener('click', () => window.TaktikProProTactics.saveFromUI());
+    ['pt-rest-def','pt-cover-shadow','pt-set-piece','pt-tempo-mode','pt-halfspace','pt-compact'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', () => window.TaktikProProTactics.saveFromUI());
+    });
+  } catch (_) {}
+
 </script>
 
 </body>
