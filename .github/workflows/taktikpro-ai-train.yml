@@ -1,0 +1,78 @@
+name: TaktikPro AI Match Ingest & Train
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: taktikpro-ai-train
+  cancel-in-progress: false
+
+jobs:
+  ingest_and_train:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.issue.title, '[TaktikPro-Match]')
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Save anonymous match packet from issue
+        if: github.event_name == 'issues'
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUM: ${{ github.event.issue.number }}
+        run: |
+          mkdir -p data/matches
+          node -e '
+            const fs = require("fs");
+            const body = process.env.ISSUE_BODY || "";
+            const m = body.match(/```json\s*([\s\S]*?)```/i);
+            const raw = m ? m[1] : body;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object") throw new Error("Invalid JSON");
+            const out = {
+              schema: "taktikpro-anon-v1",
+              matchId: String(parsed.matchId || ("issue_" + process.env.ISSUE_NUM)).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64) || ("issue_" + process.env.ISSUE_NUM),
+              home: {
+                formation: String(parsed.home?.formation || "4-2-3-1").slice(0, 12),
+                score: Number.isFinite(Number(parsed.home?.score)) ? Number(parsed.home.score) : 0,
+                xg: Number.isFinite(Number(parsed.home?.xg)) ? Number(parsed.home.xg) : 0
+              },
+              away: {
+                formation: String(parsed.away?.formation || "4-3-3").slice(0, 12),
+                score: Number.isFinite(Number(parsed.away?.score)) ? Number(parsed.away.score) : 0,
+                xg: Number.isFinite(Number(parsed.away?.xg)) ? Number(parsed.away.xg) : 0
+              },
+              eventsCount: Number.isFinite(Number(parsed.eventsCount)) ? Number(parsed.eventsCount) : 0,
+              goalsCount: Number.isFinite(Number(parsed.goalsCount)) ? Number(parsed.goalsCount) : 0,
+              shotsCount: Number.isFinite(Number(parsed.shotsCount)) ? Number(parsed.shotsCount) : 0,
+              cardsCount: Number.isFinite(Number(parsed.cardsCount)) ? Number(parsed.cardsCount) : 0
+            };
+            fs.writeFileSync(`data/matches/${out.matchId}.json`, JSON.stringify(out, null, 2));
+            console.log("Saved anonymous packet:", out.matchId);
+          '
+
+      - name: Train AI weights
+        run: node scripts/train_ai_brain.mjs
+
+      - name: Commit updated AI weights
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No AI changes."
+          else
+            git pull --rebase origin main || true
+            git commit -m "ai: anonim mac verileriyle agirliklar guncellendi"
+            git push
+          fi

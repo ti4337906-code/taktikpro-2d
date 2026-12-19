@@ -1,0 +1,61 @@
+name: TaktikPro Daily Data Mirror
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: taktikpro-data-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download open-source football datasets
+        run: |
+          mkdir -p data
+          fetch_ok() {
+            local url="$1" out="$2"
+            local tmp="${out}.tmp"
+            if curl -fsSL --retry 2 --max-time 45 "$url" -o "$tmp" && [ -s "$tmp" ]; then
+              mv "$tmp" "$out"
+              echo "OK: $out ($(wc -c < "$out") bytes)"
+              return 0
+            else
+              rm -f "$tmp"
+              echo "FAIL: $url" >&2
+              return 1
+            fi
+          }
+          FAILS=0
+          fetch_ok "https://raw.githubusercontent.com/openfootball/football.json/master/2025-26/tr.1.json" "data/tr.1.json" || FAILS=$((FAILS+1))
+          fetch_ok "https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/en.1.json" "data/en.1.json" || FAILS=$((FAILS+1))
+          fetch_ok "https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/es.1.json" "data/es.1.json" || FAILS=$((FAILS+1))
+          fetch_ok "https://raw.githubusercontent.com/statsbomb/open-data/master/data/competitions.json" "data/statsbomb_competitions.json" || FAILS=$((FAILS+1))
+          fetch_ok "https://raw.githubusercontent.com/SkillCorner/opendata/master/data/matches.json" "data/skillcorner_matches.json" || FAILS=$((FAILS+1))
+          fetch_ok "https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_1/Sample_Game_1_RawEventsData.csv" "data/metrica_game1_events.csv" || FAILS=$((FAILS+1))
+          fetch_ok "https://raw.githubusercontent.com/ismailoksuz/EAFC26-DataHub/main/data/players.json.gz" "data/eafc26_players.json.gz" || FAILS=$((FAILS+1))
+          fetch_ok "https://www.football-data.co.uk/mmz4281/2627/T1.csv" "data/football_data_tr.csv" || FAILS=$((FAILS+1))
+          date -u +"%Y-%m-%dT%H:%M:%SZ (fails=${FAILS})" > data/last_sync.txt
+          echo "Total failed sources: $FAILS"
+
+      - name: Commit mirrored data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No data changes."
+          else
+            git pull --rebase origin main || true
+            git commit -m "data: otomatik acik kaynak mac verileri guncellendi"
+            git push
+          fi

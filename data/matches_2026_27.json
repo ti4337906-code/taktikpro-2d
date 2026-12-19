@@ -1,0 +1,52 @@
+{
+  "schema": "taktikpro-matches-v1",
+  "season": "2026-27",
+  "updatedAt": "2026-12-19T03:43:00Z",
+  "matches": [
+    {
+      "id": "real_20261026_gs_fb",
+      "date": "2026-10-26",
+      "league": "Süper Lig H9",
+      "home": "Galatasaray",
+      "away": "Fenerbahçe",
+      "hs": 2,
+      "as": 1
+    },
+    {
+      "id": "real_20261025_fcb_rma",
+      "date": "2026-10-25",
+      "league": "La Liga H10",
+      "home": "Barcelona",
+      "away": "Real Madrid",
+      "hs": 1,
+      "as": 2
+    },
+    {
+      "id": "real_20261019_ts_bjk",
+      "date": "2026-10-19",
+      "league": "Süper Lig H8",
+      "home": "Trabzonspor",
+      "away": "Beşiktaş",
+      "hs": 2,
+      "as": 0
+    },
+    {
+      "id": "real_20261013_gs_fcb",
+      "date": "2026-10-13",
+      "league": "UCL H2",
+      "home": "Galatasaray",
+      "away": "Barcelona",
+      "hs": 1,
+      "as": 4
+    },
+    {
+      "id": "real_20261209_ars_rma",
+      "date": "2026-12-09",
+      "league": "UCL H6",
+      "home": "Arsenal",
+      "away": "Real Madrid",
+      "hs": 2,
+      "as": 4
+    }
+  ]
+}
