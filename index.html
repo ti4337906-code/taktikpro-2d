@@ -4302,8 +4302,8 @@
 }
 .ng-backdrop.hidden { display: none !important; }
 
-.ng-modal { max-height: 94dvh;
-  width: min(1240px, 98vw); max-height: 94vh;
+.ng-modal {
+  width: min(1240px, 98vw); max-height: 94vh; max-height: 94dvh;
   background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
   border: 1px solid rgba(148,163,184,0.24);
   border-radius: 16px; color: #f1f5f9;
@@ -4361,7 +4361,8 @@
 .ng-btn-primary { background: linear-gradient(135deg, #10b981, #059669); border-color: #34d399; color: #022c22; }
 .ng-btn-primary:hover { filter: brightness(1.08); }
 .ng-btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fbbf24; color: #1c1917; }
-.ng-btn-sky { background: linear-gradient(135deg, #0ea5e9, #0284c7); border-color: #38bdf8; color: #fff; }
+.ng-btn-sky { background: linear-gradient(135deg, #0369a1, #075985); color: #fff; border-color: rgba(56,189,248,0.5); }
+.ng-btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #022c22; font-weight: 700; border-color: rgba(16,185,129,0.55); }
 .ng-btn-purple { background: linear-gradient(135deg, #9333ea, #7e22ce); border-color: #c084fc; color: #fff; }
 .ng-btn-danger { background: rgba(220,38,38,0.2); border-color: rgba(248,113,113,0.5); color: #fca5a5; }
 
@@ -4507,7 +4508,7 @@ body {
 @media (max-width: 768px) {
   .ng-backdrop { padding: 0; align-items: flex-end; }
   .ng-modal {
-    width: 100vw; max-width: 100vw;
+    width: 100vw !important; max-width: 100vw !important;
     max-height: 96vh; max-height: 96dvh;
     border-radius: 16px 16px 0 0;
     padding-bottom: env(safe-area-inset-bottom);
@@ -4536,9 +4537,10 @@ body {
   .ng-modal input.ng-input,
   .ng-modal select.ng-select,
   .ng-modal textarea.ng-textarea {
-    font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+    font-size: 16px !important; /* Prevents iOS Safari auto-zoom on focus */
     min-height: 40px;
   }
+  #osm-tr-search, #osm-new-mgr-name, #osm-p2p-code { min-width: 0 !important; width: 100% !important; max-width: 100% !important; }
   .ng-offer-card { flex-direction: column; align-items: stretch; gap: 8px; }
   .ng-offer-card > div:last-child { display: flex; flex-wrap: wrap; gap: 6px; }
   .ng-offer-card .ng-btn { flex: 1 1 auto; }
@@ -11445,7 +11447,7 @@ if (typeof window !== 'undefined') {
         this._firstHalfKickoff = (this.seed & 1);
         this.kickoffTeam = this._firstHalfKickoff;
         this.tickCount = 0;
-        this.minPerTick = 90 / (600 * 60);
+        this.minPerTick = 90 / (135 * 60); // Normal maç: ~2 dk 15 sn (1x); tam 90 dk yalnızca Analiz ekranında
 
         this.setPiece = { team: this._firstHalfKickoff, x: HALF_W, y: HALF_H, takerId: null };
         this._lastPossTeam = this._firstHalfKickoff;
@@ -14573,7 +14575,7 @@ if (typeof window !== 'undefined') {
         const wasteSave = (pTeamObj?.tactics?.activeShout?.type === 'waste') ? 0.82 : 1.0;
         const sprintPenalty = effort > 0.88 ? 1.56 : (effort > 0.78 ? 1.18 : 0.88);
         const _mTac = this.teams[p.team]?.tactics; const _cheeseBurn = (_mTac && _mTac.mentality >= 2 && _mTac.pressing >= 2 && _mTac.tempo >= 2 && _mTac.defLine >= 2) ? 1.85 : (_mTac && _mTac.pressing >= 3 ? 1.08 : 1.0);
-        p.stamina = clamp(p.stamina - (0.018 + speedRatio * 0.145 * sprintPenalty * pressFatigue * tempoFatigue * cpFatigue * _cheeseBurn * wasteSave) * DT * 0.54, 32, 100);
+        p.stamina = clamp(p.stamina - (0.018 + speedRatio * 0.145 * sprintPenalty * pressFatigue * tempoFatigue * cpFatigue * _cheeseBurn * wasteSave) * DT * 0.54, 10, 100);
       }
 
       _stepBallPhysics(checkRules) {
@@ -24525,8 +24527,8 @@ let renderer = null;
       }
       send(type, payload) {
         if (!this.isConnected()) return false;
-        const msg = JSON.stringify({ type, payload });
         try {
+          const msg = JSON.stringify({ type, payload });
           if (this.conn && this.conn.open) { this.conn.send(msg); return true; }
           if (this.dc && this.dc.readyState === 'open') {
             if (type === 'STATE' && this.dc.bufferedAmount > 65536) return false;
@@ -24621,6 +24623,7 @@ let renderer = null;
         dc.onopen = () => { this._startPing(); this._emitStatus('connected', 'Manuel WebRTC bağlantısı kuruldu!'); };
         dc.onmessage = (ev) => this._handleRaw(ev.data);
         dc.onclose = () => this._emitStatus('error', 'WebRTC bağlantısı kapandı.');
+        dc.onerror = () => this._emitStatus('error', 'WebRTC veri kanalı hatası.');
       }
       _waitIce(pc) {
         return new Promise((res) => {
@@ -25006,7 +25009,8 @@ let renderer = null;
           handleHsMatchEvent(payload.ev);
           updateMatchHUD();
         } else if (type === 'TACTIC_UPDATE' && engine && payload?.patch) {
-          engine.setTactics(payload.teamIdx, payload.patch);
+          const _allowedT = hsPvpRole === 'host' ? 1 : 0;
+          if (payload.teamIdx === _allowedT) engine.setTactics(_allowedT, payload.patch);
         } else if (type === 'SHOUT' && hsPvpRole === 'host' && engine && payload?.shoutType) {
           engine.triggerShout(1, payload.shoutType);
         } else if (type === 'SWAP' && hsPvpRole === 'host' && engine) {
@@ -31610,6 +31614,7 @@ let renderer = null;
     }
 
     async selectMatchById(mid) {
+      const reqTok = (this._selTok = (this._selTok || 0) + 1);
       const embMap = window.STATSBOMB_EMBEDDED_MAP || new Map();
       const emb = embMap.get(String(mid));
       if (emb) {
@@ -32105,7 +32110,7 @@ let renderer = null;
           </div>
           <div style="display:flex; flex-direction:column; gap:10px;">
             <div class="ng-card">
-              <div class="ng-card-title"><span id="osm-week-title">📅 Hafta 1 Fikstürü</span><div style="display:flex; gap:4px;"><button type="button" id="osm-week-prev" class="ng-btn" style="padding:3px 8px;">◀</button><button type="button" id="osm-week-next" class="ng-btn" style="padding:3px 8px;">▶</button></div></div>
+              <div class="ng-card-title"><span id="osm-week-title">📅 Hafta 1 Fikstürü</span><div style="display:flex; gap:4px;"><button type="button" id="osm-week-prev" class="ng-btn" aria-label="Önceki hafta" style="padding:3px 8px;">◀</button><button type="button" id="osm-week-next" class="ng-btn" aria-label="Sonraki hafta" style="padding:3px 8px;">▶</button></div></div>
               <div id="osm-fixtures-list" style="display:flex; flex-direction:column; gap:6px; font-size:12px;"></div>
             </div>
             <div class="ng-card">
@@ -32262,9 +32267,9 @@ let renderer = null;
           <button type="button" id="r90-btn-fwd1" class="ng-btn" style="padding:4px 8px;">+1s</button>
           <button type="button" id="r90-btn-fwd10" class="ng-btn" style="padding:4px 8px;">+10s</button>
           <select id="r90-speed" class="ng-select" style="padding:4px 7px;">
-            <option value="1">1x (Gerçek 90dk)</option>
+            <option value="1" selected>1x (Gerçek 90dk)</option>
             <option value="4">4x</option>
-            <option value="10" selected>10x</option>
+            <option value="10">10x</option>
             <option value="30">30x</option>
             <option value="60">60x</option>
             <option value="120">120x</option>
@@ -33017,9 +33022,9 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
           xg: r2(packet?.away?.xg ?? 0)
         },
         eventsCount: hasEv ? packet.events.length : Number(packet?.eventsCount ?? 0),
-        goalsCount: hasEv ? packet.events.filter(e => e.type === 'Goal').length : Number(packet?.goalsCount ?? 0),
-        shotsCount: hasEv ? packet.events.filter(e => e.type === 'Shot' || e.type === 'Goal').length : Number(packet?.shotsCount ?? 0),
-        cardsCount: hasEv ? packet.events.filter(e => e.type === 'Card').length : Number(packet?.cardsCount ?? 0)
+        goalsCount: hasEv ? packet.events.filter(e => e && e.type === 'Goal').length : Number(packet?.goalsCount ?? 0),
+        shotsCount: hasEv ? packet.events.filter(e => e && (e.type === 'Shot' || e.type === 'Goal')).length : Number(packet?.shotsCount ?? 0),
+        cardsCount: hasEv ? packet.events.filter(e => e && e.type === 'Card').length : Number(packet?.cardsCount ?? 0)
       };
     },
     shouldPromptCheckpoint() {
@@ -33056,8 +33061,10 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
     learnFromMatch(m) {
       const hf = m.home?.formation || '4-2-3-1';
       const af = m.away?.formation || '4-3-3';
-      const hs = Number(m.home?.score ?? 0), as = Number(m.away?.score ?? 0);
-      const hxg = Number(m.home?.xg ?? hs), axg = Number(m.away?.xg ?? as);
+      const _hsRaw = Number(m.home?.score ?? 0), _asRaw = Number(m.away?.score ?? 0);
+      const hs = Number.isFinite(_hsRaw) ? _hsRaw : 0, as = Number.isFinite(_asRaw) ? _asRaw : 0;
+      const _hxgRaw = Number(m.home?.xg ?? hs), _axgRaw = Number(m.away?.xg ?? as);
+      const hxg = Number.isFinite(_hxgRaw) ? _hxgRaw : hs, axg = Number.isFinite(_axgRaw) ? _axgRaw : as;
       const ensure = (o, k, d) => { if (!o[k]) o[k] = d; return o[k]; };
       const hR = ensure(this.state.formStats, hf, { m: 0, w: 0, xg: 0, ppda: 10 });
       hR.xg = r2((hR.xg * hR.m + hxg) / (hR.m + 1)); hR.m++; if (hs > as) hR.w++;
@@ -33131,18 +33138,18 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
     openIssueUpload() {
       if (!this.queue.length) { toast('Gönderilecek maç yok.', 'warn'); return; }
       const repo = (this.cfg.repo || '').trim();
-      if (!repo || !repo.includes('/')) {
-        toast('Önce GitHub Repo alanını doldurun (ör: kullanici/repo).', 'warn');
+      if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo)) {
+        toast('Önce geçerli GitHub Repo alanını doldurun (ör: kullanici/repo).', 'warn');
         return;
       }
       const latest = this.queue[this.queue.length - 1];
       const compact = {
         matchId: latest.matchId,
-        date: latest.date,
+        date: latest.date || latest.hourBucket || new Date().toISOString().slice(0, 13) + ':00:00Z',
         source: 'taktikpro-github-pages',
-        home: { name: latest.home?.name, formation: latest.home?.formation, score: latest.home?.score, xg: latest.home?.xg },
-        away: { name: latest.away?.name, formation: latest.away?.formation, score: latest.away?.score, xg: latest.away?.xg },
-        eventsCount: (latest.events || []).length
+        home: { name: latest.home?.name || latest.home?.formation || 'Home', formation: latest.home?.formation || '4-2-3-1', score: latest.home?.score ?? 0, xg: latest.home?.xg ?? 0 },
+        away: { name: latest.away?.name || latest.away?.formation || 'Away', formation: latest.away?.formation || '4-3-3', score: latest.away?.score ?? 0, xg: latest.away?.xg ?? 0 },
+        eventsCount: Array.isArray(latest.events) ? latest.events.length : Number(latest.eventsCount ?? 0)
       };
       const title = `[TaktikPro-Match] ${compact.home.name} ${compact.home.score}-${compact.away.score} ${compact.away.name} (${compact.matchId})`;
       const body = "Otomatik TaktikPro AI öğrenme maç paketi:\n```json\n" + JSON.stringify(compact, null, 2) + "\n```";
@@ -33684,7 +33691,8 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
         const period = parseInt(cols[3], 10) || 1;
         const t = parseFloat(cols[5]);
         if (isNaN(t)) continue;
-        const absSec = Math.floor((period - 1) * 2700 + t);
+        const _isCum = period >= 2 && t >= 2600;
+        const absSec = Math.floor(_isCum ? t : ((period - 1) * 2700 + t));
         if (absSec > maxSec) maxSec = Math.min(absSec, 6000);
         const sx = parseFloat(cols[10]), sy = parseFloat(cols[11]);
         const ex = parseFloat(cols[12]), ey = parseFloat(cols[13]);
@@ -34262,9 +34270,12 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       if (this._lastHudSec !== sec || this._lastHudMatch !== m.id) {
         this._lastHudSec = sec;
         this._lastHudMatch = m.id;
-        document.getElementById('r90-scoreboard').textContent = `${m.home} ${fr.sc[0]} - ${fr.sc[1]} ${m.away}`;
-        document.getElementById('r90-clock').textContent = `${fmtClock(sec)} / ${fmtClock(m.durationSec)}`;
-        document.getElementById('r90-t-cur').textContent = fmtClock(sec);
+        const _sbEl = document.getElementById('r90-scoreboard');
+        if (_sbEl) _sbEl.textContent = `${m.home} ${(fr.sc && fr.sc[0]) || 0} - ${(fr.sc && fr.sc[1]) || 0} ${m.away}`;
+        const _ckEl = document.getElementById('r90-clock');
+        if (_ckEl) _ckEl.textContent = `${fmtClock(sec)} / ${fmtClock(m.durationSec)}`;
+        const _tcEl = document.getElementById('r90-t-cur');
+        if (_tcEl) _tcEl.textContent = fmtClock(sec);
         const scr = document.getElementById('r90-scrubber');
         if (scr && document.activeElement !== scr) scr.value = sec;
 
@@ -34337,6 +34348,7 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       const btn = document.getElementById('r90-btn-play');
       if (btn) btn.textContent = this.playing ? '⏸ Duraklat' : '▶ Oynat';
       if (this.playing) {
+        if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
         this.lastTs = performance.now();
         const loop = (ts) => {
           if (!this.playing || !this.current) return;
@@ -34563,8 +34575,9 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       for (const m of round) {
         if (m.played || m.id === skipMatchId) continue;
         const hc = s.clubs[m.home], ac = s.clubs[m.away];
-        const hr = hc.players.slice(0,11).reduce((t,p)=>t+p.rating,0)/11 + 1.5;
-        const ar = ac.players.slice(0,11).reduce((t,p)=>t+p.rating,0)/11;
+        const _h11 = hc.players.slice(0,11), _a11 = ac.players.slice(0,11);
+        const hr = _h11.reduce((t,p)=>t+p.rating,0)/Math.max(1,_h11.length) + 1.5;
+        const ar = _a11.reduce((t,p)=>t+p.rating,0)/Math.max(1,_a11.length);
         const diff = (hr - ar) * 0.08;
         m.hs = Math.round(clamp(1.35 + diff + (Math.random()-0.4)*2.2, 0, 5));
         m.as = Math.round(clamp(1.15 - diff + (Math.random()-0.4)*2.0, 0, 5));
@@ -34603,8 +34616,9 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       if (!myMatch) { this.simWeek(); return; }
       const hc = s.clubs[myMatch.home], ac = s.clubs[myMatch.away];
       const findRealClub = (c) => (typeof CLUBS !== 'undefined' ? CLUBS : []).find(x => x.id === c.id || x.name.toLowerCase() === c.name.toLowerCase());
-      const homeObj = findRealClub(hc) || { id: hc.id, name: hc.name, short: hc.name.slice(0,3).toUpperCase(), primary: '#2563eb', secondary: '#f8fafc', players: (typeof CLUBS !== 'undefined' && CLUBS[0]) ? CLUBS[0].players : [] };
-      const awayObj = findRealClub(ac) || { id: ac.id, name: ac.name, short: ac.name.slice(0,3).toUpperCase(), primary: '#dc2626', secondary: '#fef08a', players: (typeof CLUBS !== 'undefined' && CLUBS[1]) ? CLUBS[1].players : [] };
+      const _hBase = findRealClub(hc); const _aBase = findRealClub(ac);
+      const homeObj = _hBase ? Object.assign({}, _hBase) : { id: hc.id, name: hc.name, short: hc.name.slice(0,3).toUpperCase(), primary: '#2563eb', secondary: '#f8fafc', players: (typeof CLUBS !== 'undefined' && CLUBS[0]) ? CLUBS[0].players : [] };
+      const awayObj = _aBase ? Object.assign({}, _aBase) : { id: ac.id, name: ac.name, short: ac.name.slice(0,3).toUpperCase(), primary: '#dc2626', secondary: '#fef08a', players: (typeof CLUBS !== 'undefined' && CLUBS[1]) ? CLUBS[1].players : [] };
       this._pendingMatch = myMatch;
       document.getElementById('modal-osm-career')?.classList.add('hidden');
       if (hc.tactics) homeObj.liveTactics = Object.assign({}, homeObj.liveTactics || {}, hc.tactics);
@@ -34779,7 +34793,7 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
     const ql = document.getElementById('ai-queue-list');
     if (ql) {
       ql.innerHTML = ai.queue.length
-        ? ai.queue.slice().reverse().map(m => `<div style="display:flex; justify-content:space-between; padding:4px 7px; border-radius:6px; background:rgba(30,41,59,0.55);"><span>${esc(m.home?.name)} ${m.home?.score}-${m.away?.score} ${esc(m.away?.name)}</span><span style="color:#94a3b8; font-size:10.5px;">${esc(m.matchId)}</span></div>`).join('')
+        ? ai.queue.slice().reverse().map(m => `<div style="display:flex; justify-content:space-between; padding:4px 7px; border-radius:6px; background:rgba(30,41,59,0.55);"><span>${esc(m.home?.name || m.home?.formation || "Ev")} ${m.home?.score ?? 0}-${m.away?.score ?? 0} ${esc(m.away?.name || m.away?.formation || "Dep")}</span><span style="color:#94a3b8; font-size:10.5px;">${esc(m.matchId)}</span></div>`).join('')
         : '<div style="color:#64748b;">Gönderim bekleyen maç yok. Tüm maçlar güncel.</div>';
     }
 
@@ -34860,7 +34874,11 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
     if (e.key !== 'Escape') return;
     const open = Array.from(document.querySelectorAll('.ng-backdrop:not(.hidden)'));
     if (!open.length) return;
-    const top = open[open.length - 1];
+    const top = open.reduce((best, el) => {
+      const bz = parseInt(getComputedStyle(best).zIndex, 10) || 0;
+      const ez = parseInt(getComputedStyle(el).zIndex, 10) || 0;
+      return ez >= bz ? el : best;
+    }, open[0]);
     top.classList.add('hidden');
     if (top.id === 'modal-90min-reader' && window.TaktikPro90Engine?.stop) window.TaktikPro90Engine.stop();
   });
@@ -34907,7 +34925,7 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
     document.getElementById('osm-league-select')?.addEventListener('change', (e) => {
       window.TaktikProCareerOS.createNew(e.target.value); renderOSM();
     });
-    document.getElementById('osm-btn-load-openfootball')?.addEventListener('click', () => loadQuickPack(QUICK_PACKS[5]));
+    document.getElementById('osm-btn-load-openfootball')?.addEventListener('click', () => loadQuickPack(QUICK_PACKS[7]));
     document.getElementById('osm-btn-play-week')?.addEventListener('click', () => window.TaktikProCareerOS.launchActiveClubMatch());
     document.getElementById('osm-btn-sim-week')?.addEventListener('click', () => window.TaktikProCareerOS.simWeek());
     document.getElementById('osm-week-prev')?.addEventListener('click', () => { window.TaktikProCareerOS.viewWeek = Math.max(1, window.TaktikProCareerOS.viewWeek - 1); renderOSM(); });
@@ -34943,6 +34961,8 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
         const s = window.TaktikProCareerOS.state;
         const p = s.market.find(x => x.id === pid);
         const my = s.clubs[s.activeManagerClub];
+        const fromChk = p ? s.clubs[p.fromClubId] : null;
+        if (fromChk && fromChk.players.length <= 11) { toast(`${fromChk.name} 11 oyuncunun altına düşemez!`, 'warn'); return; }
         if (!p || my.budget < p.askPrice) return;
         my.budget = r2(my.budget - p.askPrice);
         my.players.push({ id: p.id, name: p.name, num: my.players.length+1, pos: p.pos, age: p.age, rating: p.rating, value: p.value, condition: 95, sharpness: 88, injuredWeeks: 0, goals: 0, assists: 0 });
@@ -35029,15 +35049,20 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
     document.getElementById('da-btn-upload-local')?.addEventListener('click', () => document.getElementById('da-file-input')?.click());
     document.getElementById('da-file-input')?.addEventListener('change', async (e) => {
       const f = e.target.files?.[0]; if (!f) return;
-      const txt = await f.text();
-      if (f.name.endsWith('.csv')) {
-        const m = window.TaktikPro90Engine.parseMetricaEventsCSV(txt, { title: f.name });
-        window.TaktikPro90Engine.addAndOpen(m);
-      } else {
-        const obj = JSON.parse(txt);
-        if (Array.isArray(obj)) window.TaktikPro90Engine.addAndOpen(window.TaktikPro90Engine.parseStatsBomb(obj, { title: f.name }));
-        else if (obj.matches) { window.TaktikProCareerOS.importOpenFootball(obj); toast('OpenFootball fikstürü yüklendi!'); }
-      }
+      try {
+        const txt = await f.text();
+        if (f.name.toLowerCase().endsWith('.csv')) {
+          const m = window.TaktikPro90Engine.parseMetricaEventsCSV(txt, { title: f.name });
+          window.TaktikPro90Engine.addAndOpen(m);
+        } else {
+          const obj = JSON.parse(txt);
+          if (Array.isArray(obj)) window.TaktikPro90Engine.addAndOpen(window.TaktikPro90Engine.parseStatsBomb(obj, { title: f.name }));
+          else if (obj && obj.matches) { window.TaktikProCareerOS.importOpenFootball(obj); toast('OpenFootball fikstürü yüklendi!'); }
+          else toast('Tanınmayan JSON formatı.', 'warn');
+        }
+      } catch (err) {
+        toast('Dosya okunamadı: ' + (err?.message || 'geçersiz format'), 'warn');
+      } finally { e.target.value = ''; }
     });
 
     // 90-min reader handlers
@@ -35060,19 +35085,24 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       const it = e.target.closest('.ng-feed-item'); if (!it) return;
       window.TaktikPro90Engine.curSec = Number(it.dataset.sec) || 0; window.TaktikPro90Engine.renderFrame();
     });
-    ['r90-opt-names','r90-opt-trails','r90-opt-passnet','r90-opt-shots','r90-opt-press'].forEach(id => {
+    ['r90-opt-names','r90-opt-trails','r90-opt-passnet','r90-opt-shots','r90-opt-press','r90-opt-voronoi','r90-opt-vel'].forEach(id => {
       document.getElementById(id)?.addEventListener('change', () => window.TaktikPro90Engine.renderFrame());
     });
     document.getElementById('r90-btn-upload')?.addEventListener('click', () => document.getElementById('r90-file-input')?.click());
     document.getElementById('r90-file-input')?.addEventListener('change', async (e) => {
       const f = e.target.files?.[0]; if (!f) return;
-      const txt = await f.text();
-      if (f.name.endsWith('.csv')) window.TaktikPro90Engine.addAndOpen(window.TaktikPro90Engine.parseMetricaEventsCSV(txt, { title: f.name }));
-      else {
-        const parsed = JSON.parse(txt);
-        if (Array.isArray(parsed)) window.TaktikPro90Engine.addAndOpen(window.TaktikPro90Engine.parseStatsBomb(parsed, { title: f.name }));
-        else if (parsed.frames) window.TaktikPro90Engine.addAndOpen(parsed);
-      }
+      try {
+        const txt = await f.text();
+        if (f.name.toLowerCase().endsWith('.csv')) window.TaktikPro90Engine.addAndOpen(window.TaktikPro90Engine.parseMetricaEventsCSV(txt, { title: f.name }));
+        else {
+          const parsed = JSON.parse(txt);
+          if (Array.isArray(parsed)) window.TaktikPro90Engine.addAndOpen(window.TaktikPro90Engine.parseStatsBomb(parsed, { title: f.name }));
+          else if (parsed && parsed.frames) window.TaktikPro90Engine.addAndOpen(parsed);
+          else toast('Tanınmayan maç dosyası formatı.', 'warn');
+        }
+      } catch (err) {
+        toast('Maç dosyası okunamadı: ' + (err?.message || 'geçersiz JSON/CSV'), 'warn');
+      } finally { e.target.value = ''; }
     });
 
     // AI Hub handlers
@@ -35162,7 +35192,7 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       try {
         const cs = new CompressionStream('gzip');
         const writer = cs.writable.getWriter();
-        writer.write(raw); writer.close();
+        await writer.write(raw); await writer.close();
         const buf = new Uint8Array(await new Response(cs.readable).arrayBuffer());
         return 'TP1G:' + b64uEnc(buf);
       } catch (_) {}
@@ -35172,11 +35202,12 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
 
   async function decompressFromCode(code) {
     const s = String(code || '').trim();
-    if (s.startsWith('TP1G:') && typeof DecompressionStream === 'function') {
+    if (s.startsWith('TP1G:')) {
+      if (typeof DecompressionStream !== 'function') throw new Error('Tarayıcınız TP1G sıkıştırma açmayı desteklemiyor.');
       const buf = b64uDec(s.slice(5));
       const ds = new DecompressionStream('gzip');
       const writer = ds.writable.getWriter();
-      writer.write(buf); writer.close();
+      await writer.write(buf); await writer.close();
       const txt = await new Response(ds.readable).text();
       return JSON.parse(txt);
     }
@@ -35204,8 +35235,10 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
     },
     logMatch(entry) {
       if (!entry) return;
+      const _id = entry.matchId || ('h_' + Date.now());
+      if (entry.matchId && this.history.some(h => h && h.id === _id)) return;
       this.history.push({
-        id: entry.matchId || ('h_' + Date.now()),
+        id: _id,
         ts: new Date().toISOString(),
         home: `${entry.home?.formation || '4-2-3-1'} (${entry.home?.score ?? 0})`,
         away: `${entry.away?.formation || '4-3-3'} (${entry.away?.score ?? 0})`,
@@ -35348,12 +35381,15 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
 
     // Auto-restore from URL hash (#save=TP1G:... or #save=TP1B:...) on launch
     if (location.hash && location.hash.includes('save=')) {
-      const m = location.hash.match(/save=([^&]+)/);
+      const m = location.hash.match(/(?:^|[#&])save=([^&]+)/);
       if (m && m[1]) {
-        decompressFromCode(decodeURIComponent(m[1]))
-          .then(snap => window.TaktikProVault.applySnapshot(snap))
-          .then(() => toast('Linkteki kayıtlı kariyer ve geçmiş otomatik yüklendi!'))
-          .catch(() => {});
+        try {
+          const decoded = decodeURIComponent(m[1]);
+          decompressFromCode(decoded)
+            .then(snap => window.TaktikProVault.applySnapshot(snap))
+            .then(() => toast('Linkteki kayıtlı kariyer ve geçmiş otomatik yüklendi!'))
+            .catch(() => toast('Linkteki kayıt kodu bozuk veya açılamadı.', 'warn'));
+        } catch (_) {}
       }
     }
   }
@@ -35431,16 +35467,23 @@ jobs:
       // A) EA FC 26 players.json.gz (1.40 MB, CORS: *, DecompressionStream)
       try {
         if (typeof DecompressionStream === 'function') {
-          const r = await fetch('https://raw.githubusercontent.com/ismailoksuz/EAFC26-DataHub/main/data/players.json.gz');
-          if (r.ok) {
+          const _ac = new AbortController(); const _to = setTimeout(() => _ac.abort(), 12000);
+          const r = await fetch('https://raw.githubusercontent.com/ismailoksuz/EAFC26-DataHub/main/data/players.json.gz', { signal: _ac.signal });
+          clearTimeout(_to);
+          if (r.ok && r.body) {
             const ds = new DecompressionStream('gzip');
             const txt = await new Response(r.body.pipeThrough(ds)).text();
             const players = JSON.parse(txt);
             const tr = players.filter(p => /turkey|türkiye|süper lig|super lig/i.test(p.league_name || '')).slice(0, 60);
             if (tr.length && window.TaktikProCareerOS?.state?.market) {
+              const _mk = window.TaktikProCareerOS.state.market;
+              const _seen = new Set(_mk.map(x => x.id));
               tr.forEach((p, idx) => {
-                window.TaktikProCareerOS.state.market.unshift({
-                  id: 'eafc_' + (p.player_id || idx), name: p.short_name || p.long_name || 'Oyuncu',
+                const _pid = 'eafc_' + (p.player_id || idx);
+                if (_seen.has(_pid)) return;
+                _seen.add(_pid);
+                _mk.unshift({
+                  id: _pid, name: p.short_name || p.long_name || 'Oyuncu',
                   fromClubId: 'external', fromClubName: p.club_name || 'Süper Lig',
                   pos: (p.player_positions || 'CM').split(',')[0].trim(),
                   age: p.age || 24, rating: p.overall || 75,
@@ -35827,7 +35870,7 @@ jobs:
       if (!inp) return;
       const my = window.TaktikProCareerOS?.state?.clubs[window.TaktikProCareerOS.state.activeManagerClub];
       const p = my?.players.find(x => x.id === inp.dataset.pid);
-      if (p) { p.askPrice = Math.max(0.5, Number(inp.value) || p.value); window.TaktikProCareerOS.save(); toast(`${p.name} satış fiyatı ${p.askPrice}M€ olarak güncellendi.`); }
+      if (p) { p.askPrice = r2(clamp(Number(inp.value) || p.value, 0.5, Math.max(5, p.value * 2.5))); inp.value = p.askPrice; window.TaktikProCareerOS.save(); toast(`${p.name} satış fiyatı ${p.askPrice}M€ olarak güncellendi.`); }
     });
     document.getElementById('eco-btn-coach-analyze')?.addEventListener('click', () => window.TaktikProEcosystem.analyzeCoach());
     document.getElementById('eco-btn-coach-apply')?.addEventListener('click', () => {
@@ -35836,7 +35879,7 @@ jobs:
       const my = window.TaktikProCareerOS?.state?.clubs[window.TaktikProCareerOS.state.activeManagerClub];
       if (my) {
         const prevCond = Math.round(my.players.slice(0,11).reduce((a,p)=>a+p.condition,0)/11);
-        my.tactics = { formation: rec.formation, pressing: 2, tempo: 2, mentality: 1 };
+        my.tactics = Object.assign({}, my.tactics || {}, { formation: rec.formation, pressing: 2, tempo: 2, mentality: 1 });
         if (rec.needCamp && my.budget >= 1.5) {
           my.budget = r2(my.budget - 1.5);
           my.players.forEach(p => p.condition = clamp(p.condition + 12, 0, 100));
@@ -35859,7 +35902,7 @@ jobs:
       if (c) {
         c.budget = Math.max(0, Number(document.getElementById('eco-ed-budget').value) || 0);
         c.stadiumLvl = clamp(Number(document.getElementById('eco-ed-stad').value) || 1, 1, 5);
-        window.TaktikProCareerOS.save(); toast(`${c.name} güncellendi!`);
+        window.TaktikProCareerOS.save(); window.TaktikProEcosystem?.render?.(); if (typeof renderOSM === 'function') renderOSM(); toast(`${c.name} güncellendi!`);
       }
     });
     document.getElementById('eco-ed-player')?.addEventListener('change', () => {
@@ -35882,7 +35925,7 @@ jobs:
         p.value = Math.max(0.5, Number(document.getElementById('eco-ed-val').value) || 1);
         p.condition = clamp(Number(document.getElementById('eco-ed-cond').value) || 90, 10, 100);
         p.pos = document.getElementById('eco-ed-pos').value.trim() || p.pos;
-        window.TaktikProCareerOS.save(); toast(`${p.name} düzenlendi!`);
+        window.TaktikProCareerOS.save(); window.TaktikProEcosystem?.render?.(); if (typeof renderOSM === 'function') renderOSM(); toast(`${p.name} düzenlendi!`);
       }
     });
     document.getElementById('eco-btn-dl-mirror')?.addEventListener('click', () => {
@@ -35969,12 +36012,20 @@ jobs:
       const origShot = MatchEngine.prototype._executeShot;
       if (typeof origShot === 'function') {
         MatchEngine.prototype._executeShot = function(...args) {
-          const mods = window.TaktikProProTactics.getModifiers();
           const teamIdx = (args[0] && args[0].team === 1) ? 1 : 0;
-          if (typeof args[2] === 'number') {
-            args[2] = Math.max(0.02, Math.min(0.85, args[2] * (teamIdx === 0 ? mods.xgMult : mods.defCounterMult)));
+          const prevXg = (this.stats && this.stats[teamIdx]) ? (this.stats[teamIdx].xg || 0) : 0;
+          const res = origShot.apply(this, args);
+          if (this._headless || !this.stats || !this.stats[teamIdx]) return res;
+          const myIdx = (typeof appState !== 'undefined' && (appState.myTeamIdx === 0 || appState.myTeamIdx === 1)) ? appState.myTeamIdx : 0;
+          const mods = window.TaktikProProTactics.getModifiers();
+          const mult = teamIdx === myIdx ? mods.xgMult : mods.defCounterMult;
+          const delta = (this.stats[teamIdx].xg || 0) - prevXg;
+          if (delta > 0) {
+            const adj = Math.max(0.02, Math.min(0.85, Math.round(delta * mult * 100) / 100));
+            this.stats[teamIdx].xg = Math.round((prevXg + adj) * 100) / 100;
+            if (this.ball && this.ball.lastShotRec) this.ball.lastShotRec.xg = adj;
           }
-          return origShot.apply(this, args);
+          return res;
         };
       }
     }
