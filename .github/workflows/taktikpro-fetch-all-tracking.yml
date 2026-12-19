@@ -1,0 +1,40 @@
+name: TaktikPro Fetch SkillCorner & Metrica Game 2
+
+on:
+  push:
+    paths:
+      - '.github/workflows/taktikpro-fetch-all-tracking.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: taktikpro-fetch-all-tracking
+  cancel-in-progress: false
+
+jobs:
+  fetch_more:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download uncompressed Metrica Game 2 & SkillCorner tracking
+        run: |
+          mkdir -p data/matches_real
+          fetch_raw() {
+            local url="$1" out="$2" tmp="$2.tmp"
+            curl -fsSL --retry 2 --max-time 240 "$url" -o "$tmp" && [ -s "$tmp" ] && mv "$tmp" "$out" && echo "OK: $out ($(wc -c < "$out") bytes)"
+          }
+          fetch_raw "https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_2/Sample_Game_2_RawEventsData.csv" "data/matches_real/metrica_game2_events.csv"
+          fetch_raw "https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_2/Sample_Game_2_RawTrackingData_Home_Team.csv" "data/matches_real/metrica_game2_home_tracking.csv"
+          fetch_raw "https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_2/Sample_Game_2_RawTrackingData_Away_Team.csv" "data/matches_real/metrica_game2_away_tracking.csv"
+          fetch_raw "https://raw.githubusercontent.com/SkillCorner/opendata/master/data/matches/1886347/1886347_match.json" "data/matches_real/sc_1886347_match.json"
+          fetch_raw "https://media.githubusercontent.com/media/SkillCorner/opendata/master/data/matches/1886347/1886347_tracking_extrapolated.jsonl" "data/matches_real/sc_1886347_tracking.jsonl"
+          fetch_raw "https://raw.githubusercontent.com/SkillCorner/opendata/master/data/matches/1899585/1899585_match.json" "data/matches_real/sc_1899585_match.json"
+          fetch_raw "https://media.githubusercontent.com/media/SkillCorner/opendata/master/data/matches/1899585/1899585_tracking_extrapolated.jsonl" "data/matches_real/sc_1899585_tracking.jsonl"
+      - name: Commit files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/matches_real/
+          git diff --cached --quiet || (git pull --rebase origin main || true; git commit -m "data: metrica game 2 ve skillcorner 10fps tracking eklendi"; git push)

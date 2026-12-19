@@ -31317,13 +31317,18 @@ let renderer = null;
     };
     const events = [];
 
+    // Pass 1: accurately resolve homeId BEFORE mapping any events
+    for (const ev of rawEvents) {
+      if (ev.team?.name && ev.team.name.toLowerCase().includes(hName.toLowerCase())) { homeId = ev.team.id; break; }
+    }
+    if (homeId === null) {
+      const sxi0 = rawEvents.find(ev => ev.type?.name === 'Starting XI');
+      if (sxi0) homeId = sxi0.team?.id ?? null;
+    }
+
     for (const ev of rawEvents) {
       const etype = ev.type?.name || '';
       const tid = ev.team?.id;
-      if (homeId === null && ev.team?.name) {
-        if (ev.team.name.toLowerCase() === hName.toLowerCase()) homeId = tid;
-      }
-      if (homeId === null && etype === 'Starting XI') homeId = tid;
       const side = (tid === homeId) ? 'home' : 'away';
       const isAway = side === 'away';
       const min = ev.minute || 0, sec = ev.second || 0, per = ev.period || 1;
@@ -31333,7 +31338,11 @@ let renderer = null;
       const x = isAway ? 105 - sx : sx;
       const y = isAway ? 68 - sy : sy;
       const pl = ev.player?.name || '';
-      const pShort = pl ? pl.split(' ').slice(-1)[0] : (side === 'home' ? hName : aName);
+      const pShort = !pl ? (side === 'home' ? hName : aName)
+        : (pl.includes('Messi') ? 'Messi'
+          : (pl.split(' ').length >= 2 && /^(di|de|del|da|dos|van|von|el|al)$/i.test(pl.split(' ').slice(-2)[0])
+            ? pl.split(' ').slice(-2).join(' ')
+            : pl.split(' ').slice(-1)[0]));
 
       if (etype === 'Starting XI') {
         const f = String(ev.tactics?.formation || '433').split('').join('-');
@@ -31364,7 +31373,7 @@ let renderer = null;
         const ey0 = el ? clamp((el[1] / 80) * 68, 0, 68) : y;
         const ex = isAway ? 105 - ex0 : ex0, ey = isAway ? 68 - ey0 : ey0;
         const isKp = !!(ev.pass?.shot_assist || ev.pass?.goal_assist);
-        if (isKp || events.length % 4 === 0) {
+        if (true) { // Keep 100% of real passes (no 75% downsampling loss)
           events.push({ idx: events.length, period: per, minute: min, second: sec, timeSec: min * 60 + sec, team: side, teamName: side === 'home' ? hName : aName, playerName: pShort, type: 'Pass', outcome: isKp ? 'KP' : out, x, y, endX: ex, endY: ey, xg: 0, isGoal: false, isKeyPass: isKp });
         }
       } else if (etype === 'Shot') {
@@ -32278,6 +32287,8 @@ let renderer = null;
             <label><input type="checkbox" id="r90-opt-passnet" /> Pas Ağı</label>
             <label><input type="checkbox" id="r90-opt-shots" checked /> Şut / xG Haritası</label>
             <label><input type="checkbox" id="r90-opt-press" /> Baskı Halkaları</label>
+          <label style="font-size:11px; color:#cbd5e1; display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="r90-opt-voronoi" checked /> Alan Kontrolü (Voronoi)</label>
+          <label style="font-size:11px; color:#cbd5e1; display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="r90-opt-vel" checked /> Hız & Blok</label>
             <span id="r90-live-action" class="ng-badge info" style="margin-left:auto;">Hazır</span>
           </div>
         </div>
@@ -33218,6 +33229,23 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
     { label: '⭐ UCL 2018/19 Final (Tottenham 0-2 Liverpool)', type: 'statsbomb', home: 'Tottenham', away: 'Liverpool',
       url: './data/matches_real/ucl2019_final_tottenham_liverpool_events.json',
       fallbackUrl: 'https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/22912.json' },
+    { label: '📍 Metrica Game 2 (Gerçek 25Hz • 22 Oyuncu & Goller)', type: 'metrica_tracking', home: 'Ev Sahibi (M2)', away: 'Deplasman (M2)',
+      homeUrl: './data/matches_real/metrica_game2_home_tracking.csv',
+      awayUrl: './data/matches_real/metrica_game2_away_tracking.csv',
+      url: './data/matches_real/metrica_game2_events.csv',
+      fallbackHomeUrl: 'https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_2/Sample_Game_2_RawTrackingData_Home_Team.csv',
+      fallbackAwayUrl: 'https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_2/Sample_Game_2_RawTrackingData_Away_Team.csv',
+      fallbackUrl: 'https://raw.githubusercontent.com/metrica-sports/sample-data/master/data/Sample_Game_2/Sample_Game_2_RawEventsData.csv' },
+    { label: '📍 SkillCorner: Auckland FC 2-0 Newcastle (10fps • Gerçek İsimler)', type: 'skillcorner', home: 'Auckland FC', away: 'Newcastle Jets',
+      matchUrl: './data/matches_real/sc_1886347_match.json',
+      url: './data/matches_real/sc_1886347_tracking.jsonl',
+      fallbackMatchUrl: 'https://raw.githubusercontent.com/SkillCorner/opendata/master/data/matches/1886347/1886347_match.json',
+      fallbackUrl: 'https://media.githubusercontent.com/media/SkillCorner/opendata/master/data/matches/1886347/1886347_tracking_extrapolated.jsonl' },
+    { label: '📍 SkillCorner: Auckland FC 2-1 Wellington (10fps • Gerçek İsimler)', type: 'skillcorner', home: 'Auckland FC', away: 'Wellington Phoenix',
+      matchUrl: './data/matches_real/sc_1899585_match.json',
+      url: './data/matches_real/sc_1899585_tracking.jsonl',
+      fallbackMatchUrl: 'https://raw.githubusercontent.com/SkillCorner/opendata/master/data/matches/1899585/1899585_match.json',
+      fallbackUrl: 'https://media.githubusercontent.com/media/SkillCorner/opendata/master/data/matches/1899585/1899585_tracking_extrapolated.jsonl' },
     { label: '🇹🇷 OpenFootball Süper Lig 2025-26 Fikstürü', type: 'openfootball', url: 'https://raw.githubusercontent.com/openfootball/football.json/master/2025-26/tr.1.json' },
     { label: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 OpenFootball Premier League 2026-27', type: 'openfootball', url: 'https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/en.1.json' },
     { label: '🇪🇸 OpenFootball La Liga 2026-27', type: 'openfootball', url: 'https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/es.1.json' }
@@ -33313,6 +33341,18 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
         window.TaktikPro90Engine.addAndOpen(match);
         appendDALog(`✅ GERÇEK 22 oyuncu tracking yüklendi: ${match.frames.length} sn kare • ${match.events.length} olay`);
         toast(`Gerçek 22 oyuncu tracking hazır (${match.frames.length} sn kare)!`);
+        document.getElementById('modal-data-agents')?.classList.add('hidden');
+      } else if (p.type === 'skillcorner') {
+        appendDALog(`⏳ SkillCorner 10fps gerçek tracking yükleniyor (${p.home} vs ${p.away})...`);
+        const [mRes, tRes] = await Promise.all([
+          fetchWithFallback(p.matchUrl, p.fallbackMatchUrl),
+          fetchWithFallback(p.url, p.fallbackUrl)
+        ]);
+        const [matchJson, trackingJsonl] = await Promise.all([mRes.json(), tRes.text()]);
+        const match = window.TaktikPro90Engine.parseSkillCorner(matchJson, trackingJsonl, { home: p.home, away: p.away, title: p.label });
+        window.TaktikPro90Engine.addAndOpen(match);
+        appendDALog(`✅ SkillCorner yüklendi: ${match.frames.length} sn kare • ${match.homeRoster.length}+${match.awayRoster.length} oyuncu`);
+        toast(`SkillCorner gerçek tracking hazır (${match.frames.length} sn kare)!`);
         document.getElementById('modal-data-agents')?.classList.add('hidden');
       } else if (p.type === 'openfootball') {
         const res = await fetchWithFallback(p.url, p.fallbackUrl);
@@ -33474,8 +33514,14 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       const hName = meta.home || 'Ev Sahibi';
       const aName = meta.away || 'Deplasman';
       const shortName = (n) => {
-        const parts = String(n || '').trim().split(/\s+/);
-        return parts.length > 1 ? parts[parts.length - 1] : (parts[0] || '');
+        const s = String(n || '').trim();
+        if (!s) return '';
+        if (s.includes('Messi')) return 'Messi';
+        const parts = s.split(/\s+/);
+        if (parts.length >= 2 && /^(di|de|del|da|dos|van|von|el|al)$/i.test(parts[parts.length - 2])) {
+          return parts.slice(-2).join(' ');
+        }
+        return parts.length > 1 ? parts[parts.length - 1] : parts[0];
       };
       // Pass 1: find true homeId and real Starting XI rosters with jersey numbers
       let homeId = null;
@@ -33601,6 +33647,84 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
         source: 'Metrica Sports Open Data', home: meta.home || 'Ev Sahibi', away: meta.away || 'Deplasman',
         hColor: '#10b981', aColor: '#f97316', durationSec: maxSec, events
       });
+    },
+    parseSkillCorner(matchJson, trackingJsonl, meta = {}) {
+      const homeTeamId = matchJson?.home_team?.id ?? null;
+      const homeName = matchJson?.home_team?.name || meta.home || 'Ev Sahibi';
+      const awayName = matchJson?.away_team?.name || meta.away || 'Deplasman';
+      const shortOf = (p) => String(p?.last_name || p?.short_name || p?.first_name || '').trim().split(/\s+/).slice(-1)[0] || '';
+      const pMap = new Map();
+      const homeRoster = [];
+      const awayRoster = [];
+      for (const pl of (matchJson?.players || [])) {
+        const isH = (pl.team_id === homeTeamId);
+        const rec = { id: pl.id, num: pl.number ?? '?', short: shortOf(pl), name: `${pl.first_name || ''} ${pl.last_name || ''}`.trim(), isHome: isH };
+        pMap.set(pl.id, rec);
+        if (isH && homeRoster.length < 11) homeRoster.push(rec);
+        else if (!isH && awayRoster.length < 11) awayRoster.push(rec);
+      }
+      const lines = String(trackingJsonl || '').split(/\r?\n/);
+      const bySec = new Map();
+      let maxSec = 0;
+      const toSec = (ts, per) => {
+        if (!ts) return 0;
+        const parts = String(ts).split(':');
+        const raw = (parseInt(parts[0],10)||0)*3600 + (parseInt(parts[1],10)||0)*60 + (parseFloat(parts[2])||0);
+        return Math.max(0, Math.floor((per === 2 ? 2700 : 0) + raw));
+      };
+      const events = [];
+      let lastPossTeam = null;
+      for (let i = 0; i < lines.length; i++) {
+        const ln = lines[i];
+        if (!ln || ln[0] !== '{') continue;
+        let obj;
+        try { obj = JSON.parse(ln); } catch (_) { continue; }
+        const per = obj.period || 1;
+        const sec = toSec(obj.timestamp, per);
+        if (bySec.has(sec)) continue; // 10 fps -> exact 1 frame/sec
+        const hArr = [], aArr = [];
+        const hRos = [], aRos = [];
+        for (const pd of (obj.player_data || [])) {
+          if (!Number.isFinite(pd.x) || !Number.isFinite(pd.y)) continue;
+          const x = r2(clamp(pd.x + 52.5, 0, 105));
+          const y = r2(clamp(pd.y + 34, 0, 68));
+          const info = pMap.get(pd.player_id);
+          if (info && info.isHome && hArr.length < 11) { hArr.push([x, y]); hRos.push(info); }
+          else if (info && !info.isHome && aArr.length < 11) { aArr.push([x, y]); aRos.push(info); }
+        }
+        const bx = Number.isFinite(obj.ball_data?.x) ? r2(clamp(obj.ball_data.x + 52.5, 0, 105)) : 52.5;
+        const by = Number.isFinite(obj.ball_data?.y) ? r2(clamp(obj.ball_data.y + 34, 0, 68)) : 34;
+        const possG = obj.possession?.group || null;
+        if (possG && possG !== lastPossTeam) {
+          lastPossTeam = possG;
+          const possP = obj.possession?.player_id ? pMap.get(obj.possession.player_id) : null;
+          events.push({ sec, side: possG === 'home team' ? 'home' : 'away', type: 'Pass', label: possP ? `${possP.short} topa sahip` : `${possG}`, x: bx, y: by, tx: bx, ty: by, xg: 0 });
+        }
+        bySec.set(sec, { h: hArr, a: aArr, bx, by, hRos, aRos });
+        if (sec > maxSec) maxSec = sec;
+      }
+      const frames = new Array(maxSec + 1);
+      const hs = matchJson?.home_team_score ?? 0;
+      const as = matchJson?.away_team_score ?? 0;
+      let lastH = [], lastA = [], lastBx = 52.5, lastBy = 34;
+      for (let s = 0; s <= maxSec; s++) {
+        const rec = bySec.get(s);
+        if (rec) {
+          if (rec.h.length) lastH = rec.h;
+          if (rec.a.length) lastA = rec.a;
+          lastBx = rec.bx; lastBy = rec.by;
+        }
+        frames[s] = { s, bx: lastBx, by: lastBy, h: lastH, a: lastA, sc: [hs, as] };
+      }
+      return {
+        id: 'sc_' + (matchJson?.id || Date.now()),
+        title: meta.title || `📍 ${homeName} ${hs}-${as} ${awayName} (SkillCorner 10fps)`,
+        source: 'SkillCorner Open Data • Gerçek 10fps Broadcast Tracking',
+        home: homeName, away: awayName,
+        homeRoster, awayRoster,
+        hColor: '#38bdf8', aColor: '#ef4444',
+        durationSec: maxSec, events, frames
+      };
     },
     parseMetricaTracking(homeCsv, awayCsv, eventsCsv, meta = {}) {
       const parseSide = (csvText) => {
@@ -33849,6 +33973,98 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       const showPass = document.getElementById('r90-opt-passnet')?.checked;
       const showShots = document.getElementById('r90-opt-shots')?.checked;
       const showPress = document.getElementById('r90-opt-press')?.checked;
+
+      const showVoronoi = document.getElementById('r90-opt-voronoi')?.checked !== false;
+      const showVel = document.getElementById('r90-opt-vel')?.checked !== false;
+
+      // 1) Pro Pitch Control / Voronoi Territory Grid (28x18 lightweight cells)
+      let homeCtrl = 0, awayCtrl = 0;
+      if (fr.h && fr.h.length && fr.a && fr.a.length) {
+        const cols = 28, rows = 18;
+        const cw = W / cols, ch = H / rows;
+        const hCol = m.hColor || '#38bdf8', aCol = m.aColor || '#ef4444';
+        for (let r = 0; r < rows; r++) {
+          const wy = (r + 0.5) * (68 / rows);
+          for (let c = 0; c < cols; c++) {
+            const wx = (c + 0.5) * (105 / cols);
+            let minH = 1e9, minA = 1e9;
+            for (let i = 0; i < fr.h.length; i++) {
+              const d = (fr.h[i][0]-wx)*(fr.h[i][0]-wx) + (fr.h[i][1]-wy)*(fr.h[i][1]-wy);
+              if (d < minH) minH = d;
+            }
+            for (let i = 0; i < fr.a.length; i++) {
+              const d = (fr.a[i][0]-wx)*(fr.a[i][0]-wx) + (fr.a[i][1]-wy)*(fr.a[i][1]-wy);
+              if (d < minA) minA = d;
+            }
+            if (minH < minA) homeCtrl++; else awayCtrl++;
+            if (showVoronoi) {
+              ctx.fillStyle = minH < minA ? hCol : aCol;
+              ctx.globalAlpha = 0.13;
+              ctx.fillRect(c * cw, r * ch, cw + 0.5, ch + 0.5);
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // 2) Team Block Compactness Box (excluding GK index 0)
+      let hLen = 0, aLen = 0;
+      const drawBlock = (arr, color) => {
+        if (!arr || arr.length < 4) return 0;
+        let minX = 105, maxX = 0, minY = 68, maxY = 0;
+        for (let i = 1; i < arr.length; i++) {
+          if (arr[i][0] < minX) minX = arr[i][0];
+          if (arr[i][0] > maxX) maxX = arr[i][0];
+          if (arr[i][1] < minY) minY = arr[i][1];
+          if (arr[i][1] > maxY) maxY = arr[i][1];
+        }
+        if (showVel) {
+          ctx.save();
+          ctx.strokeStyle = color; ctx.globalAlpha = 0.42; ctx.lineWidth = 1.6;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(minX * sx, minY * sy, (maxX - minX) * sx, (maxY - minY) * sy);
+          ctx.restore();
+        }
+        return Math.round(maxX - minX);
+      };
+      hLen = drawBlock(fr.h, m.hColor || '#38bdf8');
+      aLen = drawBlock(fr.a, m.aColor || '#ef4444');
+
+      // 3) Velocity / Sprint Vectors (from f0 -> f1)
+      if (showVel) {
+        const drawVels = (a0, a1, color) => {
+          if (!a0 || !a1 || a0.length !== a1.length) return;
+          ctx.save();
+          ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.globalAlpha = 0.8;
+          for (let i = 0; i < a0.length; i++) {
+            const dx = a1[i][0] - a0[i][0];
+            const dy = a1[i][1] - a0[i][1];
+            const spd = Math.hypot(dx, dy);
+            if (spd < 0.8 || spd > 14) continue;
+            const px = (a0[i][0] + dx * frac) * sx;
+            const py = (a0[i][1] + dy * frac) * sy;
+            const ex = px + dx * sx * 1.4;
+            const ey = py + dy * sy * 1.4;
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ex, ey); ctx.stroke();
+          }
+          ctx.restore();
+        };
+        drawVels(f0.h, f1.h, '#fde047');
+        drawVels(f0.a, f1.a, '#fb923c');
+      }
+
+      // Live Pro Tactical HUD Badge (top-right inside pitch)
+      const totalC = Math.max(1, homeCtrl + awayCtrl);
+      const hPct = Math.round((homeCtrl / totalC) * 100);
+      const hudTxt = `Alan: %${hPct} / %${100 - hPct}  •  Blok: ${hLen}m / ${aLen}m`;
+      ctx.font = 'bold 11px Inter,sans-serif';
+      const hw = ctx.measureText(hudTxt).width + 16;
+      ctx.fillStyle = 'rgba(2,6,23,0.78)';
+      ctx.fillRect(W - hw - 10, 10, hw, 20);
+      ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1;
+      ctx.strokeRect(W - hw - 10, 10, hw, 20);
+      ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(hudTxt, W - 18, 20);
 
       // Shot map overlay
       if (showShots) {
