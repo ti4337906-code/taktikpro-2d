@@ -33446,41 +33446,85 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
     parseStatsBomb(rawEvents, meta = {}) {
       const hName = meta.home || 'Ev Sahibi';
       const aName = meta.away || 'Deplasman';
+      const shortName = (n) => {
+        const parts = String(n || '').trim().split(/\s+/);
+        return parts.length > 1 ? parts[parts.length - 1] : (parts[0] || '');
+      };
+      // Pass 1: find true homeId and real Starting XI rosters with jersey numbers
       let homeId = null;
+      for (const ev of rawEvents) {
+        if (ev.team?.name && ev.team.name.toLowerCase().includes(hName.toLowerCase())) { homeId = ev.team.id; break; }
+      }
+      if (homeId === null) {
+        const sxi = rawEvents.find(ev => ev.type?.name === 'Starting XI');
+        if (sxi) homeId = sxi.team?.id ?? null;
+      }
+      const homeRoster = [];
+      const awayRoster = [];
+      const homeIdxByName = new Map();
+      const awayIdxByName = new Map();
+      for (const ev of rawEvents) {
+        if (ev.type?.name === 'Starting XI' && Array.isArray(ev.tactics?.lineup)) {
+          const isHome = ev.team?.id === homeId;
+          const target = isHome ? homeRoster : awayRoster;
+          const idxMap = isHome ? homeIdxByName : awayIdxByName;
+          if (!target.length) {
+            ev.tactics.lineup.slice(0, 11).forEach((item, idx) => {
+              const nm = item.player?.name || `#${idx + 1}`;
+              const num = item.jersey_number ?? (idx + 1);
+              target.push({ num, name: nm, short: shortName(nm), pos: item.position?.name || '' });
+              idxMap.set(nm, idx);
+            });
+          }
+        }
+      }
+      // Pass 2: events with real actor, recipient, shot xG, and pass/shot end coordinates
       const events = [];
       let maxSec = 5400;
       for (const ev of rawEvents) {
         const etype = ev.type?.name || '';
         const tid = ev.team?.id;
-        if (homeId === null && ev.team?.name && ev.team.name.toLowerCase().includes(hName.toLowerCase())) homeId = tid;
-        if (homeId === null && etype === 'Starting XI') homeId = tid;
         const side = tid === homeId ? 'home' : 'away';
         const period = ev.period || 1;
         const ts = String(ev.timestamp || '00:00:00').split(':');
         const pSec = (parseInt(ts[0],10)||0)*3600 + (parseInt(ts[1],10)||0)*60 + (parseFloat(ts[2])||0);
-        const absSec = Math.floor((period - 1) * 2700 + Math.min(pSec, period <= 2 ? 3200 : 1200));
+        const absSec = Math.floor((period - 1) * (period <= 2 ? 2700 : 900) + (period > 2 ? 3600 : 0) + Math.min(pSec, period <= 2 ? 3200 : 1200));
         if (absSec > maxSec && period <= 4) maxSec = Math.min(absSec, 7800);
         const loc = ev.location;
         const sx = loc ? clamp((loc[0] / 120) * 105, 0, 105) : 52.5;
         const sy = loc ? clamp((loc[1] / 80) * 68, 0, 68) : 34;
         const x = side === 'away' ? 105 - sx : sx;
         const y = side === 'away' ? 68 - sy : sy;
-        const eloc = ev.pass?.end_location || ev.shot?.end_location;
-        const ex = eloc ? (side === 'away' ? 105 - (eloc[0]/120)*105 : (eloc[0]/120)*105) : x;
-        const ey = eloc ? (side === 'away' ? 68 - (eloc[1]/80)*68 : (eloc[1]/80)*68) : y;
+        const eloc = ev.pass?.end_location || ev.shot?.end_location || ev.carry?.end_location;
+        const ex = eloc ? clamp(side === 'away' ? 105 - (eloc[0]/120)*105 : (eloc[0]/120)*105, 0, 105) : x;
+        const ey = eloc ? clamp(side === 'away' ? 68 - (eloc[1]/80)*68 : (eloc[1]/80)*68, 0, 68) : y;
         const pl = ev.player?.name || '';
+        const rec = ev.pass?.recipient?.name || '';
+        const idxMap = side === 'home' ? homeIdxByName : awayIdxByName;
+        const actorIdx = idxMap.has(pl) ? idxMap.get(pl) : -1;
         if (['Pass','Shot','Carry','Foul Committed','Substitution','Yellow Card','Red Card'].includes(etype)) {
-          let t = etype === 'Pass' ? 'Pass' : etype === 'Shot' ? (ev.shot?.outcome?.name === 'Goal' ? 'Goal' : 'Shot') : etype === 'Substitution' ? 'Sub' : (etype.includes('Card') ? 'Card' : 'Pass');
+          let t = etype === 'Pass' ? 'Pass' : etype === 'Shot' ? (ev.shot?.outcome?.name === 'Goal' ? 'Goal' : 'Shot') : etype === 'Substitution' ? 'Sub' : (etype.includes('Card') ? 'Card' : etype === 'Carry' ? 'Carry' : 'Foul');
           const xg = ev.shot?.statsbomb_xg ? r2(ev.shot.statsbomb_xg) : 0;
-          const lbl = t === 'Goal' ? `⚽ GOL! ${pl} (xG ${xg})` : t === 'Shot' ? `Şut: ${pl} (${ev.shot?.outcome?.name || ''}, xG ${xg})` : t === 'Sub' ? `🔄 Değişiklik: ${pl}` : t === 'Card' ? `🟨 ${etype}: ${pl}` : `${pl} ${etype}`;
-          events.push({ sec: absSec, side, type: t, label: lbl, x: r2(x), y: r2(y), tx: r2(ex), ty: r2(ey), xg });
+          const lbl = t === 'Goal'
+            ? `⚽ GOL! ${shortName(pl)} (xG ${xg})`
+            : t === 'Shot'
+              ? `Şut: ${shortName(pl)} (${ev.shot?.outcome?.name || ''}, xG ${xg})`
+              : t === 'Sub'
+                ? `🔄 Değişiklik: ${shortName(pl)}`
+                : t === 'Card'
+                  ? `🟨 ${shortName(pl)}`
+                  : t === 'Pass' && rec
+                    ? `${shortName(pl)} → ${shortName(rec)}`
+                    : `${shortName(pl)} (${t})`;
+          events.push({ sec: absSec, side, type: t, label: lbl, player: shortName(pl), recipient: shortName(rec), actorIdx, x: r2(x), y: r2(y), tx: r2(ex), ty: r2(ey), xg });
         }
       }
       events.sort((a,b) => a.sec - b.sec);
       return this._buildFramesFromEvents({
         id: 'sb_' + Date.now(), title: meta.title || `${hName} vs ${aName} (StatsBomb)`,
-        source: 'StatsBomb Open Data (Atıf: StatsBomb)', home: hName, away: aName,
-        hColor: '#38bdf8', aColor: '#ef4444', durationSec: maxSec, events
+        source: 'StatsBomb Open Data • Gerçek İlk 11 & Olay Konumları', home: hName, away: aName,
+        homeRoster, awayRoster,
+        hColor: '#38bdf8', aColor: '#1d4ed8', durationSec: maxSec, events
       });
     },
     parseMetricaEventsCSV(csv, meta = {}) {
@@ -33792,32 +33836,95 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
         ctx.strokeStyle = 'rgba(253,224,71,0.72)'; ctx.lineWidth = 2.5; ctx.stroke();
       }
 
-      // Draw Players
-      const drawTeam = (arr, color, prefix) => {
+      // Find latest active event (<= 4s ago) for pass/shot arrow & live broadcast ticker
+      let latestEv = null;
+      if (m.events && m.events.length) {
+        for (let ei = m.events.length - 1; ei >= 0; ei--) {
+          const ev = m.events[ei];
+          if (ev.sec <= sec) {
+            if (sec - ev.sec <= 6) latestEv = ev;
+            break;
+          }
+        }
+      }
+      // Draw real Pass / Shot / Carry vector arrow
+      if (latestEv && Number.isFinite(latestEv.tx) && Number.isFinite(latestEv.ty) && Math.hypot(latestEv.tx - latestEv.x, latestEv.ty - latestEv.y) > 2) {
+        const ax0 = latestEv.x * sx, ay0 = latestEv.y * sy, ax1 = latestEv.tx * sx, ay1 = latestEv.ty * sy;
+        ctx.save();
+        ctx.strokeStyle = latestEv.type === 'Goal' ? '#34d399' : (latestEv.type === 'Shot' ? '#fbbf24' : 'rgba(255,255,255,0.82)');
+        ctx.lineWidth = latestEv.type === 'Goal' ? 3.2 : 2.1;
+        ctx.setLineDash(latestEv.type === 'Carry' ? [5, 4] : []);
+        ctx.beginPath(); ctx.moveTo(ax0, ay0); ctx.lineTo(ax1, ay1); ctx.stroke();
+        const ang = Math.atan2(ay1 - ay0, ax1 - ax0);
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.beginPath();
+        ctx.moveTo(ax1, ay1);
+        ctx.lineTo(ax1 - 9 * Math.cos(ang - 0.45), ay1 - 9 * Math.sin(ang - 0.45));
+        ctx.lineTo(ax1 - 9 * Math.cos(ang + 0.45), ay1 - 9 * Math.sin(ang + 0.45));
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw Players with REAL jersey numbers, optional short names & ball-carrier gold halo
+      const drawTeam = (arr, color, roster) => {
         if (!arr) return;
+        const isLight = ['#f8fafc','#facc15','#e2e8f0','#ffffff','#fde047'].includes(String(color).toLowerCase());
+        let nearestIdx = -1, nearestDist = 10;
+        for (let i = 0; i < arr.length; i++) {
+          const d = Math.hypot(arr[i][0]-fr.bx, arr[i][1]-fr.by);
+          if (d < nearestDist) { nearestDist = d; nearestIdx = i; }
+        }
         for (let i = 0; i < arr.length; i++) {
           const px = arr[i][0]*sx, py = arr[i][1]*sy;
-          if (showPress && Math.hypot(arr[i][0]-fr.bx, arr[i][1]-fr.by) < 11) {
-            ctx.beginPath(); ctx.arc(px, py, 20, 0, Math.PI*2);
-            ctx.strokeStyle = 'rgba(245,158,11,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+          const info = roster && roster[i] ? roster[i] : null;
+          const numTxt = info ? String(info.num) : String(i + 1);
+          if (i === nearestIdx) {
+            ctx.beginPath(); ctx.arc(px, py, 14.5, 0, Math.PI*2);
+            ctx.strokeStyle = 'rgba(250,204,21,0.85)'; ctx.lineWidth = 2.2; ctx.stroke();
+          } else if (showPress && Math.hypot(arr[i][0]-fr.bx, arr[i][1]-fr.by) < 11) {
+            ctx.beginPath(); ctx.arc(px, py, 19, 0, Math.PI*2);
+            ctx.strokeStyle = 'rgba(245,158,11,0.4)'; ctx.lineWidth = 1.4; ctx.stroke();
           }
-          ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI*2);
+          ctx.beginPath(); ctx.arc(px, py, 10.5, 0, Math.PI*2);
           ctx.fillStyle = color; ctx.fill();
           ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
-          if (showNames) {
-            ctx.fillStyle = (color === '#f8fafc' || color === '#facc15' || color === '#e2e8f0') ? '#0f172a' : '#fff';
-            ctx.font = 'bold 10px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(String(i+1), px, py);
+          // Always show real shirt number inside player marker (StatsBomb/Wyscout style)
+          ctx.fillStyle = isLight ? '#0f172a' : '#fff';
+          ctx.font = 'bold 9.5px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(numTxt, px, py + 0.5);
+          // Show real player surname under marker when showNames is on OR for ball carrier
+          if (info && info.short && (showNames || i === nearestIdx)) {
+            ctx.font = 'bold 9px Inter,sans-serif';
+            const tw = ctx.measureText(info.short).width + 6;
+            ctx.fillStyle = 'rgba(2,6,23,0.78)';
+            ctx.fillRect(px - tw/2, py + 12, tw, 12);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(info.short, px, py + 18);
           }
         }
       };
-      drawTeam(fr.h, m.hColor || '#38bdf8', 'H');
-      drawTeam(fr.a, m.aColor || '#ef4444', 'A');
+      drawTeam(fr.h, m.hColor || '#38bdf8', m.homeRoster);
+      drawTeam(fr.a, m.aColor || '#ef4444', m.awayRoster);
 
       // Draw Ball
       ctx.beginPath(); ctx.arc(fr.bx*sx, fr.by*sy, 6.5, 0, Math.PI*2);
       ctx.fillStyle = '#fff'; ctx.fill();
       ctx.strokeStyle = '#020617'; ctx.lineWidth = 2; ctx.stroke();
+
+      // Live broadcast event ticker bar at bottom of pitch
+      if (latestEv) {
+        const ticker = `${fmtClock(latestEv.sec)} • ${latestEv.label}`;
+        ctx.font = 'bold 12px Inter,sans-serif';
+        const tw = Math.min(W - 24, ctx.measureText(ticker).width + 20);
+        ctx.fillStyle = 'rgba(2,6,23,0.84)';
+        ctx.fillRect((W - tw)/2, H - 30, tw, 22);
+        ctx.strokeStyle = latestEv.type === 'Goal' ? '#10b981' : 'rgba(148,163,184,0.4)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect((W - tw)/2, H - 30, tw, 22);
+        ctx.fillStyle = latestEv.type === 'Goal' ? '#6ee7b7' : '#f8fafc';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(ticker, W/2, H - 19);
+      }
 
       // Update UI counters
       document.getElementById('r90-scoreboard').textContent = `${m.home} ${fr.sc[0]} - ${fr.sc[1]} ${m.away}`;
