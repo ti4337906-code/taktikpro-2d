@@ -4358,11 +4358,11 @@
 }
 .ng-btn:hover { background: rgba(51,65,85,1); border-color: rgba(148,163,184,0.45); }
 .ng-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.ng-btn-primary { background: linear-gradient(135deg, #10b981, #059669); border-color: #34d399; color: #022c22; }
+.ng-btn-primary { background: linear-gradient(135deg, #34d399, #10b981); border-color: #34d399; color: #022c22; }
 .ng-btn-primary:hover { filter: brightness(1.08); }
 .ng-btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fbbf24; color: #1c1917; }
 .ng-btn-sky { background: linear-gradient(135deg, #0369a1, #075985); color: #fff; border-color: rgba(56,189,248,0.5); }
-.ng-btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #022c22; font-weight: 700; border-color: rgba(16,185,129,0.55); }
+.ng-btn-emerald { background: linear-gradient(135deg, #34d399, #10b981); color: #022c22; font-weight: 700; border-color: rgba(16,185,129,0.55); }
 .ng-btn-purple { background: linear-gradient(135deg, #9333ea, #7e22ce); border-color: #c084fc; color: #fff; }
 .ng-btn-danger { background: rgba(220,38,38,0.2); border-color: rgba(248,113,113,0.5); color: #fca5a5; }
 
@@ -10770,6 +10770,7 @@ if (typeof window !== 'undefined') {
         this._dc = dc;
         dc.onopen = () => this._onConnected('Sunucusuz WebRTC P2P bağlantısı kuruldu!');
         dc.onmessage = (ev) => this._handleRaw(ev.data);
+        dc.onerror = () => this._setStatus('disconnected', 'WebRTC veri kanalı hatası.');
         dc.onclose = () => {
           if (this.status !== 'disconnected') {
             this._setStatus('disconnected', 'Veri kanalı kapandı.');
@@ -10809,8 +10810,8 @@ if (typeof window !== 'undefined') {
       send(type, payload = {}) {
         if (!this.isConnected()) return false;
         if (type === 'STATE' && this.mode === 'manual' && this._dc && this._dc.bufferedAmount > 65536) return false;
-        const str = JSON.stringify({ type, payload, ts: Date.now() });
         try {
+          const str = JSON.stringify({ type, payload, ts: Date.now() });
           if (this.mode === 'peerjs' && this._peerConn && this._peerConn.open) {
             this._peerConn.send(str);
             return true;
@@ -24570,6 +24571,7 @@ let renderer = null;
           this.conn = conn;
           conn.on('open', () => { this._startPing(); this._emitStatus('connected', 'Rakip bağlandı!'); });
           conn.on('data', (d) => this._handleRaw(d));
+          conn.on('error', (err) => this._emitStatus('error', `Bağlantı hatası: ${err?.message || err}`));
           conn.on('close', () => this._emitStatus('error', 'Rakip bağlantısı koptu.'));
         });
         this.peer.on('error', (err) => this._emitStatus('error', `Bağlantı hatası: ${err.type || err.message}`));
@@ -24587,6 +24589,7 @@ let renderer = null;
           this.conn = conn;
           conn.on('open', () => { this._startPing(); this._emitStatus('connected', 'Ev sahibine bağlandı!'); });
           conn.on('data', (d) => this._handleRaw(d));
+          conn.on('error', (err) => this._emitStatus('error', `Bağlantı hatası: ${err?.message || err}`));
           conn.on('close', () => this._emitStatus('error', 'Ev sahibi bağlantıyı kapattı.'));
         });
         this.peer.on('error', (err) => this._emitStatus('error', `Oda bulunamadı: ${err.type || err.message}`));
@@ -25009,14 +25012,16 @@ let renderer = null;
           handleHsMatchEvent(payload.ev);
           updateMatchHUD();
         } else if (type === 'TACTIC_UPDATE' && engine && payload?.patch) {
-          const _allowedT = hsPvpRole === 'host' ? 1 : 0;
-          if (payload.teamIdx === _allowedT) engine.setTactics(_allowedT, payload.patch);
+          if (hsPvpRole === 'host' || hsPvpRole === 'guest') {
+            const _allowedT = hsPvpRole === 'host' ? 1 : 0;
+            if (payload.teamIdx === _allowedT) engine.setTactics(_allowedT, payload.patch);
+          }
         } else if (type === 'SHOUT' && hsPvpRole === 'host' && engine && payload?.shoutType) {
           engine.triggerShout(1, payload.shoutType);
         } else if (type === 'SWAP' && hsPvpRole === 'host' && engine) {
           engine.swapPlayerSlots(1, payload.idxA, payload.idxB);
-        } else if (type === 'POS_UPDATE' && engine && payload && payload.newPos) {
-          const tIdx = hsPvpRole === 'host' ? 1 : (Number.isInteger(payload.teamIdx) ? payload.teamIdx : 0);
+        } else if (type === 'POS_UPDATE' && engine && payload && payload.newPos && (hsPvpRole === 'host' || hsPvpRole === 'guest')) {
+          const tIdx = hsPvpRole === 'host' ? 1 : 0;
           engine.setPlayerPosition(tIdx, Number(payload.playerIdx), payload.newPos);
           renderLiveSquadPanel();
         } else if (type === 'CHAT' && payload?.text) {
@@ -31331,6 +31336,7 @@ let renderer = null;
     }
 
     for (const ev of rawEvents) {
+      if ((ev.period || 1) >= 5) continue;
       const etype = ev.type?.name || '';
       const tid = ev.team?.id;
       const side = (tid === homeId) ? 'home' : 'away';
@@ -31618,6 +31624,7 @@ let renderer = null;
       const embMap = window.STATSBOMB_EMBEDDED_MAP || new Map();
       const emb = embMap.get(String(mid));
       if (emb) {
+        const _v = document.getElementById('pad-loading'); if (_v) _v.classList.add('hidden');
         this.openMatch(emb);
         return;
       }
@@ -31630,8 +31637,10 @@ let renderer = null;
       try {
         const url = 'https://raw.githubusercontent.com/statsbomb/open-data/master/data/events/' + encodeURIComponent(mid) + '.json';
         const res = await fetch(url);
+        if (reqTok !== this._selTok) return;
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const raw = await res.json();
+        if (reqTok !== this._selTok) return;
         const scores = (catItem.score || '0-0').split('-');
         const parsed = parseRawStatsBombEvents(raw, {
           matchId: mid,
@@ -31646,9 +31655,10 @@ let renderer = null;
         });
         this.openMatch(parsed);
       } catch (err) {
+        if (reqTok !== this._selTok) return;
         alert('Canlı StatsBomb verisi alınamadı: ' + err.message);
       } finally {
-        if (veil) veil.classList.add('hidden');
+        if (veil && reqTok === this._selTok) veil.classList.add('hidden');
       }
     }
 
@@ -32066,7 +32076,7 @@ let renderer = null;
 
 
 <!-- ==================== MODAL: OSM TARZI ORTAK KARİYER MODU ==================== -->
-<div id="modal-osm-career" class="ng-backdrop hidden" role="dialog" aria-modal="true">
+<div id="modal-osm-career" class="ng-backdrop hidden" role="dialog" aria-modal="true" aria-label="OSM Ortak Kariyer">
   <div class="ng-modal">
     <div class="ng-header">
       <div>
@@ -32212,7 +32222,7 @@ let renderer = null;
 </div>
 
 <!-- ==================== MODAL: 5 AJANLI AÇIK KAYNAK VERİ TARAYICI ==================== -->
-<div id="modal-data-agents" class="ng-backdrop hidden" role="dialog" aria-modal="true">
+<div id="modal-data-agents" class="ng-backdrop hidden" role="dialog" aria-modal="true" aria-label="Açık Veri Ajanları">
   <div class="ng-modal">
     <div class="ng-header">
       <div>
@@ -32241,7 +32251,7 @@ let renderer = null;
 </div>
 
 <!-- ==================== MODAL: SANİYESİ SANİYESİNE 90 DK MAÇ OKUYUCU & OYNATICI ==================== -->
-<div id="modal-90min-reader" class="ng-backdrop hidden" role="dialog" aria-modal="true">
+<div id="modal-90min-reader" class="ng-backdrop hidden" role="dialog" aria-modal="true" aria-label="90 Dakika Maç Analizi">
   <div class="ng-modal" style="width:min(1320px, 99vw);">
     <div class="ng-header">
       <div>
@@ -32317,7 +32327,7 @@ let renderer = null;
 </div>
 
 <!-- ==================== MODAL: AI BEYİN, 20 AJAN MOTOR & ZORUNLU GITHUB PAGES YÜKLEME ==================== -->
-<div id="modal-ai-hub" class="ng-backdrop hidden" role="dialog" aria-modal="true">
+<div id="modal-ai-hub" class="ng-backdrop hidden" role="dialog" aria-modal="true" aria-label="AI Beyin ve GitHub Eğitim Merkezi">
   <div class="ng-modal">
     <div class="ng-header">
       <div>
@@ -32441,7 +32451,7 @@ let renderer = null;
 
 
 <!-- ==================== MODAL: PERİYODİK ANONİM OYUN İÇİ VERİ PAYLAŞIM KARTI ==================== -->
-<div id="modal-ai-checkpoint" class="ng-backdrop hidden" role="dialog" aria-modal="true" style="z-index:9900;">
+<div id="modal-ai-checkpoint" class="ng-backdrop hidden" role="dialog" aria-modal="true" aria-label="AI Eğitim Onayı" style="z-index:9900;">
   <div class="ng-modal" style="width:min(640px, 95vw);">
     <div class="ng-header">
       <div>
@@ -32467,7 +32477,7 @@ let renderer = null;
 
 
 <!-- ==================== MODAL: SÜREKLİ KAYIT KODU, LİNK & GEÇMİŞ MODU ==================== -->
-<div id="modal-vault" class="ng-backdrop hidden" role="dialog" aria-modal="true" style="z-index:9850;">
+<div id="modal-vault" class="ng-backdrop hidden" role="dialog" aria-modal="true" aria-label="Kariyer Kasası ve Kayıt" style="z-index:9850;">
   <div class="ng-modal" style="width:min(880px, 96vw);">
     <div class="ng-header">
       <div>
@@ -32521,7 +32531,7 @@ let renderer = null;
 
 
 <!-- ==================== MODAL: EKOSİSTEM (2 DENETÇİ 20 TUR, EDİTÖR, KOÇ AI, PİYASA AI & BOT TEKLİFLERİ) ==================== -->
-<div id="modal-ecosystem" class="ng-backdrop hidden" role="dialog" aria-modal="true" style="z-index:9870;">
+<div id="modal-ecosystem" class="ng-backdrop hidden" role="dialog" aria-modal="true" aria-label="Ekosistem ve Elit Taktikler" style="z-index:9870;">
   <div class="ng-modal" style="width:min(1300px, 98vw);">
     <div class="ng-header">
       <div>
@@ -32941,10 +32951,12 @@ for (const f of files) {
     const m = JSON.parse(fs.readFileSync(path.join(matchDir, f), 'utf8'));
     const hf = m.home?.formation || '4-2-3-1';
     const af = m.away?.formation || '4-3-3';
-    const hs = Number(m.home?.score ?? 0);
-    const as = Number(m.away?.score ?? 0);
-    const hxg = Number(m.home?.xg ?? hs);
-    const axg = Number(m.away?.xg ?? as);
+    const _hsR = Number(m.home?.score ?? 0), _asR = Number(m.away?.score ?? 0);
+    const hs = Number.isFinite(_hsR) ? _hsR : 0;
+    const as = Number.isFinite(_asR) ? _asR : 0;
+    const _hxgR = Number(m.home?.xg ?? hs), _axgR = Number(m.away?.xg ?? as);
+    const hxg = Number.isFinite(_hxgR) ? _hxgR : hs;
+    const axg = Number.isFinite(_axgR) ? _axgR : as;
 
     const hRec = ensure(formStats, hf, { m: 0, w: 0, xg: 0, ppda: 10 });
     hRec.m++; hRec.xg += hxg; if (hs > as) hRec.w++;
@@ -33059,6 +33071,7 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       }
     },
     learnFromMatch(m) {
+      if (!m || typeof m !== 'object') return;
       const hf = m.home?.formation || '4-2-3-1';
       const af = m.away?.formation || '4-3-3';
       const _hsRaw = Number(m.home?.score ?? 0), _asRaw = Number(m.away?.score ?? 0);
@@ -33623,6 +33636,7 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
         const tid = ev.team?.id;
         const side = tid === homeId ? 'home' : 'away';
         const period = ev.period || 1;
+        if (period >= 5) continue; // Penaltı seri atışları maç içi gol/şut/xG'yi kirletmez
         const ts = String(ev.timestamp || '00:00:00').split(':');
         const pSec = (parseInt(ts[0],10)||0)*3600 + (parseInt(ts[1],10)||0)*60 + (parseFloat(ts[2])||0);
         const absSec = Math.floor((period - 1) * (period <= 2 ? 2700 : 900) + (period > 2 ? 3600 : 0) + Math.min(pSec, period <= 2 ? 3200 : 1200));
@@ -33639,17 +33653,24 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
         const rec = ev.pass?.recipient?.name || '';
         const idxMap = side === 'home' ? homeIdxByName : awayIdxByName;
         const actorIdx = idxMap.has(pl) ? idxMap.get(pl) : -1;
-        if (['Pass','Shot','Carry','Foul Committed','Substitution','Yellow Card','Red Card'].includes(etype)) {
-          let t = etype === 'Pass' ? 'Pass' : etype === 'Shot' ? (ev.shot?.outcome?.name === 'Goal' ? 'Goal' : 'Shot') : etype === 'Substitution' ? 'Sub' : (etype.includes('Card') ? 'Card' : etype === 'Carry' ? 'Carry' : 'Foul');
+        if (['Pass','Shot','Carry','Foul Committed','Bad Behaviour','Substitution','Yellow Card','Red Card','Own Goal Against'].includes(etype)) {
+          const _cardName = ev.foul_committed?.card?.name || ev.bad_behaviour?.card?.name || '';
+          const _hasCard = etype.includes('Card') || Boolean(_cardName);
+          let t = etype === 'Own Goal Against' ? 'Goal' : etype === 'Pass' ? 'Pass' : etype === 'Shot' ? (ev.shot?.outcome?.name === 'Goal' ? 'Goal' : 'Shot') : etype === 'Substitution' ? 'Sub' : (_hasCard ? 'Card' : etype === 'Carry' ? 'Carry' : 'Foul');
+          const _evSide = etype === 'Own Goal Against' ? (side === 'home' ? 'away' : 'home') : side;
+          const _isOG = etype === 'Own Goal Against';
           const xg = ev.shot?.statsbomb_xg ? r2(ev.shot.statsbomb_xg) : 0;
-          const lbl = t === 'Goal'
+          const _isRed = etype === 'Red Card' || /red|second yellow/i.test(_cardName);
+          const lbl = etype === 'Own Goal Against'
+            ? `⚽ K.K. GOL! ${shortName(pl)}`
+            : t === 'Goal'
             ? `⚽ GOL! ${shortName(pl)} (xG ${xg})`
             : t === 'Shot'
               ? `Şut: ${shortName(pl)} (${ev.shot?.outcome?.name || ''}, xG ${xg})`
               : t === 'Sub'
                 ? `🔄 Değişiklik: ${shortName(pl)}`
                 : t === 'Card'
-                  ? `🟨 ${shortName(pl)}`
+                  ? `${_isRed ? '🟥' : '🟨'} ${shortName(pl)}`
                   : t === 'Pass' && rec
                     ? `${shortName(pl)} → ${shortName(rec)}`
                     : `${shortName(pl)} (${t})`;
@@ -33667,7 +33688,7 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
             }
             if (fh.length || fa.length) ff = { h: fh, a: fa };
           }
-          events.push({ sec: absSec, side, type: t, label: lbl, player: shortName(pl), recipient: shortName(rec), actorIdx, x: r2(x), y: r2(y), tx: r2(ex), ty: r2(ey), xg, ff });
+          events.push({ sec: absSec, side: _evSide, type: t, isOwnGoal: _isOG, label: lbl, player: shortName(pl), recipient: shortName(rec), actorIdx, x: r2(x), y: r2(y), tx: r2(ex), ty: r2(ey), xg, ff });
         }
       }
       events.sort((a,b) => a.sec - b.sec);
@@ -33806,9 +33827,11 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
           if (!ln) continue;
           const cols = ln.split(',');
           if (cols.length < 5) continue;
+          const per = parseInt(cols[0], 10) || 1;
           const t = parseFloat(cols[2]);
           if (!Number.isFinite(t)) continue;
-          const sec = Math.max(0, Math.floor(t));
+          const _absT = (per >= 2 && t < 2600) ? ((per - 1) * 2700 + t) : t;
+          const sec = Math.max(0, Math.floor(_absT));
           if (bySec.has(sec)) continue; // 25 Hz -> 1 Hz (exact 1 frame/sec)
           const players = [];
           for (let k = 0; k < pCols.length; k++) {
@@ -33983,6 +34006,7 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       const cv = document.getElementById('r90-canvas');
       if (!m || !cv) return;
       const ctx = cv.getContext('2d');
+      if (!ctx) return;
       const W = cv.width, H = cv.height;
       const sx = W / 105, sy = H / 68;
       if (!m.frames || !m.frames.length) return;
@@ -33995,15 +34019,16 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       const lerpP = (a, b) => (a + (b - a) * frac);
       const lerpArr = (arr0, arr1) => {
         if (!Array.isArray(arr0)) return [];
-        if (!Array.isArray(arr1) || arr1.length !== arr0.length) return arr0;
-        return arr0.map((p, i) => [lerpP(p[0], arr1[i][0]), lerpP(p[1], arr1[i][1])]);
+        if (!Array.isArray(arr1) || arr1.length !== arr0.length) return arr0.filter(Array.isArray);
+        return arr0.map((p, i) => (Array.isArray(p) && Array.isArray(arr1[i])) ? [lerpP(p[0], arr1[i][0]), lerpP(p[1], arr1[i][1])] : (Array.isArray(p) ? p : [52.5, 34]));
       };
-      // Smooth 60 FPS interpolated frame between sec and sec+1 (skip large ball jumps > 28m on kickoffs/resets)
-      const ballJump = Math.hypot((f1.bx ?? f0.bx) - f0.bx, (f1.by ?? f0.by) - f0.by);
+      const b0x = Number.isFinite(f0.bx) ? f0.bx : 52.5, b0y = Number.isFinite(f0.by) ? f0.by : 34;
+      const b1x = Number.isFinite(f1.bx) ? f1.bx : b0x, b1y = Number.isFinite(f1.by) ? f1.by : b0y;
+      const ballJump = Math.hypot(b1x - b0x, b1y - b0y);
       const fr = {
         s: fSec,
-        bx: ballJump < 28 ? lerpP(f0.bx, f1.bx) : f0.bx,
-        by: ballJump < 28 ? lerpP(f0.by, f1.by) : f0.by,
+        bx: ballJump < 28 ? lerpP(b0x, b1x) : b0x,
+        by: ballJump < 28 ? lerpP(b0y, b1y) : b0y,
         sc: f0.sc,
         h: lerpArr(f0.h, f1.h),
         a: lerpArr(f0.a, f1.a)
@@ -34305,7 +34330,7 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
               const dxT = zoneXT(105 - ex, 68 - ey) - zoneXT(105 - e.x, 68 - e.y);
               if (dxT > 0) aXT += dxT;
             }
-          } else if (e.type === 'Shot' || e.type === 'Goal') {
+          } else if (e.type === 'Shot' || (e.type === 'Goal' && !e.isOwnGoal)) {
             const xg = e.xg || 0;
             if (e.side === 'home') {
               hS++; hXG += xg;
@@ -34510,7 +34535,7 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       const pool = [];
       for (const c of Object.values(this.state.clubs)) {
         if (c.id === this.state.activeManagerClub) continue;
-        c.players.slice(0, 4).forEach(p => pool.push({ ...p, fromClubId: c.id, fromClubName: c.name, askPrice: Math.max(2, Math.round(p.value * (0.95 + Math.random()*0.25))) }));
+        c.players.slice(0, 4).forEach(p => pool.push({ ...p, fromClubId: c.id, fromClubName: c.name, askPrice: Math.max(2, Math.round(p.value * (1.02 + Math.random()*0.23))) }));
       }
       this.state.market = pool.sort((a,b) => b.rating - a.rating);
     },
@@ -34549,8 +34574,8 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       hc.table.gf += hs; hc.table.ga += as;
       ac.table.gf += as; ac.table.ga += hs;
       if (hs > as) { hc.table.w++; hc.table.pts += 3; hc.table.form.push('W'); ac.table.l++; ac.table.form.push('L'); hc.budget = r2(hc.budget + 1.2 + hc.stadiumLvl * 0.4); }
-      else if (as > hs) { ac.table.w++; ac.table.pts += 3; ac.table.form.push('W'); hc.table.l++; hc.table.form.push('L'); }
-      else { hc.table.d++; ac.table.d++; hc.table.pts++; ac.table.pts++; hc.table.form.push('D'); ac.table.form.push('D'); hc.budget = r2(hc.budget + 0.5); }
+      else if (as > hs) { ac.table.w++; ac.table.pts += 3; ac.table.form.push('W'); hc.table.l++; hc.table.form.push('L'); ac.budget = r2(ac.budget + 1.0 + ac.stadiumLvl * 0.25); }
+      else { hc.table.d++; ac.table.d++; hc.table.pts++; ac.table.pts++; hc.table.form.push('D'); ac.table.form.push('D'); hc.budget = r2(hc.budget + 0.5); ac.budget = r2(ac.budget + 0.3); }
       hc.table.form = hc.table.form.slice(-5); ac.table.form = ac.table.form.slice(-5);
 
       // Update scorers
@@ -34617,8 +34642,8 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
       const hc = s.clubs[myMatch.home], ac = s.clubs[myMatch.away];
       const findRealClub = (c) => (typeof CLUBS !== 'undefined' ? CLUBS : []).find(x => x.id === c.id || x.name.toLowerCase() === c.name.toLowerCase());
       const _hBase = findRealClub(hc); const _aBase = findRealClub(ac);
-      const homeObj = _hBase ? Object.assign({}, _hBase) : { id: hc.id, name: hc.name, short: hc.name.slice(0,3).toUpperCase(), primary: '#2563eb', secondary: '#f8fafc', players: (typeof CLUBS !== 'undefined' && CLUBS[0]) ? CLUBS[0].players : [] };
-      const awayObj = _aBase ? Object.assign({}, _aBase) : { id: ac.id, name: ac.name, short: ac.name.slice(0,3).toUpperCase(), primary: '#dc2626', secondary: '#fef08a', players: (typeof CLUBS !== 'undefined' && CLUBS[1]) ? CLUBS[1].players : [] };
+      const homeObj = _hBase ? Object.assign({}, _hBase, { players: (_hBase.players || []).map(p => Object.assign({}, p)) }) : { id: hc.id, name: hc.name, short: hc.name.slice(0,3).toUpperCase(), primary: '#2563eb', secondary: '#f8fafc', players: (typeof CLUBS !== 'undefined' && CLUBS[0] && Array.isArray(CLUBS[0].players)) ? CLUBS[0].players.map(p => Object.assign({}, p)) : [] };
+      const awayObj = _aBase ? Object.assign({}, _aBase, { players: (_aBase.players || []).map(p => Object.assign({}, p)) }) : { id: ac.id, name: ac.name, short: ac.name.slice(0,3).toUpperCase(), primary: '#dc2626', secondary: '#fef08a', players: (typeof CLUBS !== 'undefined' && CLUBS[1] && Array.isArray(CLUBS[1].players)) ? CLUBS[1].players.map(p => Object.assign({}, p)) : [] };
       this._pendingMatch = myMatch;
       document.getElementById('modal-osm-career')?.classList.add('hidden');
       if (hc.tactics) homeObj.liveTactics = Object.assign({}, homeObj.liveTactics || {}, hc.tactics);
@@ -34643,9 +34668,12 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
         });
         this.peer.on('connection', (conn) => {
           this.conn = conn;
-          conn.on('open', () => { conn.send({ type: 'OSM_SYNC', state: this.state }); toast('Arkadaşın ortak kariyere bağlandı!'); });
+          conn.on('open', () => { try { conn.send({ type: 'OSM_SYNC', state: this.state }); } catch (_) {} toast('Arkadaşın ortak kariyere bağlandı!'); });
           conn.on('data', (d) => { if (d?.type === 'OSM_SYNC' && d.state) { this.state = d.state; this.save(); renderOSM(); toast('Lig durumu güncellendi!'); } });
+          conn.on('error', (err) => { const st = document.getElementById('osm-p2p-status'); if (st) { st.textContent = 'Hata'; st.className = 'ng-badge err'; } toast('P2P bağlantı hatası: ' + (err?.message || err), 'warn'); });
+          conn.on('close', () => { const st = document.getElementById('osm-p2p-status'); if (st) { st.textContent = 'Koptu'; st.className = 'ng-badge warn'; } });
         });
+        this.peer.on('error', (err) => { const st = document.getElementById('osm-p2p-status'); if (st) { st.textContent = 'Hata'; st.className = 'ng-badge err'; } toast('PeerJS hatası: ' + (err?.type || err?.message), 'warn'); });
       } catch (e) { toast('P2P hatası: ' + e.message, 'error'); }
     },
     joinPeerRoom(code) {
@@ -34655,12 +34683,15 @@ console.log('Trained ai_brain_model.json on', totalMatches, 'matches.');
         this.peer = new Peer();
         this.peer.on('open', () => {
           this.conn = this.peer.connect(code.trim());
+          this.conn.on('error', (err) => { const st = document.getElementById('osm-p2p-status'); if (st) { st.textContent = 'Hata'; st.className = 'ng-badge err'; } toast('P2P bağlantı hatası: ' + (err?.message || err), 'warn'); });
+          this.conn.on('close', () => { const st = document.getElementById('osm-p2p-status'); if (st) { st.textContent = 'Koptu'; st.className = 'ng-badge warn'; } });
           this.conn.on('open', () => {
             const st = document.getElementById('osm-p2p-status'); if (st) { st.textContent = 'Bağlandı'; st.className = 'ng-badge ok'; }
             toast('Ortak kariyer odasına bağlanıldı!');
           });
           this.conn.on('data', (d) => { if (d?.type === 'OSM_SYNC' && d.state) { this.state = d.state; this.save(); renderOSM(); toast('Lig verisi eşitlendi!'); } });
         });
+        this.peer.on('error', (err) => { const st = document.getElementById('osm-p2p-status'); if (st) { st.textContent = 'Bulunamadı'; st.className = 'ng-badge err'; } toast('Oda hatası: ' + (err?.type || err?.message), 'warn'); });
       } catch (e) { toast('Bağlantı hatası: ' + e.message, 'error'); }
     }
   };
@@ -35464,12 +35495,14 @@ jobs:
       const badge = document.getElementById('eco-gh-sync-badge');
       if (badge) { badge.textContent = 'Çekiliyor...'; badge.className = 'ng-badge warn'; }
       const results = [];
+      let eaOk = false, brainOk = false;
       // A) EA FC 26 players.json.gz (1.40 MB, CORS: *, DecompressionStream)
       try {
         if (typeof DecompressionStream === 'function') {
           const _ac = new AbortController(); const _to = setTimeout(() => _ac.abort(), 12000);
-          const r = await fetch('https://raw.githubusercontent.com/ismailoksuz/EAFC26-DataHub/main/data/players.json.gz', { signal: _ac.signal });
-          clearTimeout(_to);
+          let r;
+          try { r = await fetch('https://raw.githubusercontent.com/ismailoksuz/EAFC26-DataHub/main/data/players.json.gz', { signal: _ac.signal }); }
+          finally { clearTimeout(_to); }
           if (r.ok && r.body) {
             const ds = new DecompressionStream('gzip');
             const txt = await new Response(r.body.pipeThrough(ds)).text();
@@ -35478,10 +35511,11 @@ jobs:
             if (tr.length && window.TaktikProCareerOS?.state?.market) {
               const _mk = window.TaktikProCareerOS.state.market;
               const _seen = new Set(_mk.map(x => x.id));
+              let _added = 0;
               tr.forEach((p, idx) => {
                 const _pid = 'eafc_' + (p.player_id || idx);
                 if (_seen.has(_pid)) return;
-                _seen.add(_pid);
+                _seen.add(_pid); _added++;
                 _mk.unshift({
                   id: _pid, name: p.short_name || p.long_name || 'Oyuncu',
                   fromClubId: 'external', fromClubName: p.club_name || 'Süper Lig',
@@ -35491,7 +35525,7 @@ jobs:
                   condition: 95, sharpness: 88, injuredWeeks: 0
                 });
               });
-              results.push(`EAFC26: ${tr.length} Süper Lig oyuncusu eklendi`);
+              eaOk = true; results.push(`EAFC26: ${_added} yeni Süper Lig oyuncusu eklendi`);
             }
           }
         }
@@ -35507,10 +35541,13 @@ jobs:
       if (logoCnt) results.push(`${logoCnt} kulüp logosu bağlandı`);
 
       // C) Uzak AI Beyni (GitHub Pages ./ai_brain_model.json)
-      if (await window.TaktikProAIBrain?.fetchRemoteBrain()) results.push('AI Beyin güncellendi');
+      if (await window.TaktikProAIBrain?.fetchRemoteBrain()) { brainOk = true; results.push('AI Beyin güncellendi'); }
 
       window.TaktikProCareerOS?.save();
-      if (badge) { badge.textContent = '✓ Senkronize'; badge.className = 'ng-badge ok'; }
+      if (badge) {
+        if (eaOk || brainOk) { badge.textContent = '✓ Senkronize'; badge.className = 'ng-badge ok'; }
+        else { badge.textContent = '⚠ Kısmi / Offline'; badge.className = 'ng-badge warn'; }
+      }
       toast('GitHub otomatik veri çekimi: ' + (results.join(' • ') || 'Tamamlandı'));
       this.render();
     },
@@ -35755,11 +35792,13 @@ jobs:
         }
       }
       const ep = document.getElementById('eco-ed-player');
-      if (ep && my) {
-        const curP = ep.value || my.players[0]?.id;
-        ep.innerHTML = my.players.map(p => `<option value="${p.id}">${esc(p.name)} (${p.pos}, ${p.rating})</option>`).join('');
-        ep.value = curP;
-        const pp = my.players.find(x => x.id === curP) || my.players[0];
+      const edClub = os.clubs[document.getElementById('eco-ed-club')?.value || my?.id] || my;
+      if (ep && edClub) {
+        const prevP = ep.value;
+        const validP = edClub.players.some(x => x.id === prevP) ? prevP : edClub.players[0]?.id;
+        ep.innerHTML = edClub.players.map(p => `<option value="${p.id}">${esc(p.name)} (${p.pos}, ${p.rating})</option>`).join('');
+        if (validP) ep.value = validP;
+        const pp = edClub.players.find(x => x.id === validP) || edClub.players[0];
         if (pp) {
           document.getElementById('eco-ed-rat').value = pp.rating;
           document.getElementById('eco-ed-age').value = pp.age;
@@ -35879,7 +35918,7 @@ jobs:
       const my = window.TaktikProCareerOS?.state?.clubs[window.TaktikProCareerOS.state.activeManagerClub];
       if (my) {
         const prevCond = Math.round(my.players.slice(0,11).reduce((a,p)=>a+p.condition,0)/11);
-        my.tactics = Object.assign({}, my.tactics || {}, { formation: rec.formation, pressing: 2, tempo: 2, mentality: 1 });
+        const _mt = my.tactics || {}; my.tactics = Object.assign({}, _mt, { formation: rec.formation, pressing: _mt.pressing ?? 2, tempo: _mt.tempo ?? 2, mentality: _mt.mentality ?? 1 });
         if (rec.needCamp && my.budget >= 1.5) {
           my.budget = r2(my.budget - 1.5);
           my.players.forEach(p => p.condition = clamp(p.condition + 12, 0, 100));
@@ -35894,7 +35933,23 @@ jobs:
     document.getElementById('eco-ed-club')?.addEventListener('change', () => {
       const cid = document.getElementById('eco-ed-club').value;
       const c = window.TaktikProCareerOS?.state?.clubs[cid];
-      if (c) { document.getElementById('eco-ed-budget').value = c.budget; document.getElementById('eco-ed-stad').value = c.stadiumLvl; }
+      if (c) {
+        document.getElementById('eco-ed-budget').value = c.budget;
+        document.getElementById('eco-ed-stad').value = c.stadiumLvl;
+        const ep = document.getElementById('eco-ed-player');
+        if (ep) {
+          ep.innerHTML = c.players.map(p => `<option value="${p.id}">${esc(p.name)} (${p.pos}, ${p.rating})</option>`).join('');
+          const pp = c.players[0];
+          if (pp) {
+            ep.value = pp.id;
+            document.getElementById('eco-ed-rat').value = pp.rating;
+            document.getElementById('eco-ed-age').value = pp.age;
+            document.getElementById('eco-ed-val').value = pp.value;
+            document.getElementById('eco-ed-cond').value = pp.condition;
+            document.getElementById('eco-ed-pos').value = pp.pos;
+          }
+        }
+      }
     });
     document.getElementById('eco-btn-ed-save-club')?.addEventListener('click', () => {
       const cid = document.getElementById('eco-ed-club').value;
@@ -35906,7 +35961,8 @@ jobs:
       }
     });
     document.getElementById('eco-ed-player')?.addEventListener('change', () => {
-      const my = window.TaktikProCareerOS?.state?.clubs[window.TaktikProCareerOS.state.activeManagerClub];
+      const _cid = document.getElementById('eco-ed-club')?.value || window.TaktikProCareerOS.state.activeManagerClub;
+      const my = window.TaktikProCareerOS?.state?.clubs[_cid];
       const p = my?.players.find(x => x.id === document.getElementById('eco-ed-player').value);
       if (p) {
         document.getElementById('eco-ed-rat').value = p.rating;
@@ -35917,7 +35973,8 @@ jobs:
       }
     });
     document.getElementById('eco-btn-ed-save-player')?.addEventListener('click', () => {
-      const my = window.TaktikProCareerOS?.state?.clubs[window.TaktikProCareerOS.state.activeManagerClub];
+      const _cid = document.getElementById('eco-ed-club')?.value || window.TaktikProCareerOS.state.activeManagerClub;
+      const my = window.TaktikProCareerOS?.state?.clubs[_cid];
       const p = my?.players.find(x => x.id === document.getElementById('eco-ed-player').value);
       if (p) {
         p.rating = clamp(Number(document.getElementById('eco-ed-rat').value) || 75, 40, 99);
@@ -35975,7 +36032,7 @@ jobs:
       if (s.coverShadow === 'strict') passErrMult *= 1.12;
       else if (s.coverShadow === 'mid') passErrMult *= 1.05;
       if (s.setPiece !== 'balanced') xgMult *= 1.04;
-      if (s.tempoMode === 'patient') passErrMult *= 0.94;
+      if (s.tempoMode === 'patient') { defCounterMult *= 0.95; xgMult *= 1.02; }
       else if (s.tempoMode === 'vertical') xgMult *= 1.06;
       if (s.halfSpace !== 'off') xgMult *= 1.04;
       if (s.compact === '30') defCounterMult *= 0.91;
@@ -36015,7 +36072,7 @@ jobs:
           const teamIdx = (args[0] && args[0].team === 1) ? 1 : 0;
           const prevXg = (this.stats && this.stats[teamIdx]) ? (this.stats[teamIdx].xg || 0) : 0;
           const res = origShot.apply(this, args);
-          if (this._headless || !this.stats || !this.stats[teamIdx]) return res;
+          if (this._headless || this._isPvpMatch || !this.stats || !this.stats[teamIdx]) return res;
           const myIdx = (typeof appState !== 'undefined' && (appState.myTeamIdx === 0 || appState.myTeamIdx === 1)) ? appState.myTeamIdx : 0;
           const mods = window.TaktikProProTactics.getModifiers();
           const mult = teamIdx === myIdx ? mods.xgMult : mods.defCounterMult;
@@ -36024,6 +36081,39 @@ jobs:
             const adj = Math.max(0.02, Math.min(0.85, Math.round(delta * mult * 100) / 100));
             this.stats[teamIdx].xg = Math.round((prevXg + adj) * 100) / 100;
             if (this.ball && this.ball.lastShotRec) this.ball.lastShotRec.xg = adj;
+            if (this.xgTimeline && this.xgTimeline.length) {
+              const _tl = this.xgTimeline[this.xgTimeline.length - 1];
+              _tl.h = this.stats[0].xg; _tl.a = this.stats[1].xg;
+            }
+            if (window.MatchTelemetry && typeof window.MatchTelemetry._ensureSession === 'function') {
+              const _ses = window.MatchTelemetry._ensureSession(this, '11v11');
+              if (_ses && Array.isArray(_ses.events)) {
+                for (let _ei = _ses.events.length - 1; _ei >= 0; _ei--) {
+                  if (_ses.events[_ei] && _ses.events[_ei].t === 'shot') { _ses.events[_ei].xg = adj; break; }
+                }
+              }
+            }
+          }
+          return res;
+        };
+      }
+      const origPass = MatchEngine.prototype._executePass;
+      if (typeof origPass === 'function') {
+        MatchEngine.prototype._executePass = function(...args) {
+          const res = origPass.apply(this, args);
+          if (this._headless || this._isPvpMatch || !this.ball) return res;
+          const passer = args[0];
+          const myIdx = (typeof appState !== 'undefined' && (appState.myTeamIdx === 0 || appState.myTeamIdx === 1)) ? appState.myTeamIdx : 0;
+          if (passer && passer.team !== myIdx) {
+            const mods = window.TaktikProProTactics.getModifiers();
+            if (mods.passErrMult > 1.01) {
+              const _rv = typeof this.rng === 'function' ? this.rng() : Math.random();
+              const jitter = (_rv - 0.5) * 0.14 * (mods.passErrMult - 1.0);
+              const cos = Math.cos(jitter), sin = Math.sin(jitter);
+              const vx = this.ball.vx, vy = this.ball.vy;
+              this.ball.vx = vx * cos - vy * sin;
+              this.ball.vy = vx * sin + vy * cos;
+            }
           }
           return res;
         };
