@@ -1,118 +1,48 @@
 {
   "schema": "taktikpro_meta_report_v1",
-  "generatedAt": "2026-12-22T07:22:31.313Z",
+  "generatedAt": "2026-12-23T06:56:47.102Z",
   "totalMatches": 150,
-  "elapsedSec": 58.4,
+  "elapsedSec": 82.96,
   "standings": [
-    {
-      "id": "tikitaka",
-      "name": "Tiki-Taka (Kısa Pas)",
-      "played": 50,
-      "wins": 15,
-      "draws": 31,
-      "losses": 4,
-      "gf": 16,
-      "ga": 4,
-      "gd": 12,
-      "xgFor": 16.93,
-      "xgAgainst": 3.74,
-      "points": 76,
-      "winRatePct": 61,
-      "bestCounterTo": [
-        "Gegenpress (Yüksek Pres)",
-        "Derin Kontra (Otobüs)",
-        "Kanat Yükleme (Geniş)",
-        "Dengeli Orta Blok"
-      ],
-      "beatenBy": [
-        "Tam Saha Hücum (Ultra)"
-      ]
-    },
-    {
-      "id": "balanced",
-      "name": "Dengeli Orta Blok",
-      "played": 50,
-      "wins": 10,
-      "draws": 33,
-      "losses": 7,
-      "gf": 11,
-      "ga": 10,
-      "gd": 1,
-      "xgFor": 6.78,
-      "xgAgainst": 10.35,
-      "points": 63,
-      "winRatePct": 53,
-      "bestCounterTo": [
-        "Derin Kontra (Otobüs)",
-        "Kanat Yükleme (Geniş)"
-      ],
-      "beatenBy": [
-        "Tiki-Taka (Kısa Pas)"
-      ]
-    },
     {
       "id": "counter_bus",
       "name": "Derin Kontra (Otobüs)",
       "played": 50,
-      "wins": 9,
-      "draws": 31,
-      "losses": 10,
-      "gf": 11,
-      "ga": 13,
-      "gd": -2,
-      "xgFor": 9.39,
-      "xgAgainst": 11.77,
-      "points": 58,
-      "winRatePct": 49,
+      "wins": 10,
+      "draws": 39,
+      "losses": 1,
+      "gf": 14,
+      "ga": 5,
+      "gd": 9,
+      "xgFor": 9.53,
+      "xgAgainst": 10.11,
+      "points": 69,
+      "winRatePct": 59,
       "bestCounterTo": [
         "Gegenpress (Yüksek Pres)",
+        "Tiki-Taka (Kısa Pas)",
         "Tam Saha Hücum (Ultra)"
       ],
-      "beatenBy": [
-        "Tiki-Taka (Kısa Pas)",
+      "beatenBy": []
+    },
+    {
+      "id": "tikitaka",
+      "name": "Tiki-Taka (Kısa Pas)",
+      "played": 50,
+      "wins": 9,
+      "draws": 35,
+      "losses": 6,
+      "gf": 14,
+      "ga": 9,
+      "gd": 5,
+      "xgFor": 19.77,
+      "xgAgainst": 5.02,
+      "points": 62,
+      "winRatePct": 53,
+      "bestCounterTo": [
         "Kanat Yükleme (Geniş)",
-        "Dengeli Orta Blok"
-      ]
-    },
-    {
-      "id": "wing_play",
-      "name": "Kanat Yükleme (Geniş)",
-      "played": 50,
-      "wins": 7,
-      "draws": 35,
-      "losses": 8,
-      "gf": 13,
-      "ga": 11,
-      "gd": 2,
-      "xgFor": 5.77,
-      "xgAgainst": 7.39,
-      "points": 56,
-      "winRatePct": 49,
-      "bestCounterTo": [
-        "Gegenpress (Yüksek Pres)",
-        "Derin Kontra (Otobüs)"
-      ],
-      "beatenBy": [
-        "Tiki-Taka (Kısa Pas)",
-        "Dengeli Orta Blok"
-      ]
-    },
-    {
-      "id": "all_out",
-      "name": "Tam Saha Hücum (Ultra)",
-      "played": 50,
-      "wins": 6,
-      "draws": 35,
-      "losses": 9,
-      "gf": 10,
-      "ga": 13,
-      "gd": -3,
-      "xgFor": 7.3,
-      "xgAgainst": 9.94,
-      "points": 53,
-      "winRatePct": 47,
-      "bestCounterTo": [
-        "Tiki-Taka (Kısa Pas)"
+        "Dengeli Orta Blok",
+        "Tam Saha Hücum (Ultra)"
       ],
       "beatenBy": [
         "Gegenpress (Yüksek Pres)",
@@ -123,20 +53,87 @@
       "id": "gegenpress",
       "name": "Gegenpress (Yüksek Pres)",
       "played": 50,
-      "wins": 4,
-      "draws": 33,
-      "losses": 13,
-      "gf": 6,
-      "ga": 16,
-      "gd": -10,
-      "xgFor": 5.09,
-      "xgAgainst": 8.07,
-      "points": 45,
-      "winRatePct": 41,
+      "wins": 10,
+      "draws": 30,
+      "losses": 10,
+      "gf": 13,
+      "ga": 14,
+      "gd": -1,
+      "xgFor": 9.05,
+      "xgAgainst": 8.2,
+      "points": 60,
+      "winRatePct": 50,
+      "bestCounterTo": [
+        "Tiki-Taka (Kısa Pas)",
+        "Tam Saha Hücum (Ultra)"
+      ],
+      "beatenBy": [
+        "Derin Kontra (Otobüs)",
+        "Dengeli Orta Blok"
+      ]
+    },
+    {
+      "id": "wing_play",
+      "name": "Kanat Yükleme (Geniş)",
+      "played": 50,
+      "wins": 3,
+      "draws": 42,
+      "losses": 5,
+      "gf": 3,
+      "ga": 5,
+      "gd": -2,
+      "xgFor": 6.18,
+      "xgAgainst": 9.68,
+      "points": 51,
+      "winRatePct": 48,
       "bestCounterTo": [
         "Tam Saha Hücum (Ultra)"
       ],
       "beatenBy": [
+        "Tiki-Taka (Kısa Pas)"
+      ]
+    },
+    {
+      "id": "balanced",
+      "name": "Dengeli Orta Blok",
+      "played": 50,
+      "wins": 2,
+      "draws": 44,
+      "losses": 4,
+      "gf": 5,
+      "ga": 8,
+      "gd": -3,
+      "xgFor": 3.56,
+      "xgAgainst": 11.28,
+      "points": 50,
+      "winRatePct": 48,
+      "bestCounterTo": [
+        "Gegenpress (Yüksek Pres)"
+      ],
+      "beatenBy": [
+        "Tiki-Taka (Kısa Pas)",
+        "Tam Saha Hücum (Ultra)"
+      ]
+    },
+    {
+      "id": "all_out",
+      "name": "Tam Saha Hücum (Ultra)",
+      "played": 50,
+      "wins": 3,
+      "draws": 36,
+      "losses": 11,
+      "gf": 4,
+      "ga": 12,
+      "gd": -8,
+      "xgFor": 5.16,
+      "xgAgainst": 8.96,
+      "points": 45,
+      "winRatePct": 42,
+      "bestCounterTo": [
+        "Dengeli Orta Blok"
+      ],
+      "beatenBy": [
+        "Gegenpress (Yüksek Pres)",
         "Tiki-Taka (Kısa Pas)",
         "Derin Kontra (Otobüs)",
         "Kanat Yükleme (Geniş)"
@@ -147,10 +144,10 @@
     "gegenpress_vs_tikitaka": {
       "a": "gegenpress",
       "b": "tikitaka",
-      "aWins": 0,
-      "draws": 7,
-      "bWins": 3,
-      "aGoals": 0,
+      "aWins": 3,
+      "draws": 6,
+      "bWins": 1,
+      "aGoals": 4,
       "bGoals": 3
     },
     "gegenpress_vs_counter_bus": {
@@ -159,125 +156,125 @@
       "aWins": 1,
       "draws": 4,
       "bWins": 5,
-      "aGoals": 2,
-      "bGoals": 6
+      "aGoals": 3,
+      "bGoals": 7
     },
     "gegenpress_vs_wing_play": {
       "a": "gegenpress",
       "b": "wing_play",
-      "aWins": 0,
-      "draws": 7,
-      "bWins": 3,
-      "aGoals": 0,
-      "bGoals": 4
+      "aWins": 2,
+      "draws": 6,
+      "bWins": 2,
+      "aGoals": 2,
+      "bGoals": 2
     },
     "gegenpress_vs_balanced": {
       "a": "gegenpress",
       "b": "balanced",
-      "aWins": 1,
-      "draws": 8,
+      "aWins": 0,
+      "draws": 9,
       "bWins": 1,
-      "aGoals": 2,
+      "aGoals": 0,
       "bGoals": 1
     },
     "gegenpress_vs_all_out": {
       "a": "gegenpress",
       "b": "all_out",
-      "aWins": 2,
-      "draws": 7,
+      "aWins": 4,
+      "draws": 5,
       "bWins": 1,
-      "aGoals": 2,
-      "bGoals": 2
+      "aGoals": 4,
+      "bGoals": 1
     },
     "tikitaka_vs_counter_bus": {
       "a": "tikitaka",
       "b": "counter_bus",
-      "aWins": 3,
-      "draws": 6,
+      "aWins": 0,
+      "draws": 9,
       "bWins": 1,
-      "aGoals": 3,
-      "bGoals": 1
+      "aGoals": 1,
+      "bGoals": 2
     },
     "tikitaka_vs_wing_play": {
       "a": "tikitaka",
       "b": "wing_play",
       "aWins": 3,
-      "draws": 6,
-      "bWins": 1,
-      "aGoals": 4,
-      "bGoals": 1
+      "draws": 7,
+      "bWins": 0,
+      "aGoals": 3,
+      "bGoals": 0
     },
     "tikitaka_vs_balanced": {
       "a": "tikitaka",
       "b": "balanced",
-      "aWins": 5,
-      "draws": 5,
-      "bWins": 0,
+      "aWins": 3,
+      "draws": 6,
+      "bWins": 1,
       "aGoals": 5,
-      "bGoals": 0
+      "bGoals": 2
     },
     "tikitaka_vs_all_out": {
       "a": "tikitaka",
       "b": "all_out",
-      "aWins": 1,
+      "aWins": 2,
       "draws": 7,
-      "bWins": 2,
-      "aGoals": 1,
-      "bGoals": 2
+      "bWins": 1,
+      "aGoals": 2,
+      "bGoals": 1
     },
     "counter_bus_vs_wing_play": {
       "a": "counter_bus",
       "b": "wing_play",
       "aWins": 0,
-      "draws": 9,
-      "bWins": 1,
-      "aGoals": 1,
-      "bGoals": 3
+      "draws": 10,
+      "bWins": 0,
+      "aGoals": 0,
+      "bGoals": 0
     },
     "counter_bus_vs_balanced": {
       "a": "counter_bus",
       "b": "balanced",
       "aWins": 0,
-      "draws": 5,
-      "bWins": 5,
-      "aGoals": 0,
-      "bGoals": 5
+      "draws": 10,
+      "bWins": 0,
+      "aGoals": 1,
+      "bGoals": 1
     },
     "counter_bus_vs_all_out": {
       "a": "counter_bus",
       "b": "all_out",
-      "aWins": 3,
-      "draws": 7,
+      "aWins": 4,
+      "draws": 6,
       "bWins": 0,
-      "aGoals": 3,
+      "aGoals": 4,
       "bGoals": 0
     },
     "wing_play_vs_balanced": {
       "a": "wing_play",
       "b": "balanced",
       "aWins": 0,
-      "draws": 7,
-      "bWins": 3,
+      "draws": 10,
+      "bWins": 0,
       "aGoals": 0,
-      "bGoals": 3
+      "bGoals": 0
     },
     "wing_play_vs_all_out": {
       "a": "wing_play",
       "b": "all_out",
-      "aWins": 2,
-      "draws": 6,
-      "bWins": 2,
-      "aGoals": 5,
-      "bGoals": 3
+      "aWins": 1,
+      "draws": 9,
+      "bWins": 0,
+      "aGoals": 1,
+      "bGoals": 0
     },
     "balanced_vs_all_out": {
       "a": "balanced",
       "b": "all_out",
-      "aWins": 1,
-      "draws": 8,
+      "aWins": 0,
+      "draws": 9,
       "bWins": 1,
-      "aGoals": 2,
-      "bGoals": 3
+      "aGoals": 1,
+      "bGoals": 2
     }
   }
 }
